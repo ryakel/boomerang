@@ -213,3 +213,9 @@ The retry, the reclaim and the count stay. Error 0 is still also the limit error
 ## In production (BOOM-60, 2026-11-24)
 
 D024 supersedes D015. Every App configuration compiles the alarm code, and the server serves `/api/alarm-rules` unless `ALARM_RULES_ENABLED=0`. User-facing copy no longer says "Boomerang Dev". The production app has its own phone identity, store and server, so its alarms are set up fresh.
+
+## Turning one off from anywhere (BOOM-62, 2026-12-05)
+
+An alarm belongs to a loop, but you meet it through the task the loop puts on Today. The task editor's **Alarm** chip, shown on a loop task with a rule, opens that loop's Alarm card in a sheet. Settings → Alarms has a per-alarm Turn off / Turn on for rules this phone owns.
+
+Both call `setAlarmRuleEnabled()` in `src/alarmRules.js`: the card's CAS save, then `refreshAlarmRuleState()`, which cancels the cues of a rule that is now off. Turning one on never arms it; arming stays a tap on the card.

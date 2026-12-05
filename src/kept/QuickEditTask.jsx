@@ -1,6 +1,9 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Trash2, Plus, Check, ChevronDown, Sliders, Sparkles, Monitor, Users, MapPin, Flame, Palette, Dumbbell, Zap, BookOpenText, Pin, CalendarClock } from 'lucide-react'
+import { Trash2, Plus, Check, ChevronDown, Sliders, Sparkles, Monitor, Users, MapPin, Flame, Palette, Dumbbell, Zap, BookOpenText, Pin, CalendarClock, AlarmClock } from 'lucide-react'
 import BlockSheet from './BlockSheet'
+import AlarmCard from './AlarmCard'
+import SheetPortal from './SheetPortal'
+import { useAlarmRules } from './useAlarmRules'
 import { blockLabel } from '../blockModel'
 import ModalShell from '../components/ModalShell'
 import AutosaveIndicator from '../components/AutosaveIndicator'
@@ -132,6 +135,11 @@ export default function WallabyEditTask({ task, onSave, onClose, onDelete, onSta
   // A block on the calendar (BOOM-57). Saved by its own sheet, not the autosave.
   const [blockOpen, setBlockOpen] = useState(false)
   const blockText = blockLabel(task, Date.now())
+  // A loop task's alarm (BOOM-62): the loop's own Alarm card, reachable from
+  // the task you actually tap on Today, not only from the loop's page.
+  const alarms = useAlarmRules()
+  const alarmRule = task.routine_id ? (alarms.state?.rules || []).find(r => r.sourceKind === 'routine' && r.sourceId === task.routine_id) : null
+  const [alarmOpen, setAlarmOpen] = useState(false)
 
   // ── autosave (mirrors EditTaskModal; subset of fields — partial merge) ──────
   const savePayload = useMemo(() => ({
@@ -352,6 +360,13 @@ export default function WallabyEditTask({ task, onSave, onClose, onDelete, onSta
             <span className="wb-edit-chip-val">{blockText || 'None'}</span>
           </button>
         )}
+        {alarmRule && (
+          <button className={`wb-edit-chip wb-edit-chip-keep${alarmRule.enabled ? ' wb-edit-chip-high' : ''}`} onClick={() => setAlarmOpen(true)}>
+            <AlarmClock size={13} strokeWidth={2.25} aria-hidden="true" />
+            <span className="wb-edit-chip-key">Alarm</span>
+            <span className="wb-edit-chip-val">{alarmRule.enabled ? 'On' : 'Off'}</span>
+          </button>
+        )}
         {chip('remind', 'Remind', remindLabel)}
         {onConvertToLoop && chip('repeats', 'Repeats', alreadyLoop ? 'Loop' : 'No')}
         {chip('priority', 'Priority', priorityLabel, form.highPriority ? 'high' : null)}
@@ -493,6 +508,16 @@ export default function WallabyEditTask({ task, onSave, onClose, onDelete, onSta
         </button>
       </div>
       {blockOpen && <BlockSheet task={task} updateTask={onUpdateTask} onClose={() => setBlockOpen(false)} />}
+      {alarmOpen && (
+        <SheetPortal>
+          <div className="bm-sheet-backdrop bm-block-backdrop" onClick={() => setAlarmOpen(false)}>
+            <div className="bm-sheet bm-t2 t2-sheet al-sheet" onClick={e => e.stopPropagation()} role="dialog" aria-label="Alarm for this loop">
+              <div className="bm-grabber" />
+              <AlarmCard kind="routine" sourceId={task.routine_id} />
+            </div>
+          </div>
+        </SheetPortal>
+      )}
     </ModalShell>
   )
 }

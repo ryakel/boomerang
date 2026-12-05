@@ -1,6 +1,6 @@
 import { useState } from 'react'
 import { useAlarmRules } from '../kept/useAlarmRules'
-import { armedRevisions, cancelAlarmRules, refreshAlarmRuleState } from '../alarmRules'
+import { armedRevisions, cancelAlarmRules, refreshAlarmRuleState, setAlarmRuleEnabled } from '../alarmRules'
 import { alarmCardStatus, ringsSummary, shortDate, STATUS_LABEL } from '../alarmRuleModel'
 import { SettingsGroup } from './settings'
 import './AlarmRulesPanel.css'
@@ -28,7 +28,7 @@ export default function AlarmRulesPanel() {
   return (
     <SettingsGroup caption="Alarms">
       <div className="v2-settings-row alarm-overview">
-        <p>Set an alarm on a loop’s page: open the loop, then Alarm. This list shows what this phone holds.</p>
+        <p>Set an alarm on a loop’s page, or from its task: open it, then Alarm. Turn one off here or there.</p>
         {!state && !error && <p>Checking this phone…</p>}
         {state && rules.length === 0 && <p>No alarms yet.</p>}
         {rules.map(rule => {
@@ -41,6 +41,13 @@ export default function AlarmRulesPanel() {
                 <span>{ringsSummary(rule).join(' · ') || 'No days set'}</span>
               </div>
               <em>{STATUS_LABEL[s.status] || ''}{through}</em>
+              {/* One alarm at a time, without finding its loop (BOOM-62). */}
+              {rule.deviceId === native?.deviceId && (
+                <button className="v2-settings-btn alarm-overview-toggle" disabled={busy}
+                  onClick={() => run(() => setAlarmRuleEnabled(rule, !rule.enabled, native))}>
+                  {rule.enabled ? 'Turn off' : 'Turn on'}
+                </button>
+              )}
             </div>
           )
         })}
