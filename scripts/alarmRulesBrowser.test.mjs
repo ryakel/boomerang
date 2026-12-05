@@ -122,11 +122,23 @@ test('alarm card sets up, arms and acknowledges a loop alarm; saving never arms'
     assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth<=window.innerWidth),true,'no sideways scroll')
     await page.screenshot({path:`/tmp/boomerang-alarm-card-${width}.png`,fullPage:true})
 
+    // Settings → Alarms turns one alarm off and on without finding its loop
+    // (BOOM-62): off cancels its cues, on never arms.
+    const row=page.locator('.alarm-overview-row',{hasText:'School pickup'})
+    await row.getByRole('button',{name:'Turn off'}).click()
+    await badge('Off')
+    assert.equal(await live(page),0)
+    await row.getByRole('button',{name:'Turn on'}).click()
+    await badge('Not armed yet')
+    assert.equal(await arms(page),2,'turning on from Settings never arms')
+    await card.getByRole('button',{name:'Arm on this phone'}).click()
+    await badge('Armed on this phone')
+
     // Turn off cancels this rule's alarms on the phone without arming anything.
     await card.getByRole('button',{name:'Turn off',exact:true}).click()
     await badge('Off')
     assert.equal(await live(page),0)
-    assert.equal(await arms(page),2)
+    assert.equal(await arms(page),3)
 
     // Back on and armed, then the loop is paused: its alarms are cancelled.
     // Turn off cancelled every one of these days on the phone; arming again
