@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-05
 
+- docs(wiki): record the v2.67.1 production release [XS]
+  - Release #1077 is live; relink #1078 keeps `dev..main` at 0.
+
 - fix(kept): turn a loop's alarm off from its task and from Settings [S]
   - Owner: "I don't seem to have a way to shut off the alarms of a task" (BOOM-62). An alarm's only controls were on its loop's page.
   - The task editor now shows an **Alarm** chip on a loop task. It opens the loop's full Alarm card in a sheet: Turn off, Turn on, Arm and every setting.
