@@ -4,6 +4,15 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-05
+
+- fix(kept): turn a loop's alarm off from its task and from Settings [S]
+  - Owner: "I don't seem to have a way to shut off the alarms of a task" (BOOM-62). An alarm's only controls were on its loop's page.
+  - The task editor now shows an **Alarm** chip on a loop task. It opens the loop's full Alarm card in a sheet: Turn off, Turn on, Arm and every setting.
+  - Settings → Alarms gives each alarm this phone owns its own **Turn off** / **Turn on**. Turning on never arms.
+  - Both use `setAlarmRuleEnabled()`: the card's revision-checked save, then a refresh that cancels the phone's cues.
+  - The browser suite turns an alarm off and on from Settings and checks that nothing re-arms. Web-only.
+
 ## 2026-11-24
 
 - docs(wiki): record the v2.67.0 production release [XS]

@@ -10,3 +10,6 @@
 .alarm-overview-actions { display: flex; flex-wrap: wrap; gap: 8px; margin: 8px 0; }
 .alarm-overview-actions .v2-settings-btn { white-space: normal; }
 .alarm-overview-danger { color: var(--bm-danger, var(--v2-accent)); }
+
+/* Per-alarm on/off (BOOM-62). */
+.alarm-overview-toggle { flex: 0 0 auto; margin-left: 8px; padding: 6px 10px; }

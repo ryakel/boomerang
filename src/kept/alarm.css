@@ -93,3 +93,8 @@
 .al-kv.is-picked > svg { color: var(--bm-ember); }
 .al-time .al-add-row { flex-wrap: nowrap; gap: 6px; }
 .al-time .al-add-row input[type="date"] { min-width: 0; max-width: 150px; }
+
+/* An alarm card opened over the task editor (BOOM-62) opens its own sheets
+ * (days, warning, snooze…) on top of both. */
+.bm-sheet-backdrop:has(> .al-sheet) { z-index: 110; }
+.bm-block-backdrop ~ .bm-sheet-backdrop:has(> .al-sheet) { z-index: 120; }

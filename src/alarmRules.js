@@ -54,6 +54,16 @@ export async function acknowledgeAlarmRule(key) {
   return result
 }
 export const cancelAlarmRules=()=>Native.cancelAll()
+// Turn one rule on or off from anywhere (the loop's card, the task editor's
+// Alarm sheet, Settings → Alarms; BOOM-62). The same CAS save the card uses;
+// the refresh then cancels the phone's cues for a rule that is now off.
+// Turning ON never arms: the card offers "Arm on this phone" afterwards.
+export async function setAlarmRuleEnabled(rule,enabled,status) {
+  if(!status?.deviceId) throw Error('Open Boomerang on this phone to change alarms.')
+  if(rule.deviceId!==status.deviceId) throw Error('This alarm was set up on another phone. Change it there.')
+  await alarmRuleApi.save(rule.id,{...rule,enabled},rule.revision,status.deviceId)
+  await refreshAlarmRuleState()
+}
 async function syncAlarmRuleState() {
     const failures=[]
     const status=await Native.getStatus()
