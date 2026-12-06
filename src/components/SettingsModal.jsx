@@ -325,6 +325,34 @@ function AppAttestCheck() {
   )
 }
 
+// The Today widget (BOOM-61): what the app last sent it, and a button to send
+// it now. Separates "the app isn't writing" from "iOS isn't redrawing".
+function WidgetStatusRow() {
+  const [st, setSt] = useState(null)
+  const [busy, setBusy] = useState(false)
+  useEffect(() => { import('../widgetSync').then(m => setSt(m.widgetStatus())) }, [])
+  if (!isNativeShell()) return null
+  const send = async () => {
+    setBusy(true)
+    try { setSt(await (await import('../widgetSync')).writeWidgetNow()) } finally { setBusy(false) }
+  }
+  const when = st?.at ? new Date(st.at).toLocaleString([], { weekday: 'short', hour: 'numeric', minute: '2-digit' }) : null
+  const text = !st ? 'Checking…'
+    : st.waiting ? 'Waiting for fresh data from the server before updating the widget.'
+    : st.ok === false ? `Last update failed${when ? ` (${when})` : ''}: ${st.error}`
+    : st.ok ? `Sent ${when}: ${st.count} on Today (${st.day}).`
+    : 'Not sent since the app opened.'
+  return (
+    <div className="v2-settings-row" style={{ alignItems: 'center' }}>
+      <div className="v2-settings-row-text">
+        <div className="v2-settings-row-label">Today widget</div>
+        <div className="v2-settings-row-hint">{text}</div>
+      </div>
+      <button className="v2-settings-btn" disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Update widget now'}</button>
+    </div>
+  )
+}
+
 function AuthDevicesBlock() {
   const [devices, setDevices] = useState(null) // null = loading, [] = none
   const [error, setError] = useState(null)
@@ -3847,6 +3875,7 @@ export default function SettingsModal({
         {page === 'Data' && (
           <div className="v2-settings-form">
             <SettingsGroup>
+              <WidgetStatusRow />
               {isNativeShell() && (
                 <SettingRow
                   label="Server"

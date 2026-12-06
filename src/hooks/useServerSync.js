@@ -1,3 +1,4 @@
+import { noteServerFresh } from '../widgetSync'
 import { useState, useEffect, useRef, useCallback } from 'react'
 import { saveTasks, saveRoutines, saveSettings, saveLabels, loadSettings, uuid, safeSetItem } from '../store'
 import { serverCreateTask, serverUpdateTask, serverDeleteTask,
@@ -513,12 +514,16 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
           if (incoming < serverVersion.current) {
             remoteLog(`${reason}: DROPPED stale snapshot v${incoming} — already at v${serverVersion.current}`)
             flushLogs()
+            // Ahead of the server is still fresh: the widget may write.
+            noteServerFresh()
             return
           }
           noteVersion(incoming)
           remoteLog(`${reason}: got v${serverVersion.current}, tasks=${taskSummary(data.tasks)}`)
           skipPushUntil.current = Date.now() + 2000
           onHydrate(data)
+          // The Today widget may now write: this is the server's data (BOOM-61).
+          noteServerFresh()
           if (data.tasks) saveTasks(data.tasks)
           if (data.routines) saveRoutines(data.routines)
           if (data.settings) {

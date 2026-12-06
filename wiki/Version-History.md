@@ -4,6 +4,15 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-06
+
+- fix(ios): the Today widget only takes fresh data and always says how old it is [S]
+  - Owner screenshot: on Dec 6 the widget still showed Dec 4's done tasks, with no "Updated" line.
+  - Likely cause: a write from a background launch (arrival check, the watch) built from cached tasks, stamped with today's date.
+  - **Fresh writes only.** `widgetSync` writes only after a server hydrate since the app last came to the foreground (`noteServerFresh()` from `useServerSync`), and stops writing once the app goes to the background.
+  - **Settings → Data → Today widget.** Shows what the app last sent and any error, with **Update widget now**.
+  - **Widget (native, rebuild):** always shows "Updated 10:52 AM", or "Open to refresh · Thu 8:10 PM" when the data is from an earlier day. It re-reads its file hourly. Timestamps parse with or without fractional seconds.
+
 ## 2026-12-05
 
 - docs(wiki): record the v2.67.1 production release [XS]

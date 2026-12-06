@@ -1,4 +1,4 @@
-import { scheduleWidgetSnapshot, flushWidgetSnapshot } from './widgetSync'
+import { scheduleWidgetSnapshot } from './widgetSync'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { ListChecks } from 'lucide-react'
 import { App as CapacitorApp } from '@capacitor/app'
@@ -252,14 +252,9 @@ export default function AppV2() {
   // notifications, AI inference, external (Trello/Notion) outbound sync,
   // package polling + delivery notifications.
   useExternalSync(tasks, updateTask)
-  // The iOS Today widget (BOOM-61): keep its snapshot in step with Today, and
-  // write it at once when the app goes to the background.
+  // The iOS Today widget (BOOM-61): keep its snapshot in step with Today.
+  // widgetSync writes only after a server hydrate, and flushes on background.
   useEffect(() => { scheduleWidgetSnapshot({ tasks, routines }) }, [tasks, routines])
-  useEffect(() => {
-    const onHide = () => { if (document.visibilityState === 'hidden') flushWidgetSnapshot() }
-    document.addEventListener('visibilitychange', onHide)
-    return () => document.removeEventListener('visibilitychange', onHide)
-  }, [])
   useSizeAutoInfer(tasks, updateTask, labels)
   // Critical triage auto-breakdown — same background-net pattern as the
   // sizer: any task that lands with the critical label and no triage pass
