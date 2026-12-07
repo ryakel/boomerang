@@ -46,7 +46,9 @@ struct TodaySnapshot: Decodable {
     var generated: Date? {
         let f = ISO8601DateFormatter()
         f.formatOptions = [.withInternetDateTime, .withFractionalSeconds]
-        return f.date(from: generatedAt) ?? ISO8601DateFormatter().date(from: generatedAt)
+        if let d = f.date(from: generatedAt) { return d }
+        f.formatOptions = [.withInternetDateTime]
+        return f.date(from: generatedAt)
     }
 }
 
@@ -77,7 +79,9 @@ struct TodayProvider: TimelineProvider {
             midnight = Calendar.current.date(byAdding: .day, value: 1, to: midnight) ?? midnight
             entries.append(TodayEntry(date: midnight, snapshot: snap))
         }
-        completion(Timeline(entries: entries, policy: .atEnd))
+        // Re-read the file hourly as well: if a reload from the app was ever
+        // missed, the widget still catches up within the hour (2026-12-06).
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(3600))))
     }
 }
 
@@ -100,11 +104,17 @@ struct TodayWidgetView: View {
         guard entry.snapshot != nil else { return "Open Boomerang" }
         return lines.count == 0 ? "Today is clear" : "\(lines.count) on Today"
     }
-    // Honest about age: when the picture is from an earlier day, say so.
+    // Honest about age, always (2026-12-06: a frozen widget with no date on it
+    // looked current for two days). Today: "Updated 10:52 AM". An earlier
+    // day: "Open Boomerang to refresh · Thu 8:10 PM". If the timestamp can't
+    // be read, the snapshot's own day still says how old it is.
     private var footnote: String? {
         guard let snap = entry.snapshot else { return "Tap to see Today" }
-        guard lines.stale, let when = snap.generated else { return nil }
-        return "Updated " + when.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        if let when = snap.generated {
+            if !lines.stale { return "Updated " + when.formatted(date: .omitted, time: .shortened) }
+            return "Open to refresh · " + when.formatted(.dateTime.weekday(.abbreviated).hour().minute())
+        }
+        return lines.stale ? "Open to refresh · from \(snap.day)" : nil
     }
 
     var body: some View {

@@ -1177,3 +1177,7 @@ These widgets sit in the existing WidgetKit extension (`ios/App/AlarmProbeWidget
 - **Tap.** Opens `<scheme>://?open=today`, and the app switches to Today.
 - **Signing.** The extension now has an entitlements file (`AlarmProbeWidget.entitlements`) with the App Group, plus `BOOMERANG_APP_GROUP` and `BOOMERANG_URL_SCHEME` build settings per configuration. The first build after this may need one interactive Xcode build to register the App Group on the extension's App ID, as `ios-deploy.sh` warns.
 - **Adding it.** Long-press the Lock Screen → Customize → Lock Screen → add Boomerang "Today". For the Home Screen: long-press → Edit → Add Widget → Boomerang.
+
+**Fresh data only (2026-12-06).** `src/widgetSync.js` writes only after a server hydrate since the app last came to the foreground, and stops writing once it goes to the background. A background launch, from an arrival check or the watch, boots from cached tasks and once stamped them with today's date. The widget now always prints its age, re-reads the file hourly, and says "Open to refresh" when the data is from an earlier day. Settings → Data → Today widget shows the last write and error, with **Update widget now**.
+
+**Signing gotcha.** "Failed to load provisioned devices" in Xcode → Settings → Apple Accounts, or "No Accounts" from `xcodebuild`, was Apple's `PLA Update available`. Accept the updated Program License Agreement at developer.apple.com/account (the Account Holder may have to), then press Try Again.

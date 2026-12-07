@@ -1,5 +1,9 @@
 # Work status and authorization
 
+## Production release v2.67.1 (2026-12-05)
+
+The owner said "Yes to prod". Release #1077 adds turning a loop's alarm off from its task and per alarm in Settings (BOOM-62). It deployed and passed the health check (run 47534743500), and relink #1078 keeps `dev..main` at 0. Web-only, no rebuild.
+
 ## Production release v2.67.0 (2026-11-24)
 
 Release #1073 deployed and passed the health check (run 45397510415): alarm rules are served in production, and the Today widget's web half is live. Relink #1074 keeps `dev..main` at 0. The native half (production alarm code, the widget) arrives when the owner runs the compile check and rebuilds the production app.
