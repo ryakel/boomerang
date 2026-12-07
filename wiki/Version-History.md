@@ -4,6 +4,11 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-07
+
+- docs(wiki): record the v2.67.2 production release [XS]
+  - Release #1081 is live after one re-run: the first attempt couldn't join the tailnet. Relink #1082 keeps `dev..main` at 0.
+
 ## 2026-12-06
 
 - fix(ios): the Today widget only takes fresh data and always says how old it is [S]
