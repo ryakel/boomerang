@@ -1,5 +1,9 @@
 # Work status and authorization
 
+## Production release v2.68.1 (2026-12-13)
+
+The owner said "Yes push them to prod". Release #1088 ships the dependency security fixes (BOOM-65, #1087): `npm audit` goes from 30 advisories (3 critical) to 0. It deployed and passed the health check on the first attempt (run 49116078524). Relink #1089 keeps `dev..main` at 0. Capacitor 8.7.1, which fixes the critical iOS proxy-path advisory, arrives with the next production iOS rebuild.
+
 ## Production release v2.68.0 (2026-12-13)
 
 The owner said "Yes". Release #1085 ships the widget's self-refresh (BOOM-64): the server's `GET /api/widget/today`, the read-only widget token, and the Docker image's `src/` copy. It deployed and passed the health check on the first attempt (run 49112824563). Relink #1086 keeps `dev..main` at 0. The widget's background fetch arrives with the production iOS rebuild and one app open, which mints the widget token.

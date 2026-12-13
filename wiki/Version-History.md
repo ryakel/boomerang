@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-13
 
+- docs(wiki): record the v2.68.1 production release [XS]
+  - Release #1088 is live (health check passed first time); relink #1089 keeps `dev..main` at 0.
+
 - fix(deps): clear every npm audit advisory, including three criticals [S]
   - Owner: "go fix vulns" (BOOM-65). `npm audit` went from 30 advisories (3 critical, 13 high) to 0.
   - **Criticals:**
