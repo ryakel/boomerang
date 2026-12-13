@@ -45,8 +45,9 @@ const isSnoozed = (t, nowMs) => !!t.snoozed_until && ms(t.snoozed_until) > nowMs
  * @param {function} [input.isCrisis]      (task) => boolean
  * @returns {{ critical, today, week, slipped, later, started, anytime, waiting }}
  */
-export function groupUpcoming({ tasks = [], routines = [], now = new Date(), excludeIds = [], isCrisis = () => false } = {}) {
-  const todayKey = ymd(now)
+export function groupUpcoming({ tasks = [], routines = [], now = new Date(), excludeIds = [], isCrisis = () => false, todayKey: dayOverride = null } = {}) {
+  // The server passes the user's own day (its clock may sit in another zone).
+  const todayKey = dayOverride || ymd(now)
   const nowMs = now.getTime()
   const exclude = excludeIds instanceof Set ? excludeIds : new Set(excludeIds)
   const routineById = new Map(routines.map(r => [r.id, r]))

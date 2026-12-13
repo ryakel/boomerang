@@ -66,7 +66,31 @@ export function scheduleWidgetSnapshot({ tasks, routines }) {
 // holds now is the server's, so the widget may have it.
 export function noteServerFresh() {
   freshAt = Date.now()
-  if (latest && isNativeShell()) schedule()
+  if (!isNativeShell()) return
+  if (latest) schedule()
+  ensureWidgetToken()
+}
+
+// The widget refreshes ITSELF every 30 minutes (BOOM-64) from
+// GET /api/widget/today, app open or not, with a read-only token of its own
+// in the shared Keychain. The app mints one once (an authenticated call it can
+// make; the widget can't) and hands it to the Keychain. An older app build
+// without the native methods simply keeps the app-written snapshot.
+let tokenChecked = false
+async function ensureWidgetToken() {
+  if (tokenChecked) return
+  tokenChecked = true
+  try {
+    const { present } = await Native.hasWidgetToken()
+    if (present) return
+    const res = await fetch('/api/widget/token', { method: 'POST' })
+    if (!res.ok) throw new Error(`mint failed: ${res.status}`)
+    const { token } = await res.json()
+    await Native.setWidgetToken({ token })
+  } catch (e) {
+    tokenChecked = false // try again after the next fresh hydrate
+    status.tokenError = e?.message || String(e)
+  }
 }
 
 // The Settings row's "Update widget now".

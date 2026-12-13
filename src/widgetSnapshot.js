@@ -19,9 +19,11 @@ export const SNAPSHOT_VERSION = 1
 const MAX_TODAY = 6
 const MAX_UPCOMING = 12
 
-export function widgetSnapshot({ tasks = [], routines = [], now = new Date(), isCrisis = () => false }) {
-  const day = ymd(now)
-  const g = groupUpcoming({ tasks, routines, now, isCrisis })
+// `day` overrides the local day: the server builds the same snapshot for the
+// widget's own refresh (GET /api/widget/today) in the user's timezone.
+export function widgetSnapshot({ tasks = [], routines = [], now = new Date(), isCrisis = () => false, day: dayOverride = null }) {
+  const day = dayOverride || ymd(now)
+  const g = groupUpcoming({ tasks, routines, now, isCrisis, todayKey: day })
   const today = [...g.critical, ...g.today]
   const priorities = weekPriorities(tasks, day).slice(0, 3)
   return {

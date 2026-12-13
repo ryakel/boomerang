@@ -1,6 +1,8 @@
 import express from 'express'
 import { mergeNotNow, normalizeNotNow, sameNotNow } from './notNowMerge.js'
 import { registerAlarmRuleRoutes } from './alarmRuleRoutes.js'
+import { createWidgetTokens } from './widgetToken.js'
+import { widgetSnapshot } from '../src/widgetSnapshot.js'
 import { getAlarmRuleState, setAlarmRuleState } from './db.js'
 import cors from 'cors'
 import { readFileSync, existsSync } from 'fs'
@@ -1135,6 +1137,29 @@ app.post('/api/tasks/:id/let-go', (req, res) => {
 // the in-process task table (single round trip by construction): committed
 // tasks with intentions + first steps, and the count of gently-returned
 // tasks. Gmail-pending items are still under review and stay out.
+// The Today widget refreshes itself (BOOM-64): every 30 minutes WidgetKit
+// asks for this, with the read-only widget token, whether or not the app has
+// been opened. Same snapshot the app writes (src/widgetSnapshot.js), built in
+// the user's own day. POST /api/widget/token (normal auth) mints the token
+// the app hands to the phone's Keychain; minting again replaces it.
+const widgetTokens = createWidgetTokens({ getData, setData })
+app.post('/api/widget/token', (req, res) => {
+  res.json({ token: widgetTokens.mint() })
+})
+app.get('/api/widget/today', (req, res) => {
+  if (isAuthEnabled() && !widgetTokens.verify(req.get('x-widget-token')) && !isAuthenticated(req)) {
+    console.warn(`[auth] rejected widget refresh from ${req.ip}`)
+    return res.status(401).json({ error: 'Widget token required' })
+  }
+  const settings = getData('settings') || {}
+  const crisis = String(settings.crisis_label || 'critical').toLowerCase()
+  const snap = widgetSnapshot({
+    tasks: getAllTasks(), routines: getAllRoutines(), now: new Date(), day: localTodayYMD(),
+    isCrisis: t => Array.isArray(t.tags) && t.tags.some(x => String(x).toLowerCase() === crisis),
+  })
+  res.set('Cache-Control', 'no-store').json(snap)
+})
+
 app.get('/api/today', (req, res) => {
   const tz = userTimezone()
   const todayYMD = ymdInTz(new Date(), tz)
