@@ -31,7 +31,9 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "getDeviceTokens", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "clearDeviceTokens", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "runAppAttest", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setWidgetSnapshot", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setWidgetSnapshot", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "hasWidgetToken", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "setWidgetToken", returnType: CAPPluginReturnPromise)
     ]
 
     @objc func setSharedConfig(_ call: CAPPluginCall) {
@@ -112,6 +114,24 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         } catch {
             call.reject("Could not save the widget snapshot: \(error.localizedDescription)")
         }
+    }
+
+    // The Today widget's own read-only token (BOOM-64), minted by the server
+    // for GET /api/widget/today and kept in the shared Keychain, where the
+    // widget extension reads it on each refresh. It is not the device pair:
+    // the widget never touches that, and this token can do nothing else.
+    @objc func hasWidgetToken(_ call: CAPPluginCall) {
+        call.resolve(["present": !(BoomKeychain.get("widget_token") ?? "").isEmpty])
+    }
+
+    @objc func setWidgetToken(_ call: CAPPluginCall) {
+        guard let token = call.getString("token"), token.hasPrefix("bwt_") else {
+            call.reject("Not a widget token.")
+            return
+        }
+        let ok = BoomKeychain.set("widget_token", token)
+        if ok { WidgetCenter.shared.reloadAllTimelines() }
+        call.resolve(["stored": ok])
     }
 
     // Phase B native half: run the DCAppAttest flow against the server. With

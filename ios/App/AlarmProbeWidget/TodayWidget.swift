@@ -1,3 +1,4 @@
+import Security
 import SwiftUI
 import WidgetKit
 
@@ -26,12 +27,57 @@ struct TodaySnapshot: Decodable {
     let priorities: [Title]
     let upcoming: [Item]
 
-    static func load() -> TodaySnapshot? {
-        let group = (Bundle.main.object(forInfoDictionaryKey: "BoomerangAppGroup") as? String) ?? "group.ryakel.boomerang"
-        guard let dir = FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group),
-              let data = try? Data(contentsOf: dir.appendingPathComponent("widget-today.json")),
-              let snap = try? JSONDecoder().decode(TodaySnapshot.self, from: data), snap.v == 1 else { return nil }
+    static var group: String {
+        (Bundle.main.object(forInfoDictionaryKey: "BoomerangAppGroup") as? String) ?? "group.ryakel.boomerang"
+    }
+    static var fileURL: URL? {
+        FileManager.default.containerURL(forSecurityApplicationGroupIdentifier: group)?.appendingPathComponent("widget-today.json")
+    }
+
+    static func decode(_ data: Data) -> TodaySnapshot? {
+        guard let snap = try? JSONDecoder().decode(TodaySnapshot.self, from: data), snap.v == 1 else { return nil }
         return snap
+    }
+
+    static func load() -> TodaySnapshot? {
+        guard let url = fileURL, let data = try? Data(contentsOf: url) else { return nil }
+        return decode(data)
+    }
+
+    // The widget's own refresh (BOOM-64): GET /api/widget/today with its
+    // read-only token from the shared Keychain, the server base the app saved
+    // in the App Group. No app needed, so it keeps up while you don't open
+    // it. Any failure (offline, VPN down, no token yet) falls back to the last
+    // file; a success also replaces that file, so the next fallback is fresh.
+    static func fetch() async -> TodaySnapshot? {
+        let base = (UserDefaults(suiteName: group)?.string(forKey: "boom_api_base") ?? "").trimmingCharacters(in: CharacterSet(charactersIn: "/"))
+        guard !base.isEmpty, let url = URL(string: base + "/api/widget/today") else { return nil }
+        var req = URLRequest(url: url, timeoutInterval: 10)
+        if let token = keychainToken() { req.setValue(token, forHTTPHeaderField: "x-widget-token") }
+        guard let result = try? await URLSession.shared.data(for: req),
+              (result.1 as? HTTPURLResponse)?.statusCode == 200,
+              let snap = decode(result.0) else { return nil }
+        if let file = fileURL { try? result.0.write(to: file, options: .atomic) }
+        return snap
+    }
+
+    // Same item BoomKeychain (BoomerangKit) writes: service "boomerang.shared",
+    // account "widget_token", the App Group as access group.
+    private static func keychainToken() -> String? {
+        func query(_ shared: Bool) -> [String: Any] {
+            var q: [String: Any] = [kSecClass as String: kSecClassGenericPassword,
+                                    kSecAttrService as String: "boomerang.shared",
+                                    kSecAttrAccount as String: "widget_token",
+                                    kSecReturnData as String: true,
+                                    kSecMatchLimit as String: kSecMatchLimitOne]
+            if shared { q[kSecAttrAccessGroup as String] = group }
+            return q
+        }
+        var result: CFTypeRef?
+        var status = SecItemCopyMatching(query(true) as CFDictionary, &result)
+        if status == errSecMissingEntitlement { status = SecItemCopyMatching(query(false) as CFDictionary, &result) }
+        guard status == errSecSuccess, let data = result as? Data else { return nil }
+        return String(data: data, encoding: .utf8)
     }
 
     // Keep in step with widgetView() in src/widgetSnapshot.js.
@@ -71,7 +117,10 @@ struct TodayProvider: TimelineProvider {
     // moves to the new day even if the app stays closed. The app reloads the
     // timeline whenever it writes a new snapshot.
     func getTimeline(in context: Context, completion: @escaping (Timeline<TodayEntry>) -> Void) {
-        let snap = TodaySnapshot.load()
+      Task {
+        // Fresh from the server when it answers, else the last file.
+        let fetched = await TodaySnapshot.fetch()
+        let snap = fetched ?? TodaySnapshot.load()
         let now = Date()
         var entries = [TodayEntry(date: now, snapshot: snap)]
         var midnight = Calendar.current.startOfDay(for: now)
@@ -79,9 +128,11 @@ struct TodayProvider: TimelineProvider {
             midnight = Calendar.current.date(byAdding: .day, value: 1, to: midnight) ?? midnight
             entries.append(TodayEntry(date: midnight, snapshot: snap))
         }
-        // Re-read the file hourly as well: if a reload from the app was ever
-        // missed, the widget still catches up within the hour (2026-12-06).
-        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(3600))))
+        // Refresh every 30 minutes on its own (BOOM-64, owner: "This should be
+        // doing background refreshes of the data not forcing me to click on
+        // it"). iOS may stretch the interval to fit its daily budget.
+        completion(Timeline(entries: entries, policy: .after(now.addingTimeInterval(1800))))
+      }
     }
 }
 

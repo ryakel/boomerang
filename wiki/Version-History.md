@@ -4,6 +4,17 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-13
+
+- feat(ios): the Today widget refreshes itself every 30 minutes [M]
+  - Owner: "This should be doing background refreshes of the data not forcing me to click on it" (BOOM-64).
+  - **Endpoint:** new `GET /api/widget/today` returns the same snapshot the app writes, built for the user's own day.
+  - **Widget token:** it authenticates with a read-only widget token (`server/widgetToken.js`: `bwt_…`, stored as a sha256 hash). The app mints it once via `POST /api/widget/token` and keeps it in the shared Keychain. It reads only that route; minting again replaces it.
+  - **Widget:** fetches every 30 minutes with no app involved. It falls back to the last file when offline or off the tailnet, and saves each successful fetch as that file.
+  - **Docker:** the image now copies `src/`, so the server can share the pure snapshot model.
+  - **Tests:** auth tested live with login on. No token, a bad token or an old token gets 401; the widget token gets 401 on `/api/data`; minting needs a real login. Snapshot day override and token rotation are unit-tested.
+  - Needs the production server release and one production iOS rebuild. The Swift has not been compiled here.
+
 ## 2026-12-07
 
 - docs(wiki): record the v2.67.2 production release [XS]

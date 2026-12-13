@@ -118,3 +118,11 @@ None of these are on the roadmap. They're documented here so future-you (or anyo
 ---
 
 *If you find a security issue, please open a GitHub issue marked `[security]` or contact the maintainer directly. Boomerang is a personal project — there's no formal disclosure process, but issues will be addressed.*
+
+## Today widget token (BOOM-64, 2026-12-13)
+
+The iOS widget refreshes on its own, hours after the WebView's hourly device token has expired, so it carries a separate credential.
+- **Form and storage:** `bwt_` plus 32 random bytes, kept as a sha256 hash in `app_data.widget_token`. On the phone it lives in the shared Keychain (AfterFirstUnlock).
+- **Scope:** it authenticates exactly one route, `GET /api/widget/today` (listed in OPEN_PATHS and self-authenticating in the route). That route returns task titles for Today and the week, and nothing writable.
+- **Rotation:** minting needs normal auth, and each mint replaces the previous token.
+- **Rejections:** logged as `[auth] rejected widget refresh`.

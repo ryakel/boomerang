@@ -28,6 +28,9 @@ COPY package.json ./
 # module can never be silently dropped from the image (the old explicit
 # file list was the #1 documented prod-crash trap).
 COPY server ./server
+# Pure modules the server shares with the web app (the Today widget's
+# snapshot, BOOM-64). Node imports them directly; nothing here is served.
+COPY src ./src
 COPY migrations ./migrations
 COPY scripts ./scripts
 COPY --from=build /app/dist ./dist
