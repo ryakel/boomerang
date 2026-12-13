@@ -342,11 +342,12 @@ function WidgetStatusRow() {
     : st.ok === false ? `Last update failed${when ? ` (${when})` : ''}: ${st.error}`
     : st.ok ? `Sent ${when}: ${st.count} on Today (${st.day}).`
     : 'Not sent since the app opened.'
+  const tokenNote = st?.tokenError ? ` The widget's own refresh isn't set up yet (${st.tokenError}).` : ''
   return (
     <div className="v2-settings-row" style={{ alignItems: 'center' }}>
       <div className="v2-settings-row-text">
         <div className="v2-settings-row-label">Today widget</div>
-        <div className="v2-settings-row-hint">{text}</div>
+        <div className="v2-settings-row-hint">{text}{tokenNote}</div>
       </div>
       <button className="v2-settings-btn" disabled={busy} onClick={send}>{busy ? 'Sending…' : 'Update widget now'}</button>
     </div>

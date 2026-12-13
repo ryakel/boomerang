@@ -1181,3 +1181,9 @@ These widgets sit in the existing WidgetKit extension (`ios/App/AlarmProbeWidget
 **Fresh data only (2026-12-06).** `src/widgetSync.js` writes only after a server hydrate since the app last came to the foreground, and stops writing once it goes to the background. A background launch, from an arrival check or the watch, boots from cached tasks and once stamped them with today's date. The widget now always prints its age, re-reads the file hourly, and says "Open to refresh" when the data is from an earlier day. Settings → Data → Today widget shows the last write and error, with **Update widget now**.
 
 **Signing gotcha.** "Failed to load provisioned devices" in Xcode → Settings → Apple Accounts, or "No Accounts" from `xcodebuild`, was Apple's `PLA Update available`. Accept the updated Program License Agreement at developer.apple.com/account (the Account Holder may have to), then press Try Again.
+
+**The widget refreshes itself (BOOM-64, 2026-12-13).**
+- **What it fetches:** `TodayWidget.swift` calls `GET /api/widget/today` on every timeline refresh, every 30 minutes, though iOS may stretch that to fit its budget. It sends `x-widget-token` from the shared Keychain (`widget_token`), using the server base in App Group defaults (`boom_api_base`).
+- **Failure:** offline, Tailscale down or no token yet, it shows the last file.
+- **The token:** the app mints it once after a fresh hydrate (`POST /api/widget/token`, normal auth) and stores it via `BoomerangNative.setWidgetToken`.
+- **What the token can do:** read that one route. Minting again invalidates the previous one. The device token pair is never involved.

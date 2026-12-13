@@ -188,6 +188,10 @@ const OPEN_PATHS = new Set([
   // interceptor (no token attached) — nothing secret, nothing to gate.
   '/api/bundle/manifest',
   '/api/bundle/download',
+  // The Today widget's refresh (BOOM-64). It authenticates itself in-route
+  // with its own read-only widget token (server/widgetToken.js), or with the
+  // ordinary credentials when those are present.
+  '/api/widget/today',
   // Device-token refresh (Phase A): by definition called when the access
   // token is expired, so it can't be gated on one. It authenticates itself
   // (the refresh token IS the credential) and is rate-limited in-route.

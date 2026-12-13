@@ -49,3 +49,25 @@ test('a missing or unknown snapshot reads as empty and stale', () => {
   assert.deepEqual(widgetView(null, '2026-11-24'), { count: 0, titles: [], stale: true, priorities: [] })
   assert.equal(widgetView({ v: 99 }, '2026-11-24').stale, true)
 })
+
+test('the server builds the snapshot for the user’s day, whatever its own clock says', () => {
+  // 11 PM Chicago on Tue 24 Nov is already Wed 25 Nov in UTC; the server passes the user's day.
+  const s = widgetSnapshot({ tasks, routines, now: NOW, day: '2026-11-25' })
+  assert.equal(s.day, '2026-11-25')
+  assert.ok(s.today.some(x => x.title === 'wed'), 'Wednesday’s task is on that day’s Today')
+})
+
+test('the widget token reads only when it matches, and a new one replaces the old', async () => {
+  const { createWidgetTokens } = await import('../server/widgetToken.js')
+  const store = {}
+  const tokens = createWidgetTokens({ getData: k => store[k], setData: (k, v) => { store[k] = v } })
+  assert.equal(tokens.verify('bwt_anything'), false, 'nothing minted yet')
+  const a = tokens.mint()
+  assert.match(a, /^bwt_[0-9a-f]{64}$/)
+  assert.equal(tokens.verify(a), true)
+  assert.ok(!JSON.stringify(store).includes(a), 'only the hash is stored')
+  const b = tokens.mint()
+  assert.equal(tokens.verify(a), false, 'the old token stops working')
+  assert.equal(tokens.verify(b), true)
+  assert.equal(tokens.verify(undefined), false)
+})

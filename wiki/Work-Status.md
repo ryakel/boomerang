@@ -1,5 +1,9 @@
 # Work status and authorization
 
+## Production release v2.67.2 (2026-12-07)
+
+The owner asked for it: "I need this in prod". Release #1081 ships the widget's fresh-data gate and the Settings → Data → Today widget row (BOOM-63). The first deploy attempt failed because the runner never joined the tailnet (Portainer was unreachable; the image was already in GHCR). One re-run of the job deployed and passed the health check. Relink #1082 keeps `dev..main` at 0. The widget's age line needs the production rebuild.
+
 ## Production release v2.67.1 (2026-12-05)
 
 The owner said "Yes to prod". Release #1077 adds turning a loop's alarm off from its task and per alarm in Settings (BOOM-62). It deployed and passed the health check (run 47534743500), and relink #1078 keeps `dev..main` at 0. Web-only, no rebuild.
