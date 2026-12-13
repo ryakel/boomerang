@@ -126,3 +126,7 @@ The iOS widget refreshes on its own, hours after the WebView's hourly device tok
 - **Scope:** it authenticates exactly one route, `GET /api/widget/today` (listed in OPEN_PATHS and self-authenticating in the route). That route returns task titles for Today and the week, and nothing writable.
 - **Rotation:** minting needs normal auth, and each mint replaces the previous token.
 - **Rejections:** logged as `[auth] rejected widget refresh`.
+
+## Dependency advisories
+
+`npm audit` runs before every PR. On 2026-12-13 (BOOM-65) it was cleared to zero, three criticals included. `package.json` `overrides` pin `hono`, `glob` and `minimatch` above their advisory ranges, because their parents (the MCP SDK, workbox-build via vite-plugin-pwa, rimraf, filelist) hadn't caught up. When a parent's own range clears the advisory, drop the override. Don't take npm's suggested vite-plugin-pwa *downgrade* to 1.1.0, which `npm audit fix --force` offers for that chain. A Capacitor bump is native: it regenerates `ios/App/CapApp-SPM/Package.swift` and needs an iOS rebuild.
