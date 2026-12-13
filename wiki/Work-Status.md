@@ -1,5 +1,9 @@
 # Work status and authorization
 
+## Production release v2.68.0 (2026-12-13)
+
+The owner said "Yes". Release #1085 ships the widget's self-refresh (BOOM-64): the server's `GET /api/widget/today`, the read-only widget token, and the Docker image's `src/` copy. It deployed and passed the health check on the first attempt (run 49112824563). Relink #1086 keeps `dev..main` at 0. The widget's background fetch arrives with the production iOS rebuild and one app open, which mints the widget token.
+
 ## Production release v2.67.2 (2026-12-07)
 
 The owner asked for it: "I need this in prod". Release #1081 ships the widget's fresh-data gate and the Settings → Data → Today widget row (BOOM-63). The first deploy attempt failed because the runner never joined the tailnet (Portainer was unreachable; the image was already in GHCR). One re-run of the job deployed and passed the health check. Relink #1082 keeps `dev..main` at 0. The widget's age line needs the production rebuild.
