@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-13
 
+- docs(wiki): record the v2.68.0 production release [XS]
+  - Release #1085 is live (health check passed first time); relink #1086 keeps `dev..main` at 0.
+
 - feat(ios): the Today widget refreshes itself every 30 minutes [M]
   - Owner: "This should be doing background refreshes of the data not forcing me to click on it" (BOOM-64).
   - **Endpoint:** new `GET /api/widget/today` returns the same snapshot the app writes, built for the user's own day.
