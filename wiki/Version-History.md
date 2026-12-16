@@ -6,6 +6,14 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-16
 
+- feat(private-notes): export part of a grid through the print sheet [M]
+  - The fourth piece of private notes (BOOM-70), over the air. The grid's menu gains **Export**.
+  - **You choose what leaves.** Quadrants are ticked one by one, and only the third is ticked to start with. The long notes stay behind unless a switch is turned on. A quadrant that isn't ticked is never requested.
+  - **A preview** shows exactly what will leave. The page is built from a fresh reply at the moment of printing.
+  - **A warning** comes before the first export after each unlock: a printed or shared copy is outside the lock.
+  - **The page** comes from a pure builder, `src/private/exportHtml.js`. Everything typed is escaped, and the page carries no script, link or image. The job name given to iOS is always "Notes".
+  - Checks: a node test feeds the builder markup, quotes and line breaks and reads the result (21 tests). The browser suite covers the starting choice, the notes switch, the warning shown once, the page handed to the print call, and that an unticked quadrant was never asked for. Not checked here: the iOS print sheet itself, which needs the phone.
+
 - fix(private-notes): never re-lock a fresh unlock on the way back [XS]
   - BOOM-69, found while applying the review below. The shell sent the lock a second time whenever a private screen was showing as the app became active. A quick Face ID on the way back could reopen the screens before that ran, and the fresh unlock would have been locked. It now remembers that a lock is owed from the moment it sends one until the screens answer.
 

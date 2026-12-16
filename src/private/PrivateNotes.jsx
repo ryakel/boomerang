@@ -6,6 +6,7 @@ import { PrivateNav, errorText, useKeyboardInset } from './hooks'
 import { Home, Grid, Quadrant } from './PrivateGrid'
 import CardEditor from './PrivateCard'
 import { NewGrid, GridSettings } from './PrivateSettings'
+import { Export } from './PrivateExport'
 import './private.css'
 
 // Private notes (BOOM-68): a full-page section over the app. It has four
@@ -110,6 +111,7 @@ function Open({ view }) {
     case 'card': return <CardEditor key={view.cardId} noteId={view.noteId} cardId={view.cardId} />
     case 'new': return <NewGrid />
     case 'settings': return <GridSettings key={view.noteId} noteId={view.noteId} />
+    case 'export': return <Export key={view.noteId} noteId={view.noteId} />
     default: return <Home />
   }
 }

@@ -243,6 +243,7 @@ A part of the Notebook that opens only on the iPhone, behind Face ID. Spec: [Pri
 - **One quadrant can be kept closed.** It never shows on the grid or under a label filter, and it closes again when you leave.
 - **It locks** when the app leaves the screen, when you leave the section, and from the Lock button on every screen. Face ID brings back the screen you were on.
 - **It saves as you type** and says "Saved" or "Not saved". An edit that couldn't be sent is kept and sent later.
+- **Export** (the grid's menu) prints or shares the quadrants you tick, sorted by the order field. The notes on each card stay out unless you include them. A copy that leaves is outside the lock, and the screen says so.
 - **Nothing else in Boomerang can see it:** not Quokka, the digest, the widget, the watch, search, sync or the activity log.
 - First use asks for the Boomerang password once. The phone needs a passcode.
 

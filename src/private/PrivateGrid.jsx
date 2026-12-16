@@ -113,6 +113,7 @@ export function Grid({ noteId }) {
       {menu && (
         <Sheet title={note.name} onClose={() => setMenu(false)}>
           <button type="button" className="pn-srow" onClick={() => { setMenu(false); nav.go({ name: 'settings', noteId }) }}>Names, labels and settings</button>
+          <button type="button" className="pn-srow" onClick={() => { setMenu(false); nav.go({ name: 'export', noteId }) }}>Export</button>
           <button type="button" className="pn-srow" onClick={() => { setMenu(false); nav.go({ name: 'new' }) }}>New grid</button>
         </Sheet>
       )}

@@ -2,7 +2,7 @@
 
 A part of the Notebook that opens only on the iPhone, behind Face ID. It holds **grids**: four named quadrants of cards. This page is the spec; the invariants are in `CLAUDE.md`.
 
-Status: the server (BOOM-66), the screens (BOOM-68) and the phone's half (BOOM-69) are built. The export screen follows in its own ticket. The Notebook row appears only on an app build that carries the phone's half, so each app needs one rebuild.
+Status: all four pieces are built and on `dev`: the server (BOOM-66), the screens (BOOM-68), the phone's half (BOOM-69) and the export screen (BOOM-70). The Swift has not been compiled or run on a phone yet. The Notebook row appears only on an app build that carries the phone's half, so each app needs one rebuild.
 
 ## The principle
 
@@ -98,6 +98,17 @@ Everything is in `src/private/`, the only client code that calls `/api/private`.
 
 `scripts/privateNotesBrowser.test.mjs` (`npm run test:private:browser`) drives all of it in Chromium against the real routes with a stand-in for the Keychain and Face ID. `PRIVATE_SHOTS=<dir>` also writes a screenshot of each screen in light and dark.
 
+## Export (BOOM-70)
+
+Reached from the grid's menu. It takes part of a grid out of the app through the iOS print sheet, which can print or share a file.
+
+- **What goes in** is ticked per quadrant. Only the third is ticked to start with. A quadrant that isn't ticked is never requested, the closed one included.
+- **The long notes** stay behind unless "Include the notes on each card" is on.
+- **The preview** is the export route's reply for the current choice. The page itself is built from a fresh reply at the moment of printing.
+- **The warning** ("This copy leaves the lock") is shown before the first export after each unlock. It is not remembered on the phone, like everything else here. The same sentence stays on the screen as fine print.
+- **The page** is built by `src/private/exportHtml.js`, which is pure. Everything a card holds is escaped, and the page has no script, link or image. Cards sort by the order field.
+- **The job name** handed to iOS is always "Notes". A print queue and a saved file show it, so it says nothing about the content.
+
 ## The phone's half (BOOM-69)
 
 The screens call these on the `BoomerangNative` plugin (`ios/App/App/BoomerangNative.swift`). An app build from before they existed rejects `privateStatus`, and the Notebook row stays hidden.
@@ -151,4 +162,4 @@ The cover outlasts the return on purpose. A web view can be suspended before it 
 1. Server (this page, BOOM-66).
 2. The screens, over the air (BOOM-68). The Notebook row stays hidden unless the native shell reports the capability.
 3. The native piece in one rebuild (BOOM-69): the Keychain key, lock on background, the app-switcher cover, print, and the Face ID usage string.
-4. The export screen.
+4. The export screen, over the air (BOOM-70).

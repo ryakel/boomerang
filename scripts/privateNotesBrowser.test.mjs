@@ -24,7 +24,7 @@ import { createRateLimiter } from '../server/capture.js'
 //   - nothing private is ever written to web storage
 // PRIVATE_SHOTS=<dir> also writes a screenshot of each screen, light and dark.
 const PASSWORD = 'made-up-password'
-const T = { later: 'Lantern walrus one', hidden: 'Quiet pelican hidden', second: 'Maple anchor two', grid: 'Made-up grid', notes: 'ink-and-thimble first words' }
+const T = { later: 'Lantern walrus one', hidden: 'Quiet pelican hidden', second: 'Maple anchor two', grid: 'Made-up grid', notes: 'ink-and-thimble first words', third: 'Kettle <b>finch</b> three', thirdNotes: 'harbour-thimble export words' }
 
 test('private notes, end to end in a browser', { timeout: 180000 }, async (t) => {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
@@ -71,12 +71,13 @@ test('private notes, end to end in a browser', { timeout: 180000 }, async (t) =>
         // The stand-in for the Swift side: a Keychain slot and a Face ID prompt.
         if (id === '\0private-native') return `import { registerPlugin as real } from '@capacitor/core'
           // It refuses what the Swift refuses: no passcode, no Keychain item.
-          const state = window.fakePhone = { available: window.__available !== false, passcode: true, key: null, faceId: 'ok', prompts: 0, active: false, listeners: [] }
+          const state = window.fakePhone = { available: window.__available !== false, passcode: true, key: null, faceId: 'ok', prompts: 0, active: false, listeners: [], printed: [] }
           export const registerPlugin = name => real(name, { web: () => ({
             privateStatus: async () => { if (!state.available) throw Error('not implemented'); return { available: true, hasKey: !!state.key, passcodeSet: state.passcode } },
             privateStoreKey: async ({ key }) => { if (!state.passcode || !String(key).startsWith('bpk_')) throw Error('keychain'); state.key = key },
             privateReadKey: async () => { state.prompts++; if (state.faceId !== 'ok' || !state.key) throw Error('cancelled'); return { key: state.key } },
             privateSetActive: async ({ active }) => { state.active = active },
+            privatePrint: async ({ html, jobName }) => { if (!html) throw Error('empty'); state.printed.push({ html, jobName }) },
             addListener: async (name, fn) => { state.listeners.push(fn); return { remove: async () => { state.listeners = state.listeners.filter(x => x !== fn) } } },
           }) })`
       },
@@ -112,7 +113,8 @@ test('private notes, end to end in a browser', { timeout: 180000 }, async (t) =>
   const page = await browser.newPage({ viewport: { width: 390, height: 844 }, deviceScaleFactor: shots ? 2 : 1 })
   const errors = []; page.on('pageerror', e => errors.push(e.message))
   const passes = new Set()
-  page.on('request', r => { const p = r.headers()['x-private-pass']; if (p) passes.add(p) })
+  const exportsAsked = []
+  page.on('request', r => { const p = r.headers()['x-private-pass']; if (p) passes.add(p); if (r.url().includes('/export')) exportsAsked.push(new URL(r.url()).search) })
   let shotN = 0
   const shot = async (name) => {
     if (!shots) return
@@ -352,6 +354,63 @@ test('private notes, end to end in a browser', { timeout: 180000 }, async (t) =>
   await root.getByRole('heading', { name: T.grid }).waitFor()
   await noOverflow('grid at 320')
   await page.setViewportSize({ width: 390, height: 844 })
+
+  // ---- export: only what is ticked leaves, and the notes stay unless asked ----
+  await root.getByRole('button', { name: 'Add to Renamed third' }).click()
+  await dialog.getByLabel('Title').fill(T.third)
+  await dialog.getByRole('button', { name: 'Save and add details' }).click()
+  await root.getByLabel('Notes').fill(T.thirdNotes)
+  await root.getByLabel('Age').fill('7')
+  await root.getByRole('status').getByText('Saved', { exact: true }).waitFor()
+  await root.getByRole('button', { name: 'Back', exact: true }).click()
+  await root.getByRole('heading', { name: T.grid }).waitFor()
+  await root.getByRole('button', { name: 'Grid options' }).click()
+  await dialog.getByRole('button', { name: 'Export' }).click()
+  await root.getByRole('heading', { name: 'Export' }).waitFor()
+  // The third quadrant to start with, and nothing else.
+  assert.equal(await root.getByLabel('Renamed third').isChecked(), true)
+  for (const name of ['For now', 'For later', 'For never', 'Include the notes on each card']) assert.equal(await root.getByLabel(name).isChecked(), false, name)
+  const sheet = root.getByLabel('Preview')
+  await sheet.getByText(T.third).waitFor() // shown as typed, tags and all
+  await sheet.getByText('age 7').waitFor()
+  assert.equal((await root.innerText()).includes(T.thirdNotes), false, 'notes stay out of the preview')
+  for (const other of [T.hidden, T.later, T.second, T.notes]) assert.equal((await root.innerText()).includes(other), false)
+  await shot('export')
+  await noOverflow('export')
+  await root.getByRole('button', { name: 'Print or share' }).click()
+  await dialog.getByText('Face ID no longer protects it', { exact: false }).waitFor()
+  assert.equal(await page.evaluate(() => window.fakePhone.printed.length), 0, 'nothing leaves before the warning is answered')
+  await shot('export-warning')
+  await dialog.getByRole('button', { name: 'Continue' }).click()
+  await page.waitForFunction(() => window.fakePhone.printed.length === 1)
+  let printed = await page.evaluate(() => window.fakePhone.printed[0])
+  assert.equal(printed.jobName, 'Notes')
+  assert.ok(printed.html.includes('Kettle &lt;b&gt;finch&lt;/b&gt; three'), 'what was typed is escaped on the page')
+  assert.equal(/<b>|<script|<img|<a |href=|src=/i.test(printed.html), false)
+  for (const other of [T.thirdNotes, T.hidden, T.later, T.second, T.notes]) assert.equal(printed.html.includes(other), false)
+  // With the notes and a second quadrant. The warning was given once already.
+  await root.getByLabel('Include the notes on each card').check()
+  await root.getByLabel('For now').check()
+  await sheet.getByText(T.thirdNotes).waitFor()
+  await sheet.getByText('age 9–10').waitFor()
+  assert.deepEqual(await sheet.locator('h2').allInnerTexts(), ['For now', 'Renamed third'])
+  await root.getByRole('button', { name: 'Print or share' }).click()
+  await page.waitForFunction(() => window.fakePhone.printed.length === 2)
+  assert.equal(await dialog.count(), 0, 'the warning is not repeated')
+  printed = await page.evaluate(() => window.fakePhone.printed[1])
+  assert.ok(printed.html.includes(T.thirdNotes) && printed.html.includes(T.second))
+  assert.equal(printed.html.includes(T.hidden) || printed.html.includes(T.notes), false)
+  // A quadrant that was never ticked was never asked for.
+  assert.ok(exportsAsked.length >= 4)
+  assert.equal(exportsAsked.some(q => q.includes('q4') || q.includes('q2')), false, exportsAsked.join(' '))
+  assert.equal(exportsAsked.filter(q => q.includes('include_notes')).every(q => q.includes('q1%2Cq3') || q.includes('q1,q3') || q.includes('q3')), true)
+  // Nothing ticked: nothing to send.
+  await root.getByLabel('For now').uncheck()
+  await root.getByLabel('Renamed third').uncheck()
+  await root.getByText('Tick a quadrant to see it here.').waitFor()
+  assert.equal(await root.getByRole('button', { name: 'Print or share' }).isDisabled(), true)
+  await root.getByRole('button', { name: 'Back', exact: true }).click()
+  await root.getByRole('heading', { name: T.grid }).waitFor()
 
   // ---- Lock: back to the Notebook, pass ended ----
   await root.getByRole('button', { name: 'Lock', exact: true }).click()

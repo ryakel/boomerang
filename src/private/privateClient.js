@@ -187,6 +187,8 @@ export function installAutoLock() {
 // ---------- reading ----------
 
 export const listNotes = () => call('GET', '/notes').then(d => d.notes)
+// The page to print: only the quadrants named, the long notes only when asked.
+export const getExport = (id, quadrants, includeNotes) => call('GET', `/notes/${id}/export?quadrants=${quadrants.join(',')}${includeNotes ? '&include_notes=1' : ''}`)
 export const getNote = (id, open = []) => call('GET', `/notes/${id}${open.length ? `?open=${open.join(',')}` : ''}`)
 export const createNote = (name, config) => call('POST', '/notes', { name, config }).then(d => d.note)
 export const updateNote = (id, patch) => call('PATCH', `/notes/${id}`, patch).then(d => d.note)
