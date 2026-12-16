@@ -139,3 +139,5 @@ A second lock inside the app, for one part of the Notebook. Full spec in [Privat
 ## Dependency advisories
 
 `npm audit` runs before every PR. On 2026-12-13 (BOOM-65) it was cleared to zero, three criticals included. `package.json` `overrides` pin `hono`, `glob` and `minimatch` above their advisory ranges, because their parents (the MCP SDK, workbox-build via vite-plugin-pwa, rimraf, filelist) hadn't caught up. When a parent's own range clears the advisory, drop the override. Don't take npm's suggested vite-plugin-pwa *downgrade* to 1.1.0, which `npm audit fix --force` offers for that chain. A Capacitor bump is native: it regenerates `ios/App/CapApp-SPM/Package.swift` and needs an iOS rebuild.
+
+On 2026-12-16 (BOOM-67) a new moderate `semver` advisory appeared and was cleared with an in-range `npm audit fix`. New advisories land between sweeps; the pre-PR `npm audit` is what catches them.
