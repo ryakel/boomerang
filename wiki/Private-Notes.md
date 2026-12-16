@@ -92,7 +92,7 @@ Everything is in `src/private/`, the only client code that calls `/api/private`.
 - **Locking.** The app going to the background locks (`visibilitychange`, `pagehide`, and the shell's own `privateLock` event). So do the Lock button, leaving the section, and the server answering `423`. The Face ID sheet itself does not lock.
 - **Late replies.** Every lock bumps a generation counter and aborts requests in flight. A reply from an older generation is thrown away before any screen sees it.
 - **Saving.** Edits debounce and merge per card. A failed save shows "Not saved", stays in memory and is retried every few seconds and after the next unlock. Going to the background sends the unsent edit with the old pass and `x-private-then-lock`.
-- **A reply must be a JSON object.** Inside the iPhone app a request that fails outright is retried by `installApiInterceptor` against the app's own bundle, which answers 200 with a web page. `readReply()` treats anything that isn't a JSON object as "couldn't reach the server", so that page is never counted as a save.
+- **A reply must be a JSON object.** `readReply()` treats anything that isn't one as "couldn't reach the server", so a web page answered with a 200 is never counted as a save. That used to happen whenever the server was unreachable, because the app's request layer retried against its own bundle; BOOM-71 stopped that at the source, and this check stays as the second guard.
 - **A hidden quadrant** is only ever asked for by its own list screen. The grid never requests it, so a label filter has nothing of it to show, and leaving the list lets go of it.
 - **Sheets** render beside the scroller inside the fixed root, never inside the scroller (the BOOM-48 trap).
 

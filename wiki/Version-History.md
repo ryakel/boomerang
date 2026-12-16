@@ -6,6 +6,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-16
 
+- fix(ios): say "can't reach your server" instead of a parser error when the vpn is off [S]
+  - BOOM-71. With Tailscale off, every screen in the iPhone app showed "The string did not match the expected pattern." The owner hit it right after a rebuild and read it as the build being broken.
+  - **Cause:** `installApiInterceptor` retried a failed request against the relative path. Inside the app that path is the app's own bundle, which answers 200 with a web page. Callers then tried to read the page as data, and that message is iOS's wording for the failure. A write that only checked for a 200 would have looked like it landed.
+  - **Fix:** with a server configured, a failed request rejects with a `TypeError` reading "Can't reach your server. Check your connection or VPN." and is never retried against the bundle. A cancelled or timed-out request is passed through unchanged. The web app, which has no configured server, behaves as before.
+  - It stays a `TypeError` because the offline handling (`isNetworkError`, the mutation queue) keys on that. Background AI helpers used to swallow the web page as "unparseable" and never retry; they now see a network error and retry on resume, as on the web.
+  - Checks: `scripts/apiInterceptor.test.mjs` drives the real interceptor through six cases, and the first two fail on the old code. The boot probe, the settings push and the hydrate all handle a rejected request through the same `catch` that handled the unreadable page. Not checked on a phone: this path only exists inside the app.
+
 - feat(private-notes): export part of a grid through the print sheet [M]
   - The fourth piece of private notes (BOOM-70), over the air. The grid's menu gains **Export**.
   - **You choose what leaves.** Quadrants are ticked one by one, and only the third is ticked to start with. The long notes stay behind unless a switch is turned on. A quadrant that isn't ticked is never requested.
