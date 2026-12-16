@@ -19,7 +19,7 @@ export const LIMITS = {
 }
 
 // Dot colours are names, never hex: the screen maps them to palette tokens.
-export const LABEL_COLORS = ['ember', 'sage', 'sky', 'plum', 'sand', 'slate']
+export const LABEL_COLORS = ['sage', 'sky', 'plum', 'sand', 'slate', 'ember']
 
 const str = (v, max) => (typeof v === 'string' ? v : '').replace(/\r\n?/g, '\n').trim().slice(0, max)
 const line = (v, max) => str(v, max).replace(/\s*\n\s*/g, ' ')
