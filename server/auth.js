@@ -107,6 +107,13 @@ export function destroySession(token) {
   if (sessions[token]) { delete sessions[token]; saveSessions(sessions) }
 }
 
+// A yes/no on the password with no session minted. Private notes' setup asks
+// for the password as proof and must not log anyone in as a side effect.
+// False when no password is configured: there is nothing to prove against.
+export function verifyPassword(password) {
+  return isAuthEnabled() && typeof password === 'string' && password.length > 0 && checkPassword(password)
+}
+
 export function login(password) {
   if (!checkPassword(password)) return null
   return createSession()

@@ -127,6 +127,15 @@ The iOS widget refreshes on its own, hours after the WebView's hourly device tok
 - **Rotation:** minting needs normal auth, and each mint replaces the previous token.
 - **Rejections:** logged as `[auth] rejected widget refresh`.
 
+## Private notes (BOOM-66, 2026-12-16)
+
+A second lock inside the app, for one part of the Notebook. Full spec in [Private Notes](Private-Notes.md).
+- **Two secrets, neither of them the login.** A key (`bpk_`, sha256 in `private_meta`, held by the phone in a Keychain item that needs Face ID or the passcode) and a pass (`bpp_`, server memory only, 15 minutes idle, 8 hours at most, gone on restart).
+- **Every data route needs the pass.** The ordinary gate still applies first; a session, device token, API token or widget token alone gets `401 locked`.
+- **Setup is proved with the password** and mints no session. The password can always mint a new key, so it is the root of this lock.
+- **It is a lock, not encryption.** The text is plain in the database and in the seven days of whole-database backups. Deletes and overwrites are zeroed in the live file (`secure_delete`), not in the backups.
+- **Nothing private is logged**, cached, synced, broadcast or shown to Quokka. Refused setups and unlocks are logged with the source address only.
+
 ## Dependency advisories
 
 `npm audit` runs before every PR. On 2026-12-13 (BOOM-65) it was cleared to zero, three criticals included. `package.json` `overrides` pin `hono`, `glob` and `minimatch` above their advisory ranges, because their parents (the MCP SDK, workbox-build via vite-plugin-pwa, rimraf, filelist) hadn't caught up. When a parent's own range clears the advisory, drop the override. Don't take npm's suggested vite-plugin-pwa *downgrade* to 1.1.0, which `npm audit fix --force` offers for that chain. A Capacitor bump is native: it regenerates `ios/App/CapApp-SPM/Package.swift` and needs an iOS rebuild.

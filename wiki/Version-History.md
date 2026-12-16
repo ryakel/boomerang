@@ -4,6 +4,22 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-16
+
+- feat(private-notes): server store, key and pass, and routes behind a second lock [L]
+  - The server half of private notes (BOOM-66, D025): a part of the Notebook that will open only on the iPhone behind Face ID. Nothing is visible in the app yet. Spec: `wiki/Private-Notes.md`.
+  - **Storage:** migration 065 adds `private_meta`, `private_notes` and `private_cards`, outside `app_data`, so the dev reseed and the whole-blob sync can't touch them. `server/privateStore.js` is the only file that names them; `db.js` hands it a narrow SQL handle and otherwise never mentions them.
+  - **The lock:**
+    - A key (`bpk_`), minted at setup and stored as a sha256. Setup wants the Boomerang password, checked through a new `verifyPassword()` that mints no session.
+    - A pass (`bpp_`) that an unlock trades the key for. It lives in server memory only, one at a time, 15 minutes idle, 8 hours at most, and it dies on lock and on every restart.
+    - Every data route wants the pass in `x-private-pass`. A session, device token, API token or widget token alone gets `401 locked`.
+    - A server with no password: the first phone wins, and replacing its key needs the current key or `PRIVATE_NOTES_ALLOW_REENROLL=1`.
+  - **Rules in the routes:** cards of a hidden quadrant are left out unless the request names it as open; lists never carry a card's long notes; every response is `no-store`; nothing bumps the sync version, broadcasts, writes the activity log or logs a title.
+  - **Deleting really deletes:** the first test run found a deleted card's text still readable in the database file's free pages. Private writes now run with SQLite `secure_delete`, set per statement because sql.js resets pragmas on every export. Edits are covered too.
+  - **Quokka:** the WHERE THINGS GO rule names private notes as a place it cannot reach and must not substitute for.
+  - **Public repo:** the built-in quadrant names and the order field's label are neutral, and are renamed on the phone.
+  - Checks: `scripts/privateNotes.test.mjs` (16 tests: rules, key and pass, every route against a real database behind the real auth gate, and a boundary test that fails if another module reaches in). Tests 741/741 and the smoke test pass; lint has 0 errors. A real server process was driven end to end: nothing private appeared in `/api/data`, `/api/logs` or the server log.
+
 ## 2026-12-13
 
 - docs(wiki): record the v2.68.1 production release [XS]
