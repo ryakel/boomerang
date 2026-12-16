@@ -19,6 +19,11 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
   - **Quokka:** the WHERE THINGS GO rule names private notes as a place it cannot reach and must not substitute for.
   - **Public repo:** the built-in quadrant names and the order field's label are neutral, and are renamed on the phone.
   - Checks: `scripts/privateNotes.test.mjs` (16 tests: rules, key and pass, every route against a real database behind the real auth gate, and a boundary test that fails if another module reaches in). Tests 741/741 and the smoke test pass; lint has 0 errors. A real server process was driven end to end: nothing private appeared in `/api/data`, `/api/logs` or the server log.
+- fix(deps): clear the new semver advisory [XS]
+  - `npm audit` was at zero three days ago (BOOM-65) and now reported one moderate advisory: `semver` GHSA-rfgr-cjwv-66j6, a slow regular expression in range parsing (BOOM-67).
+  - `npm audit fix` moves `semver` 7.8.5 → 7.8.6 and 6.3.1 → 6.3.2 in the lockfile. Both are in range; `package.json` is unchanged.
+  - It sits under the Capacitor CLI, Babel and `sharp`. None of them parses a version range that comes from a request.
+  - Checks: `npm audit` 0 vulnerabilities; tests and the smoke test pass; lint has 0 errors; the build passes.
 
 ## 2026-12-13
 
