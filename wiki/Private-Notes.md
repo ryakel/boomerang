@@ -2,7 +2,7 @@
 
 A part of the Notebook that opens only on the iPhone, behind Face ID. It holds **grids**: four named quadrants of cards. This page is the spec; the invariants are in `CLAUDE.md`.
 
-Status: the server (BOOM-66) and the screens (BOOM-68) are built. The native lock and the export screen follow in their own tickets. Nothing is visible on the phone until the native piece ships, because the Notebook row only appears when the app can hold the key.
+Status: the server (BOOM-66), the screens (BOOM-68) and the phone's half (BOOM-69) are built. The export screen follows in its own ticket. The Notebook row appears only on an app build that carries the phone's half, so each app needs one rebuild.
 
 ## The principle
 
@@ -98,17 +98,41 @@ Everything is in `src/private/`, the only client code that calls `/api/private`.
 
 `scripts/privateNotesBrowser.test.mjs` (`npm run test:private:browser`) drives all of it in Chromium against the real routes with a stand-in for the Keychain and Face ID. `PRIVATE_SHOTS=<dir>` also writes a screenshot of each screen in light and dark.
 
-## What the native shell must provide
+## The phone's half (BOOM-69)
 
-The screens call these on the `BoomerangNative` plugin. Until they exist, `privateStatus` rejects and the row stays hidden.
+The screens call these on the `BoomerangNative` plugin (`ios/App/App/BoomerangNative.swift`). An app build from before they existed rejects `privateStatus`, and the Notebook row stays hidden.
 
 | Call | What it does |
 |---|---|
-| `privateStatus()` | `{ available: true, hasKey }`. Never prompts |
-| `privateStoreKey({ key })` | Saves the key in its own Keychain item: user presence required, this device only, when a passcode is set, no access group |
-| `privateReadKey({ reason })` | Face ID or passcode, then `{ key }`. Rejects when cancelled |
-| `privateSetActive({ active })` | Whether a private screen is showing, so the shell covers the app in the app switcher |
+| `privateStatus()` | `{ available: true, hasKey, passcodeSet }`. Never prompts: it asks the Keychain for attributes only, with interaction refused |
+| `privateStoreKey({ key })` | Saves the key in its own Keychain item. Refuses anything that isn't a `bpk_` key |
+| `privateReadKey({ reason })` | Face ID or the passcode, then `{ key }`. Rejects with `cancelled` or `no_key` |
+| `privateSetActive({ active })` | Whether a private screen is showing, so the shell knows when to cover the app |
+| `privatePrint({ html, jobName })` | Opens the iOS print sheet for the export |
 | event `privateLock` | Sent when the app enters the background |
+
+**The Keychain item.** Service `boomerang.private`, account `key`. It is protected by `SecAccessControl` with `.userPresence` and `kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly`, so:
+
+- every read of the value needs Face ID or the passcode;
+- it never leaves this phone, in a backup or through iCloud Keychain;
+- removing the phone's passcode deletes it, and setup then asks for the password again.
+
+It names no access group, so it lands in the app's own group. The widget, the watch and the share extension share `BoomKeychain`'s App Group and cannot read it. The Dev app and the production app are separate apps with separate keys.
+
+**Setup checks the passcode first.** A phone with no passcode cannot keep the key. Setup asks `passcodeSet` before the server mints anything, because on a server with no password the first key wins and a key no phone holds would lock everyone out.
+
+**Lock and cover.** The app uses the scene lifecycle, so the plugin listens for `UIApplication` notifications instead of app-delegate callbacks.
+
+| Moment | What the shell does |
+|---|---|
+| The app goes inactive (Control Center, a banner, the app switcher, the Face ID sheet) while a private screen shows | Puts an opaque cover with a lock over the window. Nothing locks |
+| The app comes back without having left | Lifts the cover at once |
+| The app enters the background | Sends `privateLock`, keeps the cover, closes the print sheet if it is up |
+| The app comes back from the background | Lifts the cover only after the screens have said they locked (`privateSetActive(false)`), or after two seconds |
+
+The cover outlasts the return on purpose. A web view can be suspended before it draws the locked screen, and lifting the cover the moment the app is active would show the card for a frame.
+
+**Not checked anywhere but on a phone:** this code cannot be compiled outside Xcode. `scripts/privateNotes.test.mjs` pins the Keychain flags, the absence of an access group, the method list against what the screens call, and the Face ID usage string. The browser suite's stand-in phone refuses what the Swift refuses.
 
 ## What the lock does not cover
 
@@ -122,5 +146,5 @@ The screens call these on the `BoomerangNative` plugin. Until they exist, `priva
 
 1. Server (this page, BOOM-66).
 2. The screens, over the air (BOOM-68). The Notebook row stays hidden unless the native shell reports the capability.
-3. The native piece in one rebuild: the Keychain key, lock on background, the app-switcher cover, print, and the Face ID usage string.
+3. The native piece in one rebuild (BOOM-69): the Keychain key, lock on background, the app-switcher cover, print, and the Face ID usage string.
 4. The export screen.

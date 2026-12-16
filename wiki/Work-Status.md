@@ -1,10 +1,12 @@
 # Work status and authorization
 
-## Private notes: server and screens on dev (2026-12-16)
+## Private notes: on dev, waiting for the owner's rebuild (2026-12-16)
 
-The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66) and the screens (BOOM-68). Nothing shows on the phone yet, because the Notebook row appears only when the app can hold the key. Next, in order: the native piece (one rebuild of the Dev app, then the owner tests with made-up cards) and the export screen. A production release needs his explicit go.
+The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66), the screens (BOOM-68) and the phone's half (BOOM-69). The export screen is next and needs no rebuild. A production release needs his explicit go.
 
-Verified here: the node suite and a browser suite against the real routes. Not verifiable here: anything in Swift, Face ID itself, and how iOS treats a save sent as the app goes to the background.
+The Notebook row appears only on an app build that carries BOOM-69, so the Dev app needs one rebuild. Then he tests with made-up cards.
+
+Verified here: the node suite and a browser suite against the real routes. **Not verified:** the Swift has never been compiled, since there is no Xcode here. His compile check (`sh scripts/ios-alarm-probe-check.sh`) is the first real test of it. Also unverified: Face ID itself, the app-switcher cover, and how iOS treats a save sent as the app goes to the background.
 
 ## Production release v2.68.1 (2026-12-13)
 

@@ -6,6 +6,16 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-16
 
+- feat(private-notes): the phone's half, a Keychain key behind Face ID with lock and cover [M]
+  - The third piece of private notes (BOOM-69), and the only one that needs a rebuild. After it the Notebook row appears on the phone. All of it is in `ios/App/App/BoomerangNative.swift`; no new Swift file, so the Xcode project is untouched.
+  - **The key** sits in its own Keychain item: Face ID or the passcode for every read, this phone only, deleted if the phone's passcode is removed. It names no access group, so the widget, the watch and the share extension cannot read it.
+  - **Lock:** the plugin sends `privateLock` when the app enters the background. It listens for `UIApplication` notifications, because the app uses the scene lifecycle and the app-delegate callbacks are not reliable.
+  - **Cover:** an opaque cover goes over the window whenever the app is inactive with a private screen showing, so the app switcher never shows a card. After a trip to the background it stays until the screens have locked, because a web view can be suspended before it draws the locked screen.
+  - **Print:** `privatePrint` opens the iOS print sheet for the export screen that comes next. The sheet is closed if the app goes to the background.
+  - **Setup now checks for a phone passcode before the server mints a key.** A phone with none cannot keep the key, and on a server with no password a key no phone holds would lock everyone out.
+  - `Info.plist` gains `NSFaceIDUsageDescription`; iOS ends the app at the first Face ID prompt without it.
+  - Checks: this Swift cannot be compiled outside Xcode, so it is unverified until the owner's compile check and a run on the phone. What could be checked was: two new tests pin the Keychain flags, the missing access group, a status check that cannot prompt, the method list against what the screens call, and the usage string (20 tests in the node suite). The browser suite's stand-in phone now refuses what the Swift refuses, and covers the no-passcode case.
+
 - feat(private-notes): the screens, with the pass and unsent edits kept in memory only [L]
   - The second piece of private notes (BOOM-68): the Notebook row, setup, the locked screen, the grid, quick add, a quadrant's list, moving a card, the card editor with autosave, and grid settings. It follows the mock-ups the owner approved. Nothing shows on the phone yet: the row appears only when the app can hold the key, which the native piece adds.
   - **`src/private/`** is the only client code that calls `/api/private`. `privateClient.js` holds the pass, unsent edits and the open screen's address in module memory. Nothing private goes to web storage.

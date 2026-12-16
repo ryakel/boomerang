@@ -46,6 +46,8 @@ export const errorText = (e) => ({
   offline: 'Can’t reach your server.',
   wrong_password: 'That password didn’t match.',
   slow_down: 'Too many tries. Wait a minute and try again.',
+  no_passcode: 'Set a passcode on this iPhone first. The key is kept behind it.',
+  not_stored: 'This iPhone couldn’t keep the key. Try setting up again.',
   already_enrolled: 'Private notes are already set up from another phone. They can be moved to this one from your server’s settings.',
   title_required: 'A card needs a title.',
   name_required: 'It needs a name.',

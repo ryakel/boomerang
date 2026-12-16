@@ -70,10 +70,11 @@ test('private notes, end to end in a browser', { timeout: 180000 }, async (t) =>
         if (id === '\0private-api') return `export const isNativeShell = () => window.__shell !== false`
         // The stand-in for the Swift side: a Keychain slot and a Face ID prompt.
         if (id === '\0private-native') return `import { registerPlugin as real } from '@capacitor/core'
-          const state = window.fakePhone = { available: window.__available !== false, key: null, faceId: 'ok', prompts: 0, active: false, listeners: [] }
+          // It refuses what the Swift refuses: no passcode, no Keychain item.
+          const state = window.fakePhone = { available: window.__available !== false, passcode: true, key: null, faceId: 'ok', prompts: 0, active: false, listeners: [] }
           export const registerPlugin = name => real(name, { web: () => ({
-            privateStatus: async () => { if (!state.available) throw Error('not implemented'); return { available: true, hasKey: !!state.key } },
-            privateStoreKey: async ({ key }) => { state.key = key },
+            privateStatus: async () => { if (!state.available) throw Error('not implemented'); return { available: true, hasKey: !!state.key, passcodeSet: state.passcode } },
+            privateStoreKey: async ({ key }) => { if (!state.passcode || !String(key).startsWith('bpk_')) throw Error('keychain'); state.key = key },
             privateReadKey: async () => { state.prompts++; if (state.faceId !== 'ok' || !state.key) throw Error('cancelled'); return { key: state.key } },
             privateSetActive: async ({ active }) => { state.active = active },
             addListener: async (name, fn) => { state.listeners.push(fn); return { remove: async () => { state.listeners = state.listeners.filter(x => x !== fn) } } },
@@ -149,6 +150,14 @@ test('private notes, end to end in a browser', { timeout: 180000 }, async (t) =>
   await root.getByLabel('Boomerang password').fill('not it')
   await root.getByRole('button', { name: 'Continue' }).click()
   await root.getByText('That password didn’t match.').waitFor()
+
+  // A phone with no passcode can't keep the key, so nothing is minted for it.
+  await page.evaluate(() => { window.fakePhone.passcode = false })
+  await root.getByLabel('Boomerang password').fill(PASSWORD)
+  await root.getByRole('button', { name: 'Continue' }).click()
+  await root.getByText('Set a passcode on this iPhone first.', { exact: false }).waitFor()
+  assert.equal(access.isEnrolled(), false, 'no key was minted for a phone that could not keep it')
+  await page.evaluate(() => { window.fakePhone.passcode = true })
   await root.getByLabel('Boomerang password').fill(PASSWORD)
   await root.getByRole('button', { name: 'Continue' }).click()
 

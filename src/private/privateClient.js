@@ -106,11 +106,15 @@ export async function getStatus() {
 // First-time setup, or setting up again on a new phone. The key goes from the
 // server's reply straight into the Keychain and is not kept here.
 export async function enroll(password) {
+  // Asked BEFORE the server mints a key. A phone with no passcode can't keep
+  // one, and a key the server holds and no phone does locks everyone out.
+  const n = await native.nativeStatus()
+  if (!n.passcodeSet) throw Object.assign(new Error('no_passcode'), { code: 'no_passcode' })
   let res
   try { res = await send('POST', '/enroll', { body: { password }, usePass: null }) } catch { throw Object.assign(new Error('offline'), { code: 'offline' }) }
   const data = await readReply(res)
   if (!res.ok || !data.key) throw Object.assign(new Error(data.error || 'failed'), { code: data.error || 'failed', status: res.status })
-  await native.storeKey(data.key)
+  try { await native.storeKey(data.key) } catch { throw Object.assign(new Error('not_stored'), { code: 'not_stored' }) }
 }
 
 // Face ID, then the key is traded for a pass. Throws `cancelled` when Face ID
