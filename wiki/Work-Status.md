@@ -1,5 +1,9 @@
 # Work status and authorization
 
+## Private notes: server on dev (2026-12-16)
+
+The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. The server piece (BOOM-66) is on `dev` under D017: tables, key and pass, routes, and the boundary test. Nothing shows in the app. Next, in order: the screens (over the air), the native piece (one rebuild of the Dev app, then the owner tests with made-up cards), and the export screen. A production release needs his explicit go.
+
 ## Production release v2.68.1 (2026-12-13)
 
 The owner said "Yes push them to prod". Release #1088 ships the dependency security fixes (BOOM-65, #1087): `npm audit` goes from 30 advisories (3 critical) to 0. It deployed and passed the health check on the first attempt (run 49116078524). Relink #1089 keeps `dev..main` at 0. Capacitor 8.7.1, which fixes the critical iOS proxy-path advisory, arrives with the next production iOS rebuild.
