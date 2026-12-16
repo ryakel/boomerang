@@ -14,6 +14,7 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
   - **Print:** `privatePrint` opens the iOS print sheet for the export screen that comes next. The sheet is closed if the app goes to the background.
   - **Setup now checks for a phone passcode before the server mints a key.** A phone with none cannot keep the key, and on a server with no password a key no phone holds would lock everyone out.
   - `Info.plist` gains `NSFaceIDUsageDescription`; iOS ends the app at the first Face ID prompt without it.
+  - An independent read of the Swift against the Capacitor headers found nothing that would stop it compiling, and three things worth hardening, all applied: a second print call while a sheet is up is refused; the lock is sent again on return if the screens have not locked; the keyboard is put away on the way to the background, because it sits above the cover.
   - Checks: this Swift cannot be compiled outside Xcode, so it is unverified until the owner's compile check and a run on the phone. What could be checked was: two new tests pin the Keychain flags, the missing access group, a status check that cannot prompt, the method list against what the screens call, and the usage string (20 tests in the node suite). The browser suite's stand-in phone now refuses what the Swift refuses, and covers the no-passcode case.
 
 - feat(private-notes): the screens, with the pass and unsent edits kept in memory only [L]
