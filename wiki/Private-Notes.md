@@ -127,8 +127,10 @@ It names no access group, so it lands in the app's own group. The widget, the wa
 |---|---|
 | The app goes inactive (Control Center, a banner, the app switcher, the Face ID sheet) while a private screen shows | Puts an opaque cover with a lock over the window. Nothing locks |
 | The app comes back without having left | Lifts the cover at once |
-| The app enters the background | Sends `privateLock`, keeps the cover, closes the print sheet if it is up |
-| The app comes back from the background | Lifts the cover only after the screens have said they locked (`privateSetActive(false)`), or after two seconds |
+| The app enters the background | Sends `privateLock`, keeps the cover, closes the print sheet if it is up, and puts the keyboard away (it is a window of its own, above the cover) |
+| The app comes back from the background | Sends `privateLock` again if the screens have not locked yet. Lifts the cover only after they say they locked (`privateSetActive(false)`), or after two seconds |
+
+The two-second limit is the one path where the cover lifts without a lock having been confirmed. It exists so a web view that never answers cannot leave the whole app covered.
 
 The cover outlasts the return on purpose. A web view can be suspended before it draws the locked screen, and lifting the cover the moment the app is active would show the card for a frame.
 

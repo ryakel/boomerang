@@ -249,8 +249,14 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         }
         let jobName = call.getString("jobName") ?? "Notes"
         DispatchQueue.main.async {
+            // One sheet at a time, so the background handler always knows
+            // whether there is a preview to close.
+            if self.privatePrinting {
+                call.reject("Already printing.", "busy")
+                return
+            }
             let printer = UIPrintInteractionController.shared
-            let info = UIPrintInfo.printInfo()
+            let info = UIPrintInfo(dictionary: nil)
             info.outputType = .general
             info.jobName = jobName
             printer.printInfo = info
@@ -287,6 +293,11 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
             // The print preview shows the export. Don't leave it up.
             UIPrintInteractionController.shared.dismiss(animated: false)
         }
+        if privateCover != nil {
+            // The keyboard is a window of its own, above the cover, and its
+            // suggestion bar can show words from the note. Put it away.
+            bridge?.viewController?.view.endEditing(true)
+        }
         notifyListeners("privateLock", data: [:])
     }
 
@@ -295,13 +306,16 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         if !privateCoverHeld {
             // Never left the foreground (Control Center, Face ID): nothing
             // locked, so there is nothing to wait for.
-            privateLiftCover(after: 0)
+            privateCover?.removeFromSuperview()
+            privateCover = nil
         } else if !privateActive {
             // The screens locked before the app was suspended.
             privateLiftCover(after: 0.2)
         } else {
-            // The screens haven't locked yet. privateSetActive(false) lifts
-            // the cover when they do; this is the limit on waiting for it.
+            // The screens haven't locked yet. Say it again, in case the
+            // first one was lost while the web view slept. privateSetActive(false)
+            // lifts the cover when they lock; this is the limit on waiting.
+            notifyListeners("privateLock", data: [:])
             privateLiftCover(after: 2.0)
         }
     }
@@ -334,11 +348,7 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
             self.privateCover = nil
             self.privateCoverHeld = false
         }
-        if delay <= 0 {
-            lift()
-        } else {
-            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: lift)
-        }
+        DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: lift)
     }
 }
 
