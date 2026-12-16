@@ -130,6 +130,8 @@ It names no access group, so it lands in the app's own group. The widget, the wa
 | The app enters the background | Sends `privateLock`, keeps the cover, closes the print sheet if it is up, and puts the keyboard away (it is a window of its own, above the cover) |
 | The app comes back from the background | Sends `privateLock` again if the screens have not locked yet. Lifts the cover only after they say they locked (`privateSetActive(false)`), or after two seconds |
 
+The shell remembers that a lock is owed from the moment it sends `privateLock` until the screens answer. It is that flag, not "a private screen is showing", that decides whether to send the lock again: a quick Face ID on the way back can reopen the screens before the app is fully active, and that fresh unlock must not be locked.
+
 The two-second limit is the one path where the cover lifts without a lock having been confirmed. It exists so a web view that never answers cannot leave the whole app covered.
 
 The cover outlasts the return on purpose. A web view can be suspended before it draws the locked screen, and lifting the cover the moment the app is active would show the card for a frame.

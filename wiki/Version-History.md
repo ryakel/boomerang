@@ -6,6 +6,12 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-16
 
+- fix(private-notes): never re-lock a fresh unlock on the way back [XS]
+  - BOOM-69, found while applying the review below. The shell sent the lock a second time whenever a private screen was showing as the app became active. A quick Face ID on the way back could reopen the screens before that ran, and the fresh unlock would have been locked. It now remembers that a lock is owed from the moment it sends one until the screens answer.
+
+- fix(private-notes): harden the cover and the print call after review [S]
+  - BOOM-69. An independent read of the Swift against the Capacitor headers found nothing that would stop it compiling, and three things worth hardening: a second print call while a sheet is up is refused; the lock is sent again on return if the screens have not locked; the keyboard is put away on the way to the background, because it sits above the cover. Still not compiled: that waits for the owner's check.
+
 - feat(private-notes): the phone's half, a Keychain key behind Face ID with lock and cover [M]
   - The third piece of private notes (BOOM-69), and the only one that needs a rebuild. After it the Notebook row appears on the phone. All of it is in `ios/App/App/BoomerangNative.swift`; no new Swift file, so the Xcode project is untouched.
   - **The key** sits in its own Keychain item: Face ID or the passcode for every read, this phone only, deleted if the phone's passcode is removed. It names no access group, so the widget, the watch and the share extension cannot read it.
@@ -14,7 +20,6 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
   - **Print:** `privatePrint` opens the iOS print sheet for the export screen that comes next. The sheet is closed if the app goes to the background.
   - **Setup now checks for a phone passcode before the server mints a key.** A phone with none cannot keep the key, and on a server with no password a key no phone holds would lock everyone out.
   - `Info.plist` gains `NSFaceIDUsageDescription`; iOS ends the app at the first Face ID prompt without it.
-  - An independent read of the Swift against the Capacitor headers found nothing that would stop it compiling, and three things worth hardening, all applied: a second print call while a sheet is up is refused; the lock is sent again on return if the screens have not locked; the keyboard is put away on the way to the background, because it sits above the cover.
   - Checks: this Swift cannot be compiled outside Xcode, so it is unverified until the owner's compile check and a run on the phone. What could be checked was: two new tests pin the Keychain flags, the missing access group, a status check that cannot prompt, the method list against what the screens call, and the usage string (20 tests in the node suite). The browser suite's stand-in phone now refuses what the Swift refuses, and covers the no-passcode case.
 
 - feat(private-notes): the screens, with the pass and unsent edits kept in memory only [L]

@@ -44,11 +44,12 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "privatePrint", returnType: CAPPluginReturnPromise)
     ]
 
-    // Private notes (BOOM-69). All four are read and written on the main
+    // Private notes (BOOM-69). All five are read and written on the main
     // thread only.
     private var privateActive = false          // a private screen is showing
     private var privateCover: UIView?          // what the app switcher sees instead
     private var privateCoverHeld = false       // the app went to the background under the cover
+    private var privateLockOwed = false        // sent privateLock; the screens haven't locked yet
     private var privatePrinting = false        // the print sheet is up
 
     // The app uses the scene lifecycle, so the app delegate's background
@@ -230,11 +231,15 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         let active = call.getBool("active") ?? false
         DispatchQueue.main.async {
             self.privateActive = active
-            if !active, self.privateCover != nil, self.privateCoverHeld,
-               UIApplication.shared.applicationState == .active {
-                // The screens have locked after coming back. Give the web
-                // view a moment to draw the locked screen, then uncover.
-                self.privateLiftCover(after: 0.2)
+            if !active {
+                let owed = self.privateLockOwed
+                self.privateLockOwed = false
+                if owed, self.privateCover != nil,
+                   UIApplication.shared.applicationState == .active {
+                    // The screens have locked after coming back. Give the web
+                    // view a moment to draw the locked screen, then uncover.
+                    self.privateLiftCover(after: 0.2)
+                }
             }
             call.resolve(["active": active])
         }
@@ -287,7 +292,10 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
     // can be suspended before its own event runs; this one is delivered when
     // it wakes, before anything is drawn.
     @objc private func privateDidEnterBackground() {
-        if privateActive { privateShowCover() }
+        if privateActive {
+            privateShowCover()
+            privateLockOwed = true
+        }
         if privateCover != nil { privateCoverHeld = true }
         if privatePrinting {
             // The print preview shows the export. Don't leave it up.
@@ -303,20 +311,24 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
 
     @objc private func privateDidBecomeActive() {
         guard privateCover != nil else { return }
-        if !privateCoverHeld {
+        if privateLockOwed {
+            // The screens haven't locked yet. Say it again, in case the
+            // first one was lost while the web view slept. privateSetActive(false)
+            // lifts the cover when they lock; this is the limit on waiting.
+            // Asked of privateLockOwed, not privateActive: a quick Face ID on
+            // the way back can make the screens active again before this
+            // runs, and that fresh unlock must not be locked.
+            notifyListeners("privateLock", data: [:])
+            privateLiftCover(after: 2.0)
+        } else if privateCoverHeld {
+            // The screens locked before the app was suspended. Give the web
+            // view a moment to draw.
+            privateLiftCover(after: 0.2)
+        } else {
             // Never left the foreground (Control Center, Face ID): nothing
             // locked, so there is nothing to wait for.
             privateCover?.removeFromSuperview()
             privateCover = nil
-        } else if !privateActive {
-            // The screens locked before the app was suspended.
-            privateLiftCover(after: 0.2)
-        } else {
-            // The screens haven't locked yet. Say it again, in case the
-            // first one was lost while the web view slept. privateSetActive(false)
-            // lifts the cover when they lock; this is the limit on waiting.
-            notifyListeners("privateLock", data: [:])
-            privateLiftCover(after: 2.0)
         }
     }
 
