@@ -1,8 +1,10 @@
 # Work status and authorization
 
-## Private notes: server on dev (2026-12-16)
+## Private notes: server and screens on dev (2026-12-16)
 
-The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. The server piece (BOOM-66) is on `dev` under D017: tables, key and pass, routes, and the boundary test. Nothing shows in the app. Next, in order: the screens (over the air), the native piece (one rebuild of the Dev app, then the owner tests with made-up cards), and the export screen. A production release needs his explicit go.
+The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66) and the screens (BOOM-68). Nothing shows on the phone yet, because the Notebook row appears only when the app can hold the key. Next, in order: the native piece (one rebuild of the Dev app, then the owner tests with made-up cards) and the export screen. A production release needs his explicit go.
+
+Verified here: the node suite and a browser suite against the real routes. Not verifiable here: anything in Swift, Face ID itself, and how iOS treats a save sent as the app goes to the background.
 
 ## Production release v2.68.1 (2026-12-13)
 

@@ -2,7 +2,7 @@
 
 A part of the Notebook that opens only on the iPhone, behind Face ID. It holds **grids**: four named quadrants of cards. This page is the spec; the invariants are in `CLAUDE.md`.
 
-Status: the server is built (BOOM-66). The screens, the native lock and the export screen follow in their own tickets. Nothing is visible in the app yet.
+Status: the server (BOOM-66) and the screens (BOOM-68) are built. The native lock and the export screen follow in their own tickets. Nothing is visible on the phone until the native piece ships, because the Notebook row only appears when the app can hold the key.
 
 ## The principle
 
@@ -67,7 +67,11 @@ All under `/api/private`. The ordinary auth gate stands in front of every one of
 | `POST /notes/:id/cards` | yes | Add a card |
 | `GET /cards/:id`, `PATCH /cards/:id`, `DELETE /cards/:id` | yes | Read one card in full, edit it, delete it |
 
-The pass travels in `x-private-pass`. Without it, every data route answers `401 {"error":"locked"}`, whatever other credential the request carries.
+The pass travels in `x-private-pass`. Without it, every data route answers `423 {"error":"locked"}`, whatever other credential the request carries. A wrong password or key is `403`.
+
+These routes never answer `401` themselves. The app's fetch layer reads a 401 as "the device token expired" and spends a refresh-token rotation retrying it.
+
+`x-private-then-lock: 1` on a data request ends the pass once that request has been answered. The phone uses it to save and lock in one request on its way to the background, where a second request might never be sent.
 
 ## Where it lives
 
@@ -78,6 +82,33 @@ The pass travels in `x-private-pass`. Without it, every data route answers `401 
 - These routes never bump the sync version, never broadcast, never write the activity log, and never log a title, a body, a key or a pass.
 
 `scripts/privateNotes.test.mjs` pins all of this: the rules, the key and pass, every route against a real database behind the real gate, and a boundary test that fails the build if another module names the tables, imports the store, or calls `/api/private` from outside `src/private/`.
+
+## The screens
+
+Everything is in `src/private/`, the only client code that calls `/api/private`. The Notebook's row (`PrivateNotesRow.jsx`) is the one way in; it loads the rest only when tapped, and renders nothing on the web or on an app build without the native piece.
+
+- **`privateClient.js`** holds the pass, unsent edits and the open screen's address (ids only) in module memory. Nothing private is written to `localStorage`, `sessionStorage`, IndexedDB or a cache; `store.js` is never imported.
+- **Four states:** checking, setup, locked, open. Only `open` fetches or shows anything, and it unmounts the moment a lock happens.
+- **Locking.** The app going to the background locks (`visibilitychange`, `pagehide`, and the shell's own `privateLock` event). So do the Lock button, leaving the section, and the server answering `423`. The Face ID sheet itself does not lock.
+- **Late replies.** Every lock bumps a generation counter and aborts requests in flight. A reply from an older generation is thrown away before any screen sees it.
+- **Saving.** Edits debounce and merge per card. A failed save shows "Not saved", stays in memory and is retried every few seconds and after the next unlock. Going to the background sends the unsent edit with the old pass and `x-private-then-lock`.
+- **A reply must be a JSON object.** Inside the iPhone app a request that fails outright is retried by `installApiInterceptor` against the app's own bundle, which answers 200 with a web page. `readReply()` treats anything that isn't a JSON object as "couldn't reach the server", so that page is never counted as a save.
+- **A hidden quadrant** is only ever asked for by its own list screen. The grid never requests it, so a label filter has nothing of it to show, and leaving the list lets go of it.
+- **Sheets** render beside the scroller inside the fixed root, never inside the scroller (the BOOM-48 trap).
+
+`scripts/privateNotesBrowser.test.mjs` (`npm run test:private:browser`) drives all of it in Chromium against the real routes with a stand-in for the Keychain and Face ID. `PRIVATE_SHOTS=<dir>` also writes a screenshot of each screen in light and dark.
+
+## What the native shell must provide
+
+The screens call these on the `BoomerangNative` plugin. Until they exist, `privateStatus` rejects and the row stays hidden.
+
+| Call | What it does |
+|---|---|
+| `privateStatus()` | `{ available: true, hasKey }`. Never prompts |
+| `privateStoreKey({ key })` | Saves the key in its own Keychain item: user presence required, this device only, when a passcode is set, no access group |
+| `privateReadKey({ reason })` | Face ID or passcode, then `{ key }`. Rejects when cancelled |
+| `privateSetActive({ active })` | Whether a private screen is showing, so the shell covers the app in the app switcher |
+| event `privateLock` | Sent when the app enters the background |
 
 ## What the lock does not cover
 
@@ -90,6 +121,6 @@ The pass travels in `x-private-pass`. Without it, every data route answers `401 
 ## Build order
 
 1. Server (this page, BOOM-66).
-2. The screens, over the air. The Notebook row stays hidden unless the native shell reports the capability.
+2. The screens, over the air (BOOM-68). The Notebook row stays hidden unless the native shell reports the capability.
 3. The native piece in one rebuild: the Keychain key, lock on background, the app-switcher cover, print, and the Face ID usage string.
 4. The export screen.

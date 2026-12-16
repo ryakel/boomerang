@@ -3,7 +3,11 @@
 // Two doors. The ordinary gate (authGate) still stands in front of all of
 // this, and then every data route ALSO wants the pass in `x-private-pass`.
 // A session, a device token, the API token or the widget token alone gets
-// 401 `locked` from every route that returns or changes a note.
+// 423 `locked` from every route that returns or changes a note.
+//
+// These routes never answer 401 themselves. The app's fetch layer reads a 401
+// as "the device token expired" and spends a refresh-token rotation retrying;
+// a locked note is not that. Locked is 423, a wrong password or key is 403.
 //
 // Rules that hold for every handler here:
 //   - `Cache-Control: no-store` on every response.
@@ -52,7 +56,7 @@ export function registerPrivateRoutes(app, {
     if (isAuthEnabled()) {
       if (!verifyPassword(req.body?.password || '')) {
         log.warn(`[private] enroll refused from ${req.ip}`)
-        return res.status(401).json({ error: 'wrong_password' })
+        return res.status(403).json({ error: 'wrong_password' })
       }
     } else if (access.isEnrolled() && !access.verifyKey(req.body?.key) && !allowReenroll()) {
       log.warn(`[private] re-enroll refused from ${req.ip}`)
@@ -66,7 +70,7 @@ export function registerPrivateRoutes(app, {
     const pass = access.unlock(req.body?.key)
     if (!pass) {
       log.warn(`[private] unlock refused from ${req.ip}`)
-      return res.status(401).json({ error: 'locked' })
+      return res.status(403).json({ error: 'wrong_key' })
     }
     res.json({ pass })
   }))
@@ -77,9 +81,13 @@ export function registerPrivateRoutes(app, {
     res.json({ ok: true })
   }))
 
+  // `x-private-then-lock: 1` ends the pass once this request has been
+  // answered. It is how the phone saves and locks in one request as it goes to
+  // the background, where a second request might never be sent.
   const requirePass = (req, res, next) => {
-    if (access.checkPass(req.get('x-private-pass'))) return next()
-    return res.status(401).json({ error: 'locked' })
+    if (!access.checkPass(req.get('x-private-pass'))) return res.status(423).json({ error: 'locked' })
+    if (req.get('x-private-then-lock') === '1') res.on('finish', () => access.lock())
+    return next()
   }
   app.use(['/api/private/notes', '/api/private/cards'], requirePass)
 

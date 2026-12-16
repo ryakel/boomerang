@@ -201,17 +201,17 @@ test('every door: the gate, then the pass, and nothing else opens it', async (t)
   ]
   for (const [method, url] of dataRoutes) {
     const r = await call(method, url, { body: method === 'GET' || method === 'DELETE' ? undefined : { name: 'n', title: 't' } })
-    assert.equal(r.status, 401, `${method} ${url}`)
+    assert.equal(r.status, 423, `${method} ${url}`)
     assert.deepEqual(r.json, { error: 'locked' })
     assert.equal(r.cache, 'no-store')
     // Other credentials in the pass slot, or in their own headers, are not a pass.
-    assert.equal((await call(method, url, { pass: API_TOKEN })).status, 401)
-    assert.equal((await call(method, url, { headers: { 'x-widget-token': 'bwt_' + 'a'.repeat(64) } })).status, 401)
+    assert.equal((await call(method, url, { pass: API_TOKEN })).status, 423)
+    assert.equal((await call(method, url, { headers: { 'x-widget-token': 'bwt_' + 'a'.repeat(64) } })).status, 423)
   }
 
   // Setup wants the password, and proves it without logging anyone in.
-  assert.equal((await call('POST', '/api/private/enroll', { body: { password: 'wrong' } })).status, 401)
-  assert.equal((await call('POST', '/api/private/enroll', { body: {} })).status, 401)
+  assert.equal((await call('POST', '/api/private/enroll', { body: { password: 'wrong' } })).status, 403)
+  assert.equal((await call('POST', '/api/private/enroll', { body: {} })).status, 403)
   const enrolled = await call('POST', '/api/private/enroll', { body: { password: PASSWORD } })
   assert.equal(enrolled.status, 200)
   assert.equal(enrolled.cookie, null)
@@ -219,9 +219,9 @@ test('every door: the gate, then the pass, and nothing else opens it', async (t)
   assert.equal((await call('GET', '/api/private/status')).json.enrolled, true)
 
   // The key is not a pass; a wrong key gets nothing; the right key gets a pass.
-  assert.equal((await call('GET', '/api/private/notes', { pass: key })).status, 401)
-  assert.equal((await call('POST', '/api/private/unlock', { body: { key: 'bpk_' + '0'.repeat(64) } })).status, 401)
-  assert.equal((await call('POST', '/api/private/unlock', { body: {} })).status, 401)
+  assert.equal((await call('GET', '/api/private/notes', { pass: key })).status, 423)
+  assert.equal((await call('POST', '/api/private/unlock', { body: { key: 'bpk_' + '0'.repeat(64) } })).status, 403)
+  assert.equal((await call('POST', '/api/private/unlock', { body: {} })).status, 403)
   const pass = (await call('POST', '/api/private/unlock', { body: { key } })).json.pass
   assert.ok(pass)
 
@@ -289,11 +289,17 @@ test('every door: the gate, then the pass, and nothing else opens it', async (t)
 
   // Lock ends the pass at once. Lock needs no pass.
   assert.equal((await call('POST', '/api/private/lock')).status, 200)
-  assert.equal((await call('GET', '/api/private/notes', { pass })).status, 401)
+  assert.equal((await call('GET', '/api/private/notes', { pass })).status, 423)
+
+  // Save-and-lock in one request: the edit lands, and the pass ends with it.
+  const pass1b = (await call('POST', '/api/private/unlock', { body: { key } })).json.pass
+  const last = await call('PATCH', `/api/private/cards/${card.id}`, { pass: pass1b, body: { description: 'saved on the way out' }, headers: { 'x-private-then-lock': '1' } })
+  assert.equal(last.json.card.description, 'saved on the way out')
+  assert.equal((await call('GET', '/api/private/notes', { pass: pass1b })).status, 423)
 
   // A new key (the password again) retires the old one. The notes stay.
   const key2 = (await call('POST', '/api/private/enroll', { body: { password: PASSWORD } })).json.key
-  assert.equal((await call('POST', '/api/private/unlock', { body: { key } })).status, 401)
+  assert.equal((await call('POST', '/api/private/unlock', { body: { key } })).status, 403)
   const pass2 = (await call('POST', '/api/private/unlock', { body: { key: key2 } })).json.pass
   assert.equal((await call('GET', '/api/private/notes', { pass: pass2 })).json.notes.length, 1)
 
@@ -307,12 +313,12 @@ test('every door: the gate, then the pass, and nothing else opens it', async (t)
   // The refusals were logged. Nothing a note could be learned from was.
   assert.ok(logged.some(l => l.includes('unlock refused')))
   const all = logged.join('\n')
-  for (const secret of ['zebra-umbrella', key, key2, pass, pass2, PASSWORD]) assert.equal(all.includes(secret), false)
+  for (const secret of ['zebra-umbrella', key, key2, pass, pass1b, pass2, PASSWORD]) assert.equal(all.includes(secret), false)
 })
 
 test('setup is rate-limited', async (t) => {
   const { call } = await boot(t)
-  for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/private/enroll', { body: { password: 'wrong' } })).status, 401)
+  for (let i = 0; i < 5; i++) assert.equal((await call('POST', '/api/private/enroll', { body: { password: 'wrong' } })).status, 403)
   assert.equal((await call('POST', '/api/private/enroll', { body: { password: PASSWORD } })).status, 429)
 })
 
@@ -320,7 +326,7 @@ test('with no password on the server, the first phone wins and nobody else can r
   const { call } = await boot(t, { auth: false })
   assert.deepEqual((await call('GET', '/api/private/status')).json, { enrolled: false, password_required: false })
   // Even with the gate inert, data routes still want the pass.
-  assert.equal((await call('GET', '/api/private/notes')).status, 401)
+  assert.equal((await call('GET', '/api/private/notes')).status, 423)
   const key = (await call('POST', '/api/private/enroll', { body: {} })).json.key
   assert.ok(key)
   assert.equal((await call('POST', '/api/private/enroll', { body: {} })).status, 409)
@@ -357,8 +363,8 @@ function files(dir, out = []) {
   return out
 }
 const rel = (p) => path.relative(root, p).split(path.sep).join('/')
-const SELF = 'scripts/privateNotes.test.mjs'
-const sources = ['server', 'src', 'scripts', 'migrations', 'ios/App'].flatMap(d => files(path.join(root, d))).map(p => ({ file: rel(p), text: readFileSync(p, 'utf8') })).filter(s => s.file !== SELF)
+const SELF = ['scripts/privateNotes.test.mjs', 'scripts/privateNotesBrowser.test.mjs']
+const sources = ['server', 'src', 'scripts', 'migrations', 'ios/App'].flatMap(d => files(path.join(root, d))).map(p => ({ file: rel(p), text: readFileSync(p, 'utf8') })).filter(s => !SELF.includes(s.file))
 const mentioning = (re) => sources.filter(s => re.test(s.text)).map(s => s.file).sort()
 
 test('only the store names the private tables', () => {
@@ -385,6 +391,25 @@ test('the private routes are not open paths, and the app talks to them from one 
   assert.equal(/OPEN_PATHS[\s\S]*?\]\)/.exec(auth)[0].includes('/api/private'), false)
   const callers = mentioning(/\/api\/private/).filter(f => !f.startsWith('src/private/'))
   assert.deepEqual(callers, ['server/privateRoutes.js'])
+})
+
+test('the screens keep nothing in web storage, and only the Notebook row is reachable from outside', () => {
+  const mine = sources.filter(s => s.file.startsWith('src/private/'))
+  assert.ok(mine.length >= 8)
+  for (const s of mine) {
+    const code = s.text.replace(/^\s*(\/\/|\*|\/\*).*$/gm, '')
+    assert.equal(/localStorage|sessionStorage|indexedDB|safeSetItem|document\.cookie|caches\.|from '\.\.\/store/.test(code), false, s.file)
+  }
+  const importers = sources.filter(s => !s.file.startsWith('src/private/') && /from ['"][^'"]*\/private\/[^'"]+['"]/.test(s.text)).map(s => s.file).sort()
+  assert.deepEqual(importers, ['src/components/NotesModal.jsx'])
+  assert.match(sources.find(s => s.file === 'src/components/NotesModal.jsx').text, /from '\.\.\/private\/PrivateNotesRow'/)
+  // The row loads the rest only when tapped.
+  assert.match(sources.find(s => s.file === 'src/private/PrivateNotesRow.jsx').text, /lazy\(\(\) => import\('\.\/PrivateNotes'\)\)/)
+})
+
+test('the private routes never answer 401, which the app would read as an expired device token', () => {
+  const text = sources.find(s => s.file === 'server/privateRoutes.js').text.replace(/^\s*\/\/.*$/gm, '')
+  assert.equal(/status\(401\)/.test(text), false)
 })
 
 test('the routes never bump the sync version, broadcast, or write the activity log', () => {

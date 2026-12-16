@@ -6,6 +6,18 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-16
 
+- feat(private-notes): the screens, with the pass and unsent edits kept in memory only [L]
+  - The second piece of private notes (BOOM-68): the Notebook row, setup, the locked screen, the grid, quick add, a quadrant's list, moving a card, the card editor with autosave, and grid settings. It follows the mock-ups the owner approved. Nothing shows on the phone yet: the row appears only when the app can hold the key, which the native piece adds.
+  - **`src/private/`** is the only client code that calls `/api/private`. `privateClient.js` holds the pass, unsent edits and the open screen's address in module memory. Nothing private goes to web storage.
+  - **Locking:** background, the Lock button, leaving the section, and a `423` from the server all lock. The open screens unmount at once. A reply that arrives after a lock is dropped by a generation counter before any screen sees it. Unlocking returns to the same screen.
+  - **Saving:** a failed save shows "Not saved", stays in memory and is retried, including after a lock. On the way to the background the unsent edit and the lock go in one request (`x-private-then-lock`).
+  - **Two traps found while wiring the client to the app's fetch layer:**
+    - A `401` from any `/api` route makes `installApiInterceptor` rotate the device refresh token and retry. The private routes answered 401 for "locked" and for a wrong key, so every locked request would have spent a rotation. They now answer `423` and `403`, and a test fails if a 401 comes back.
+    - A request that fails outright is retried against the app's own bundle, which answers 200 with a web page. That would have marked an unsaved edit as saved. `readReply()` accepts only a JSON object.
+  - **A hidden quadrant** is only ever requested by its own list screen, so the grid and its label filter have nothing of it to show.
+  - **Label colours** start at sage, not ember: ember stays the one accent.
+  - Checks: `scripts/privateNotesBrowser.test.mjs` drives the real screens in Chromium against the real routes with a stand-in for the Keychain and Face ID (no row without the native piece; the locked screen shows no names; a hidden quadrant stays shut under a filter; background saves, locks and ends the pass; a late reply is dropped; both kinds of failed save say "Not saved" and go out later; nothing in web storage; no sideways scroll at 320 px). The node suite adds a storage boundary test (18 tests). Tests 743/743 and the smoke test pass; lint has 0 errors; the build passes. Screens checked in light and dark.
+
 - feat(private-notes): server store, key and pass, and routes behind a second lock [L]
   - The server half of private notes (BOOM-66, D025): a part of the Notebook that will open only on the iPhone behind Face ID. Nothing is visible in the app yet. Spec: `wiki/Private-Notes.md`.
   - **Storage:** migration 065 adds `private_meta`, `private_notes` and `private_cards`, outside `app_data`, so the dev reseed and the whole-blob sync can't touch them. `server/privateStore.js` is the only file that names them; `db.js` hands it a narrow SQL handle and otherwise never mentions them.
