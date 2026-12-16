@@ -421,6 +421,37 @@ test('the routes never bump the sync version, broadcast, or write the activity l
   assert.equal(/^import /m.test(sources.find(s => s.file === 'server/privateModel.js').text), false)
 })
 
+test('the exported page escapes everything a card holds and carries nothing that loads or runs', async () => {
+  const { buildExportHtml, exportMeta } = await import('../src/private/exportHtml.js')
+  const nasty = '<script>alert(1)</script> & "quotes" \'single\''
+  const data = {
+    name: `Grid ${nasty}`, order_label: 'Age',
+    sections: [
+      { id: 'q3', name: `Third ${nasty}`, cards: [
+        { title: `Title ${nasty}`, description: `Line one\n${nasty}`, order_text: '9–10', labels: [`tag ${nasty}`, 'plain'], notes: `Notes\r\n${nasty}` },
+        { title: 'Bare', description: '', order_text: '', labels: [] },
+      ] },
+      { id: 'q1', name: 'Empty', cards: [] },
+    ],
+  }
+  const html = buildExportHtml(data, { printedOn: '16 December 2026 <b>' })
+  assert.equal(html.includes('<script'), false)
+  assert.equal(/<(img|a|link|iframe|object|embed|form|input|svg|b)\b/i.test(html), false)
+  assert.equal(/\b(src|href|on\w+)\s*=/i.test(html.replace(/<style>[\s\S]*?<\/style>/, '')), false)
+  assert.equal(html.split('&lt;script&gt;alert(1)&lt;/script&gt; &amp; &quot;quotes&quot; &#39;single&#39;').length - 1, 6)
+  assert.ok(html.includes('Line one<br>&lt;script&gt;') && html.includes('Notes<br>&lt;script&gt;'))
+  assert.ok(html.includes('<div class="m">age 9–10 · tag &lt;script&gt;'))
+  assert.ok(html.includes('<h2>Empty</h2><p class="none">Nothing here.</p>'))
+  assert.ok(html.includes('16 December 2026 &lt;b&gt;'))
+  // The order field reads naturally, and is absent when the grid has none.
+  assert.equal(exportMeta({ order_text: 'around 11', labels: ['x'] }, 'Age'), 'around 11 · x')
+  assert.equal(exportMeta({ order_text: '', labels: [] }, 'Age'), '')
+  // A card with no notes key (the default) prints no notes block.
+  assert.equal(buildExportHtml({ name: 'g', order_label: '', sections: [{ id: 'q3', name: 's', cards: [{ title: 't', description: '', order_text: '', labels: [] }] }] }).includes('class="n"'), false)
+  // Pure: the page builder imports nothing.
+  assert.equal(/^import /m.test(readFileSync(path.join(root, 'src/private/exportHtml.js'), 'utf8')), false)
+})
+
 test('the phone keeps the key behind Face ID, in a Keychain item nothing else can read', () => {
   const swift = sources.find(s => s.file === 'ios/App/App/BoomerangNative.swift').text
   const store = swift.slice(swift.indexOf('private enum PrivateKeyStore'))

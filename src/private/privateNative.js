@@ -34,6 +34,12 @@ export async function readKey() {
   return r.key
 }
 
+// Opens the iOS print sheet. The job name is what a print queue and a saved
+// file show, so it says nothing about what the page is.
+export async function print(html) {
+  try { await BoomerangNative.privatePrint({ html, jobName: 'Notes' }) } catch { throw Object.assign(new Error('print'), { code: 'print' }) }
+}
+
 // Tells the shell whether a private screen is showing, so it can cover the app
 // in the app switcher. Best effort: the lock itself never depends on it.
 export function setActive(active) {
