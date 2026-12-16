@@ -10,15 +10,16 @@ import { isNativeShell } from '../apiConfig'
 
 const BoomerangNative = registerPlugin('BoomerangNative')
 
-// { available, hasKey }. Never prompts. `available` is false unless the shell
-// has the Keychain methods, so an older build hides the Notebook row.
+// { available, hasKey, passcodeSet }. Never prompts. `available` is false
+// unless the shell has the Keychain methods, so an older build hides the
+// Notebook row. The key can only be kept on a phone with a passcode.
 export async function nativeStatus() {
-  if (!isNativeShell()) return { available: false, hasKey: false }
+  if (!isNativeShell()) return { available: false, hasKey: false, passcodeSet: false }
   try {
     const s = await BoomerangNative.privateStatus()
-    return { available: s?.available === true, hasKey: s?.hasKey === true }
+    return { available: s?.available === true, hasKey: s?.hasKey === true, passcodeSet: s?.passcodeSet !== false }
   } catch {
-    return { available: false, hasKey: false }
+    return { available: false, hasKey: false, passcodeSet: false }
   }
 }
 

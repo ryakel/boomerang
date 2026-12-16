@@ -235,6 +235,17 @@ A place to leave a thought without creating a task. Notes have **no task semanti
 - **Make it a task** — if a note turns out to be something you actually need to do, promote it: the first line becomes the task title, the rest becomes the task's notes, and the note is removed. The new task gets normal auto size/energy/tag inference.
 - **Quokka** — `list_notes` / `create_note` / `update_note` / `delete_note`; distinct from the Notion-backed Knowledge Base (notes are quick local jots, knowledge is durable reference).
 
+## Private notes (iPhone only)
+
+A part of the Notebook that opens only on the iPhone, behind Face ID. Spec: [Private Notes](Private-Notes.md).
+
+- **A grid of four quadrants** holding cards. Each card has a title, a short description, a notes box and labels. The quadrant names, the labels and an optional order field are yours to name.
+- **One quadrant can be kept closed.** It never shows on the grid or under a label filter, and it closes again when you leave.
+- **It locks** when the app leaves the screen, when you leave the section, and from the Lock button on every screen. Face ID brings back the screen you were on.
+- **It saves as you type** and says "Saved" or "Not saved". An edit that couldn't be sent is kept and sent later.
+- **Nothing else in Boomerang can see it:** not Quokka, the digest, the widget, the watch, search, sync or the activity log.
+- First use asks for the Boomerang password once. The phone needs a passcode.
+
 ## Lists (shared, synced with Trello)
 
 A **list** is a set of items that stays in sync, both ways, with a checklist on a Trello card — built for the household grocery list that lives on someone else's card. The point is never opening Trello again: whatever they change there shows up here, and whatever you change here shows up there, within about a minute.

@@ -2,6 +2,9 @@ import Foundation
 import Capacitor
 import BoomerangKit
 import WidgetKit
+import LocalAuthentication
+import Security
+import UIKit
 
 // Bridges connection credentials from the WebView's JS into native shared
 // storage, so Swift-side surfaces that run OUTSIDE the WebView process — the
@@ -33,8 +36,32 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
         CAPPluginMethod(name: "runAppAttest", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "setWidgetSnapshot", returnType: CAPPluginReturnPromise),
         CAPPluginMethod(name: "hasWidgetToken", returnType: CAPPluginReturnPromise),
-        CAPPluginMethod(name: "setWidgetToken", returnType: CAPPluginReturnPromise)
+        CAPPluginMethod(name: "setWidgetToken", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateStatus", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateStoreKey", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateReadKey", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privateSetActive", returnType: CAPPluginReturnPromise),
+        CAPPluginMethod(name: "privatePrint", returnType: CAPPluginReturnPromise)
     ]
+
+    // Private notes (BOOM-69). All four are read and written on the main
+    // thread only.
+    private var privateActive = false          // a private screen is showing
+    private var privateCover: UIView?          // what the app switcher sees instead
+    private var privateCoverHeld = false       // the app went to the background under the cover
+    private var privatePrinting = false        // the print sheet is up
+
+    // The app uses the scene lifecycle, so the app delegate's background
+    // callbacks are not a reliable signal. These notifications are.
+    override public func load() {
+        let center = NotificationCenter.default
+        center.addObserver(self, selector: #selector(privateWillResignActive),
+                           name: UIApplication.willResignActiveNotification, object: nil)
+        center.addObserver(self, selector: #selector(privateDidEnterBackground),
+                           name: UIApplication.didEnterBackgroundNotification, object: nil)
+        center.addObserver(self, selector: #selector(privateDidBecomeActive),
+                           name: UIApplication.didBecomeActiveNotification, object: nil)
+    }
 
     @objc func setSharedConfig(_ call: CAPPluginCall) {
         if let base = call.getString("base") {
@@ -145,5 +172,234 @@ public class BoomerangNative: CAPPlugin, CAPBridgedPlugin {
                 "detail": outcome.detail
             ])
         }
+    }
+
+    // MARK: - Private notes (BOOM-69, wiki/Private-Notes.md)
+    //
+    // The phone's half of the second lock. The key is minted by the server and
+    // kept here in a Keychain item that only Face ID or the passcode releases.
+    // This code stores it, hands it back after a successful prompt, tells the
+    // screens to lock when the app leaves the foreground, and covers the app
+    // in the app switcher. It never logs the key and never sends it anywhere:
+    // the web layer trades it for a short pass.
+
+    // Never prompts. `available` tells the screens this build has these calls,
+    // so an older build simply doesn't offer private notes.
+    @objc func privateStatus(_ call: CAPPluginCall) {
+        call.resolve([
+            "available": true,
+            "hasKey": PrivateKeyStore.exists(),
+            "passcodeSet": PrivateKeyStore.deviceHasPasscode()
+        ])
+    }
+
+    @objc func privateStoreKey(_ call: CAPPluginCall) {
+        guard let key = call.getString("key"), key.hasPrefix("bpk_") else {
+            call.reject("Not a private notes key.", "bad_key")
+            return
+        }
+        let status = PrivateKeyStore.store(key)
+        if status == errSecSuccess {
+            call.resolve(["stored": true])
+        } else {
+            call.reject("Could not save the key on this iPhone. A passcode must be set.", "keychain_\(status)")
+        }
+    }
+
+    // Shows Face ID (or the passcode) and resolves with the key. The Keychain
+    // read blocks while the prompt is up, so it runs off the main thread.
+    @objc func privateReadKey(_ call: CAPPluginCall) {
+        let reason = call.getString("reason") ?? "Open private notes"
+        DispatchQueue.global(qos: .userInitiated).async {
+            let (key, status) = PrivateKeyStore.read(reason: reason)
+            if let key = key {
+                call.resolve(["key": key])
+            } else if status == errSecItemNotFound {
+                call.reject("No key on this iPhone.", "no_key")
+            } else if status == errSecUserCanceled {
+                call.reject("Cancelled.", "cancelled")
+            } else {
+                call.reject("Could not unlock.", "keychain_\(status)")
+            }
+        }
+    }
+
+    // The screens say when a private screen is showing. Turning it off never
+    // lifts the cover while the app is out of the foreground.
+    @objc func privateSetActive(_ call: CAPPluginCall) {
+        let active = call.getBool("active") ?? false
+        DispatchQueue.main.async {
+            self.privateActive = active
+            if !active, self.privateCover != nil, self.privateCoverHeld,
+               UIApplication.shared.applicationState == .active {
+                // The screens have locked after coming back. Give the web
+                // view a moment to draw the locked screen, then uncover.
+                self.privateLiftCover(after: 0.2)
+            }
+            call.resolve(["active": active])
+        }
+    }
+
+    // Opens the iOS print sheet for the export. The job name is what a print
+    // queue and a saved PDF show, so the caller keeps it neutral.
+    @objc func privatePrint(_ call: CAPPluginCall) {
+        guard let html = call.getString("html"), !html.isEmpty else {
+            call.reject("Nothing to print.", "empty")
+            return
+        }
+        let jobName = call.getString("jobName") ?? "Notes"
+        DispatchQueue.main.async {
+            let printer = UIPrintInteractionController.shared
+            let info = UIPrintInfo.printInfo()
+            info.outputType = .general
+            info.jobName = jobName
+            printer.printInfo = info
+            printer.printFormatter = UIMarkupTextPrintFormatter(markupText: html)
+            var answered = false
+            self.privatePrinting = true
+            let shown = printer.present(animated: true) { [weak self] _, completed, _ in
+                self?.privatePrinting = false
+                if answered { return }
+                answered = true
+                call.resolve(["completed": completed])
+            }
+            if !shown && !answered {
+                answered = true
+                self.privatePrinting = false
+                call.reject("Printing isn't available on this iPhone.", "unavailable")
+            }
+        }
+    }
+
+    // Control Center, a banner, the app switcher and the Face ID sheet all
+    // land here. None of them locks; a private screen is only covered.
+    @objc private func privateWillResignActive() {
+        if privateActive { privateShowCover() }
+    }
+
+    // The lock. The screens also watch for this themselves, but a web view
+    // can be suspended before its own event runs; this one is delivered when
+    // it wakes, before anything is drawn.
+    @objc private func privateDidEnterBackground() {
+        if privateActive { privateShowCover() }
+        if privateCover != nil { privateCoverHeld = true }
+        if privatePrinting {
+            // The print preview shows the export. Don't leave it up.
+            UIPrintInteractionController.shared.dismiss(animated: false)
+        }
+        notifyListeners("privateLock", data: [:])
+    }
+
+    @objc private func privateDidBecomeActive() {
+        guard privateCover != nil else { return }
+        if !privateCoverHeld {
+            // Never left the foreground (Control Center, Face ID): nothing
+            // locked, so there is nothing to wait for.
+            privateLiftCover(after: 0)
+        } else if !privateActive {
+            // The screens locked before the app was suspended.
+            privateLiftCover(after: 0.2)
+        } else {
+            // The screens haven't locked yet. privateSetActive(false) lifts
+            // the cover when they do; this is the limit on waiting for it.
+            privateLiftCover(after: 2.0)
+        }
+    }
+
+    private func privateShowCover() {
+        guard privateCover == nil, let window = bridge?.viewController?.view.window else { return }
+        let cover = UIView(frame: window.bounds)
+        cover.autoresizingMask = [.flexibleWidth, .flexibleHeight]
+        cover.backgroundColor = .systemBackground
+        let icon = UIImageView(image: UIImage(systemName: "lock.fill"))
+        icon.tintColor = .secondaryLabel
+        icon.contentMode = .scaleAspectFit
+        icon.frame = CGRect(x: 0, y: 0, width: 44, height: 44)
+        icon.center = CGPoint(x: cover.bounds.midX, y: cover.bounds.midY)
+        icon.autoresizingMask = [.flexibleLeftMargin, .flexibleRightMargin,
+                                 .flexibleTopMargin, .flexibleBottomMargin]
+        cover.addSubview(icon)
+        window.addSubview(cover)
+        privateCover = cover
+    }
+
+    private func privateLiftCover(after delay: TimeInterval) {
+        guard let cover = privateCover else { return }
+        let lift: () -> Void = { [weak self] in
+            // Only this cover, and only in the foreground: the app may have
+            // gone back to the background while the delay ran.
+            guard let self = self, self.privateCover === cover,
+                  UIApplication.shared.applicationState == .active else { return }
+            cover.removeFromSuperview()
+            self.privateCover = nil
+            self.privateCoverHeld = false
+        }
+        if delay <= 0 {
+            lift()
+        } else {
+            DispatchQueue.main.asyncAfter(deadline: .now() + delay, execute: lift)
+        }
+    }
+}
+
+// The private notes key: one Keychain item, in the app's own access group (no
+// group is named, so the widget, the watch and the share extension cannot
+// read it), on this device only, and only while a passcode is set. Reading
+// the value needs Face ID or the passcode every time. Removing the phone's
+// passcode deletes the item; setup then asks for the password again.
+private enum PrivateKeyStore {
+    private static func base() -> [String: Any] {
+        [
+            kSecClass as String: kSecClassGenericPassword,
+            kSecAttrService as String: "boomerang.private",
+            kSecAttrAccount as String: "key"
+        ]
+    }
+
+    static func deviceHasPasscode() -> Bool {
+        var error: NSError?
+        return LAContext().canEvaluatePolicy(.deviceOwnerAuthentication, error: &error)
+    }
+
+    // Is there a key? Asks for attributes only, with interaction refused, so
+    // it can never put up a prompt.
+    static func exists() -> Bool {
+        let context = LAContext()
+        context.interactionNotAllowed = true
+        var query = base()
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        query[kSecReturnAttributes as String] = true
+        query[kSecUseAuthenticationContext as String] = context
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        return status == errSecSuccess || status == errSecInteractionNotAllowed
+    }
+
+    static func store(_ key: String) -> OSStatus {
+        guard let access = SecAccessControlCreateWithFlags(
+            nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, .userPresence, nil) else {
+            return errSecParam
+        }
+        SecItemDelete(base() as CFDictionary)
+        var query = base()
+        query[kSecValueData as String] = Data(key.utf8)
+        query[kSecAttrAccessControl as String] = access
+        return SecItemAdd(query as CFDictionary, nil)
+    }
+
+    static func read(reason: String) -> (String?, OSStatus) {
+        let context = LAContext()
+        context.localizedReason = reason
+        var query = base()
+        query[kSecMatchLimit as String] = kSecMatchLimitOne
+        query[kSecReturnData as String] = true
+        query[kSecUseAuthenticationContext as String] = context
+        var out: CFTypeRef?
+        let status = SecItemCopyMatching(query as CFDictionary, &out)
+        guard status == errSecSuccess, let data = out as? Data,
+              let key = String(data: data, encoding: .utf8) else {
+            return (nil, status == errSecSuccess ? errSecDecode : status)
+        }
+        return (key, status)
     }
 }

@@ -421,6 +421,40 @@ test('the routes never bump the sync version, broadcast, or write the activity l
   assert.equal(/^import /m.test(sources.find(s => s.file === 'server/privateModel.js').text), false)
 })
 
+test('the phone keeps the key behind Face ID, in a Keychain item nothing else can read', () => {
+  const swift = sources.find(s => s.file === 'ios/App/App/BoomerangNative.swift').text
+  const store = swift.slice(swift.indexOf('private enum PrivateKeyStore'))
+  assert.ok(store.length > 200)
+  const code = store.replace(/^\s*\/\/.*$/gm, '')
+  // Face ID or the passcode for every read, this phone only, gone if the passcode is.
+  assert.match(code, /SecAccessControlCreateWithFlags\(\s*nil, kSecAttrAccessibleWhenPasscodeSetThisDeviceOnly, \.userPresence, nil\)/)
+  // No access group named: the item stays in the app's own group, out of reach
+  // of the widget, the watch and the share extension. BoomKeychain is the
+  // shared one, so the key must never go through it.
+  assert.equal(/kSecAttrAccessGroup|BoomKeychain|UserDefaults|kSecAttrSynchronizable/.test(code), false)
+  // The check that runs on every Notebook open must not be able to prompt.
+  assert.match(/static func exists\(\)[\s\S]*?\n {4}\}/.exec(code)[0], /interactionNotAllowed = true/)
+  assert.equal(/kSecReturnData/.test(/static func exists\(\)[\s\S]*?\n {4}\}/.exec(code)[0]), false)
+  // Nothing in the native file prints or logs around the key.
+  const mine = swift.slice(swift.indexOf('// MARK: - Private notes')).replace(/^\s*\/\/.*$/gm, '')
+  assert.equal(/\bprint\(|NSLog|os_log|Logger\(|CAPLog/.test(mine), false)
+  // iOS kills the app at the first Face ID prompt without this.
+  assert.match(sources.length && readFileSync(path.join(root, 'ios/App/App/Info.plist'), 'utf8'), /<key>NSFaceIDUsageDescription<\/key>/)
+})
+
+test('every native call the screens make exists on the plugin, and the plugin declares what it implements', () => {
+  const swift = sources.find(s => s.file === 'ios/App/App/BoomerangNative.swift').text
+  const declared = [...swift.matchAll(/CAPPluginMethod\(name: "(private\w+)"/g)].map(m => m[1]).sort()
+  const implemented = [...swift.matchAll(/@objc func (private\w+)\(_ call: CAPPluginCall\)/g)].map(m => m[1]).sort()
+  assert.deepEqual(declared, implemented)
+  const called = [...new Set(sources.filter(s => s.file.startsWith('src/private/')).flatMap(s => [...s.text.matchAll(/BoomerangNative\.(private\w+)\(/g)].map(m => m[1])))].sort()
+  assert.ok(called.length >= 4)
+  for (const name of called) assert.ok(declared.includes(name), `${name} is called by the screens and missing from the plugin`)
+  // The lock signal the screens listen for is the one the shell sends.
+  assert.match(swift, /notifyListeners\("privateLock"/)
+  assert.match(sources.find(s => s.file === 'src/private/privateNative.js').text, /addListener\('privateLock'/)
+})
+
 test('Quokka is told the surface exists and that it cannot reach it', () => {
   const text = sources.find(s => s.file === 'server/server.js').text
   assert.match(text, /\*\*private notes\*\*, which open only on the user's iPhone behind Face ID\. You have no tool that reads or writes them/)
