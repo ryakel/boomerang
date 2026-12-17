@@ -4,6 +4,14 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-17
+
+- fix(ci): wait for the server to answer instead of a fixed 2 seconds [XS]
+  - BOOM-72. Release PR #1097 failed its build at the smoke test. Nothing was wrong with the app.
+  - **Cause:** the smoke test started the server, slept 2 seconds, then asked for `/api/health`. A fresh database now runs 65 migrations before the server listens. On that runner it was listening 2.7 seconds after launch, so the request was refused (curl exit 7).
+  - **Fix:** both build workflows and `scripts/smoke-test.sh` ask for health once a second for up to 30 seconds, then run the same checks as before. A server that never starts still fails the step.
+  - Checks: `scripts/smoke-test.sh` passes here. With the server swapped for a process that never listens, the script and the workflow's loop both exit 7.
+
 ## 2026-12-16
 
 - fix(ios): say "can't reach your server" instead of a parser error when the vpn is off [S]
