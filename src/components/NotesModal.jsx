@@ -3,6 +3,7 @@ import { StickyNote, Trash2, Pencil, X, Check, Pin, PinOff, ListPlus, Sprout } f
 import ModalShell from './ModalShell'
 import EmptyState from './EmptyState'
 import { GrowthAreasPanel } from './GrowthAreasModal'
+import PrivateNotesRow from '../private/PrivateNotesRow'
 import './NotesModal.css'
 
 function fmtWhen(iso) {
@@ -131,6 +132,8 @@ export default function NotesModal({ open, onClose, notes = [], loading = false,
       subtitle="Notes and standing reminders about yourself — nothing here nags or needs checking off"
       width="narrow"
     >
+      {/* iPhone app only; renders nothing anywhere else (wiki/Private-Notes.md). */}
+      <PrivateNotesRow />
       <form className="v2-notes-add" onSubmit={handleAdd}>
         <textarea
           className="v2-notes-add-input"

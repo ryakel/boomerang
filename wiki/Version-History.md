@@ -4,7 +4,82 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-17
+
+- fix(ci): wait for the server to answer instead of a fixed 2 seconds [XS]
+  - BOOM-72. Release PR #1097 failed its build at the smoke test. Nothing was wrong with the app.
+  - **Cause:** the smoke test started the server, slept 2 seconds, then asked for `/api/health`. A fresh database now runs 65 migrations before the server listens. On that runner it was listening 2.7 seconds after launch, so the request was refused (curl exit 7).
+  - **Fix:** both build workflows and `scripts/smoke-test.sh` ask for health once a second for up to 30 seconds, then run the same checks as before. A server that never starts still fails the step.
+  - Checks: `scripts/smoke-test.sh` passes here. With the server swapped for a process that never listens, the script and the workflow's loop both exit 7.
+
+## 2026-12-16
+
+- fix(ios): say "can't reach your server" instead of a parser error when the vpn is off [S]
+  - BOOM-71. With Tailscale off, every screen in the iPhone app showed "The string did not match the expected pattern." The owner hit it right after a rebuild and read it as the build being broken.
+  - **Cause:** `installApiInterceptor` retried a failed request against the relative path. Inside the app that path is the app's own bundle, which answers 200 with a web page. Callers then tried to read the page as data, and that message is iOS's wording for the failure. A write that only checked for a 200 would have looked like it landed.
+  - **Fix:** with a server configured, a failed request rejects with a `TypeError` reading "Can't reach your server. Check your connection or VPN." and is never retried against the bundle. A cancelled or timed-out request is passed through unchanged. The web app, which has no configured server, behaves as before.
+  - It stays a `TypeError` because the offline handling (`isNetworkError`, the mutation queue) keys on that. Background AI helpers used to swallow the web page as "unparseable" and never retry; they now see a network error and retry on resume, as on the web.
+  - Checks: `scripts/apiInterceptor.test.mjs` drives the real interceptor through six cases, and the first two fail on the old code. The boot probe, the settings push and the hydrate all handle a rejected request through the same `catch` that handled the unreadable page. Not checked on a phone: this path only exists inside the app.
+
+- feat(private-notes): export part of a grid through the print sheet [M]
+  - The fourth piece of private notes (BOOM-70), over the air. The grid's menu gains **Export**.
+  - **You choose what leaves.** Quadrants are ticked one by one, and only the third is ticked to start with. The long notes stay behind unless a switch is turned on. A quadrant that isn't ticked is never requested.
+  - **A preview** shows exactly what will leave. The page is built from a fresh reply at the moment of printing.
+  - **A warning** comes before the first export after each unlock: a printed or shared copy is outside the lock.
+  - **The page** comes from a pure builder, `src/private/exportHtml.js`. Everything typed is escaped, and the page carries no script, link or image. The job name given to iOS is always "Notes".
+  - Checks: a node test feeds the builder markup, quotes and line breaks and reads the result (21 tests). The browser suite covers the starting choice, the notes switch, the warning shown once, the page handed to the print call, and that an unticked quadrant was never asked for. Not checked here: the iOS print sheet itself, which needs the phone.
+
+- fix(private-notes): never re-lock a fresh unlock on the way back [XS]
+  - BOOM-69, found while applying the review below. The shell sent the lock a second time whenever a private screen was showing as the app became active. A quick Face ID on the way back could reopen the screens before that ran, and the fresh unlock would have been locked. It now remembers that a lock is owed from the moment it sends one until the screens answer.
+
+- fix(private-notes): harden the cover and the print call after review [S]
+  - BOOM-69. An independent read of the Swift against the Capacitor headers found nothing that would stop it compiling, and three things worth hardening: a second print call while a sheet is up is refused; the lock is sent again on return if the screens have not locked; the keyboard is put away on the way to the background, because it sits above the cover. Still not compiled: that waits for the owner's check.
+
+- feat(private-notes): the phone's half, a Keychain key behind Face ID with lock and cover [M]
+  - The third piece of private notes (BOOM-69), and the only one that needs a rebuild. After it the Notebook row appears on the phone. All of it is in `ios/App/App/BoomerangNative.swift`; no new Swift file, so the Xcode project is untouched.
+  - **The key** sits in its own Keychain item: Face ID or the passcode for every read, this phone only, deleted if the phone's passcode is removed. It names no access group, so the widget, the watch and the share extension cannot read it.
+  - **Lock:** the plugin sends `privateLock` when the app enters the background. It listens for `UIApplication` notifications, because the app uses the scene lifecycle and the app-delegate callbacks are not reliable.
+  - **Cover:** an opaque cover goes over the window whenever the app is inactive with a private screen showing, so the app switcher never shows a card. After a trip to the background it stays until the screens have locked, because a web view can be suspended before it draws the locked screen.
+  - **Print:** `privatePrint` opens the iOS print sheet for the export screen that comes next. The sheet is closed if the app goes to the background.
+  - **Setup now checks for a phone passcode before the server mints a key.** A phone with none cannot keep the key, and on a server with no password a key no phone holds would lock everyone out.
+  - `Info.plist` gains `NSFaceIDUsageDescription`; iOS ends the app at the first Face ID prompt without it.
+  - Checks: this Swift cannot be compiled outside Xcode, so it is unverified until the owner's compile check and a run on the phone. What could be checked was: two new tests pin the Keychain flags, the missing access group, a status check that cannot prompt, the method list against what the screens call, and the usage string (20 tests in the node suite). The browser suite's stand-in phone now refuses what the Swift refuses, and covers the no-passcode case.
+
+- feat(private-notes): the screens, with the pass and unsent edits kept in memory only [L]
+  - The second piece of private notes (BOOM-68): the Notebook row, setup, the locked screen, the grid, quick add, a quadrant's list, moving a card, the card editor with autosave, and grid settings. It follows the mock-ups the owner approved. Nothing shows on the phone yet: the row appears only when the app can hold the key, which the native piece adds.
+  - **`src/private/`** is the only client code that calls `/api/private`. `privateClient.js` holds the pass, unsent edits and the open screen's address in module memory. Nothing private goes to web storage.
+  - **Locking:** background, the Lock button, leaving the section, and a `423` from the server all lock. The open screens unmount at once. A reply that arrives after a lock is dropped by a generation counter before any screen sees it. Unlocking returns to the same screen.
+  - **Saving:** a failed save shows "Not saved", stays in memory and is retried, including after a lock. On the way to the background the unsent edit and the lock go in one request (`x-private-then-lock`).
+  - **Two traps found while wiring the client to the app's fetch layer:**
+    - A `401` from any `/api` route makes `installApiInterceptor` rotate the device refresh token and retry. The private routes answered 401 for "locked" and for a wrong key, so every locked request would have spent a rotation. They now answer `423` and `403`, and a test fails if a 401 comes back.
+    - A request that fails outright is retried against the app's own bundle, which answers 200 with a web page. That would have marked an unsaved edit as saved. `readReply()` accepts only a JSON object.
+  - **A hidden quadrant** is only ever requested by its own list screen, so the grid and its label filter have nothing of it to show.
+  - **Label colours** start at sage, not ember: ember stays the one accent.
+  - Checks: `scripts/privateNotesBrowser.test.mjs` drives the real screens in Chromium against the real routes with a stand-in for the Keychain and Face ID (no row without the native piece; the locked screen shows no names; a hidden quadrant stays shut under a filter; background saves, locks and ends the pass; a late reply is dropped; both kinds of failed save say "Not saved" and go out later; nothing in web storage; no sideways scroll at 320 px). The node suite adds a storage boundary test (18 tests). Tests 743/743 and the smoke test pass; lint has 0 errors; the build passes. Screens checked in light and dark.
+
+- feat(private-notes): server store, key and pass, and routes behind a second lock [L]
+  - The server half of private notes (BOOM-66, D025): a part of the Notebook that will open only on the iPhone behind Face ID. Nothing is visible in the app yet. Spec: `wiki/Private-Notes.md`.
+  - **Storage:** migration 065 adds `private_meta`, `private_notes` and `private_cards`, outside `app_data`, so the dev reseed and the whole-blob sync can't touch them. `server/privateStore.js` is the only file that names them; `db.js` hands it a narrow SQL handle and otherwise never mentions them.
+  - **The lock:**
+    - A key (`bpk_`), minted at setup and stored as a sha256. Setup wants the Boomerang password, checked through a new `verifyPassword()` that mints no session.
+    - A pass (`bpp_`) that an unlock trades the key for. It lives in server memory only, one at a time, 15 minutes idle, 8 hours at most, and it dies on lock and on every restart.
+    - Every data route wants the pass in `x-private-pass`. A session, device token, API token or widget token alone gets `401 locked`.
+    - A server with no password: the first phone wins, and replacing its key needs the current key or `PRIVATE_NOTES_ALLOW_REENROLL=1`.
+  - **Rules in the routes:** cards of a hidden quadrant are left out unless the request names it as open; lists never carry a card's long notes; every response is `no-store`; nothing bumps the sync version, broadcasts, writes the activity log or logs a title.
+  - **Deleting really deletes:** the first test run found a deleted card's text still readable in the database file's free pages. Private writes now run with SQLite `secure_delete`, set per statement because sql.js resets pragmas on every export. Edits are covered too.
+  - **Quokka:** the WHERE THINGS GO rule names private notes as a place it cannot reach and must not substitute for.
+  - **Public repo:** the built-in quadrant names and the order field's label are neutral, and are renamed on the phone.
+  - Checks: `scripts/privateNotes.test.mjs` (16 tests: rules, key and pass, every route against a real database behind the real auth gate, and a boundary test that fails if another module reaches in). Tests 741/741 and the smoke test pass; lint has 0 errors. A real server process was driven end to end: nothing private appeared in `/api/data`, `/api/logs` or the server log.
+- fix(deps): clear the new semver advisory [XS]
+  - `npm audit` was at zero three days ago (BOOM-65) and now reported one moderate advisory: `semver` GHSA-rfgr-cjwv-66j6, a slow regular expression in range parsing (BOOM-67).
+  - `npm audit fix` moves `semver` 7.8.5 → 7.8.6 and 6.3.1 → 6.3.2 in the lockfile. Both are in range; `package.json` is unchanged.
+  - It sits under the Capacitor CLI, Babel and `sharp`. None of them parses a version range that comes from a request.
+  - Checks: `npm audit` 0 vulnerabilities; tests and the smoke test pass; lint has 0 errors; the build passes.
+
 ## 2026-12-13
+
+- docs(wiki): record the v2.68.1 production release [XS]
+  - Release #1088 is live (health check passed first time); relink #1089 keeps `dev..main` at 0.
 
 - fix(deps): clear every npm audit advisory, including three criticals [S]
   - Owner: "go fix vulns" (BOOM-65). `npm audit` went from 30 advisories (3 critical, 13 high) to 0.

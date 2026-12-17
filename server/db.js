@@ -108,6 +108,33 @@ export async function initDb(filePath) {
 }
 
 // ============================================================
+// The narrow SQL handle private notes are given (server/privateStore.js is its
+// only caller). db.js itself never reads or names the private tables, so
+// nothing else in this file can return them by accident. Writes flush at once:
+// the phone shows "Saved" on the reply, and that has to mean on disk.
+export function privateSqlHandle() {
+  return {
+    all(sql, params = []) {
+      const stmt = db.prepare(sql)
+      try {
+        stmt.bind(params)
+        const rows = []
+        while (stmt.step()) rows.push(stmt.getAsObject())
+        return rows
+      } finally { stmt.free() }
+    },
+    // secure_delete zeroes the bytes a DELETE or an overwriting UPDATE frees.
+    // Without it a deleted card's text stays readable in the file's free pages
+    // until SQLite happens to reuse them. It is set per statement because
+    // sql.js reopens the database on every export, which resets pragmas.
+    run(sql, params = []) {
+      db.run('PRAGMA secure_delete = ON')
+      try { db.run(sql, params) } finally { db.run('PRAGMA secure_delete = OFF') }
+    },
+    persist() { flushNow() },
+  }
+}
+
 // Alarm rules have their own durable state, outside whole-blob sync and dev seed.
 export function getAlarmRuleState() {
   const stmt = db.prepare('SELECT data_json FROM alarm_rule_state WHERE id = 1')

@@ -273,6 +273,10 @@ The `routines` table carries scheduling columns including `cadence`, `custom_day
 
 **Completion stamping — one `completed_history` writer per path (2026-06-08).** Kept's trail/streak visuals (`src/kept/FlightTrail.jsx`, `MonthDots.jsx`) read `routine.completed_history`; the habit meter + analytics read done tasks. To avoid double-counting, `completed_history` is stamped exactly once per completion: `completeRoutine` (auto routines, on task completion), `logHabit` (habit-mode born-done tasks stamp inline — previously didn't, leaving habit grids empty), `skipCycle`, and the "Last done" editor. `uncompleteRoutine(id, ymd)` (`useRoutines.js`) is the reopen counterpart — removes one same-day entry — called from `src/AppV2.jsx` `handleUncomplete` (and the Kept `onCompleteTask` reopen branch, shared by `TodayView`/`KeptShell`/`KeptDesktop`); ordinary routines always, stacks only when un-clearing a fully-cleared cycle. `toggleHabitDay` in `AppV2.jsx` (passed down as `onToggleHabit`) is a shortcut into these paths (completes/reopens the real task) for habit-mode routine cards on Today — it raw-writes `completed_history` only for **past days** (backfill).
 
+### Private notes
+
+Tables `private_meta`, `private_notes` and `private_cards` (migration 065) sit outside `app_data` and outside every sync path. Only `server/privateStore.js` reads them, through the narrow `privateSqlHandle()` that `db.js` exports. The whole-database backup above does include them; nothing else does. See [Private Notes](Private-Notes.md).
+
 ### Task Data Model — Attachments
 
 Each task object may include an `attachments` array. Each attachment entry contains a file name, MIME type, and base64-encoded file data. Attachments are stored inline in the task JSON. The maximum file size per attachment is 5 MB. Attachments are included as content blocks in Research API calls and uploaded to Trello/Notion when syncing.
@@ -486,6 +490,7 @@ carries a valid `boom_session` cookie (human login) OR a valid `API_TOKEN` in
 | `POST` | `/api/notes` | Create a note (`{ body, pinned? }`) |
 | `PATCH` | `/api/notes/:id` | Update a note's body and/or pin state |
 | `DELETE` | `/api/notes/:id` | Delete a note |
+| `*` | `/api/private/*` | Private notes: setup, unlock, lock, and the grid and card routes that need the pass in `x-private-pass`. Table of routes in [Private Notes](Private-Notes.md) |
 
 ## AI Adviser
 

@@ -1,5 +1,17 @@
 # Work status and authorization
 
+## Private notes: on dev, waiting for the owner's rebuild (2026-12-16)
+
+The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66), the screens (BOOM-68), the phone's half (BOOM-69) and the export screen (BOOM-70). All four planned pieces are built. A production release needs his explicit go.
+
+The Notebook row appears only on an app build that carries BOOM-69, so the Dev app needs one rebuild. Then he tests with made-up cards.
+
+Verified here: the node suite and a browser suite against the real routes. **Not verified:** the Swift has never been compiled, since there is no Xcode here. His compile check (`sh scripts/ios-alarm-probe-check.sh`) is the first real test of it. Also unverified: Face ID itself, the app-switcher cover, the iOS print sheet, and how iOS treats a save sent as the app goes to the background.
+
+## Production release v2.68.1 (2026-12-13)
+
+The owner said "Yes push them to prod". Release #1088 ships the dependency security fixes (BOOM-65, #1087): `npm audit` goes from 30 advisories (3 critical) to 0. It deployed and passed the health check on the first attempt (run 49116078524). Relink #1089 keeps `dev..main` at 0. Capacitor 8.7.1, which fixes the critical iOS proxy-path advisory, arrives with the next production iOS rebuild.
+
 ## Production release v2.68.0 (2026-12-13)
 
 The owner said "Yes". Release #1085 ships the widget's self-refresh (BOOM-64): the server's `GET /api/widget/today`, the read-only widget token, and the Docker image's `src/` copy. It deployed and passed the health check on the first attempt (run 49112824563). Relink #1086 keeps `dev..main` at 0. The widget's background fetch arrives with the production iOS rebuild and one app open, which mints the widget token.

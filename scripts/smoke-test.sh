@@ -11,14 +11,20 @@ echo "==> Starting server..."
 DB_PATH=./test-smoke.db node server/server.js &
 SERVER_PID=$!
 
-# Wait for server to be ready
-sleep 2
-
 cleanup() {
   kill $SERVER_PID 2>/dev/null || true
   rm -f ./test-smoke.db ./test-smoke.db.*.bak
 }
 trap cleanup EXIT
+
+# Wait until the server answers, up to 30 seconds. A fixed wait loses the race
+# once a fresh database has enough migrations to run before it listens.
+TRIES=0
+until curl -sf -o /dev/null "http://localhost:${PORT:-3001}/api/health"; do
+  TRIES=$((TRIES + 1))
+  if [ "$TRIES" -ge 30 ]; then break; fi
+  sleep 1
+done
 
 echo "==> Checking health endpoint..."
 HEALTH=$(curl -s -o /dev/null -w "%{http_code}" http://localhost:${PORT:-3001}/api/health)

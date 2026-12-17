@@ -1187,3 +1187,12 @@ These widgets sit in the existing WidgetKit extension (`ios/App/AlarmProbeWidget
 - **Failure:** offline, Tailscale down or no token yet, it shows the last file.
 - **The token:** the app mints it once after a fresh hydrate (`POST /api/widget/token`, normal auth) and stores it via `BoomerangNative.setWidgetToken`.
 - **What the token can do:** read that one route. Minting again invalidates the previous one. The device token pair is never involved.
+
+## Private notes: the phone's half (BOOM-69, 2026-12-16)
+
+Native: needs a rebuild. Everything is in `BoomerangNative.swift`; the full contract and the lock and cover rules are in [Private Notes](Private-Notes.md).
+
+- The key lives in a Keychain item of its own (service `boomerang.private`), behind `.userPresence`, this device only, and only while a passcode is set. It is deliberately **not** in `BoomKeychain`, which every extension can read.
+- The plugin's `load()` registers for `UIApplication` background and active notifications. This is the first lifecycle work in the plugin; app-delegate callbacks are not used because of the scene lifecycle.
+- `Info.plist` carries `NSFaceIDUsageDescription`.
+- What to check on the phone after the rebuild: the Notebook shows a Private notes row; setup asks for the Boomerang password once; Face ID opens it; the app switcher shows a lock instead of a card; coming back from the Home Screen asks for Face ID and returns to the same card; pulling down Control Center does not lock.

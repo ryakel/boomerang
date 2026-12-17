@@ -416,3 +416,19 @@ below predate those decisions and are historical recommendations, not authority.
     - **Copy.** No score or streak copy.
 - Merge authority: D017 (`dev`); this production release is its own approval, and the owner asked for it.
 
+## D025 — Private notes: a lock, on the phone, with no AI
+
+- Date/status: 2026-12-16, **accepted; server built** (BOOM-66). Screens, the native lock and the export follow.
+- Source: the owner asked for a Face ID-protected part of the Notebook holding a grid of four customizable quadrants, each card with a title, a short description, a notes box and labels. The design went through a written proposal, an outside review, and a revised v1 he accepted ("Go with your picks on all three", "Screens are right, plan the build", "Yep go").
+- Decisions:
+  - **A lock, not encryption.** Text is plain on the owner's server. End-to-end encryption waits until there is something worth the cost.
+  - **iPhone only**, with passcode fallback. The web app has no entry point.
+  - **No AI.** Quokka cannot read or write private notes, and nothing in them goes to a model.
+  - **The grid is a template and protection is chosen at creation.** Private grids first; ordinary grids and a template picker next. Protection is fixed at creation in v1.
+  - **Quiet by design.** No counts, progress, reminders or activity trail. Delete is delete.
+  - **An export** by the grid's order field, notes left out unless asked for.
+  - **Saving:** autosave to the server; a failed save is held in memory behind the lock and retried. Nothing is written to phone storage.
+- Not adopted from the review: a separate non-persistent web view, converting a protected note to an ordinary one, and session undo.
+- Accepted limits: `wiki/Private-Notes.md` → "What the lock does not cover".
+- Merge authority: D017 (`dev`). The production release is its own approval.
+

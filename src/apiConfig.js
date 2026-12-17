@@ -270,6 +270,19 @@ export async function readJson(res, what = 'The server') {
     : `${what} sent an unreadable response.`)
 }
 
+// What a caller sees when the configured server can't be reached. It is a
+// TypeError because that is what fetch itself rejects with, and the offline
+// handling (isNetworkError in api.js, the mutation queue) keys on it. A
+// request that was cancelled or timed out is passed through as it was.
+export const UNREACHABLE_MESSAGE = 'Can’t reach your server. Check your connection or VPN.'
+function unreachable(cause) {
+  if (cause?.name === 'AbortError' || cause?.name === 'TimeoutError') return cause
+  const err = new TypeError(UNREACHABLE_MESSAGE)
+  err.code = 'unreachable'
+  err.cause = cause
+  return err
+}
+
 // Install fetch + EventSource shims that rewrite relative /api URLs to the
 // configured base and inject the token. INERT when nothing is configured (the
 // web build) — it installs nothing, so there is zero overhead or risk for the
@@ -320,7 +333,17 @@ export function installApiInterceptor() {
         }
         return res
       }
-    } catch { /* fall through to the unmodified call */ }
+    } catch (e) {
+      // With a server configured, the relative path is NOT the server. Inside
+      // the app it is the app's own bundle, which answers 200 with a web page:
+      // every screen then failed to read that page as data and showed iOS's
+      // "The string did not match the expected pattern.", and a write that
+      // only checked for a 200 looked like it had landed (BOOM-71). So the
+      // failure stays a failure, and says what it is.
+      if (getApiBase()) throw unreachable(e)
+      // No server configured (the web app): the relative path is the server,
+      // so the unmodified call is still the right one.
+    }
     return origFetch(input, init)
   }
 
