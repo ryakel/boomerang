@@ -6,6 +6,10 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-17
 
+- docs(wiki): record the v2.69.0 production release [XS]
+  - BOOM-73. Release #1097 is live (health check passed first time, after #1098 fixed the smoke-test wait); relink #1099 keeps `dev..main` at 0.
+  - Private notes need a production iOS rebuild and their own setup there. They were released before a phone test.
+
 - fix(ci): wait for the server to answer instead of a fixed 2 seconds [XS]
   - BOOM-72. Release PR #1097 failed its build at the smoke test. Nothing was wrong with the app.
   - **Cause:** the smoke test started the server, slept 2 seconds, then asked for `/api/health`. A fresh database now runs 65 migrations before the server listens. On that runner it was listening 2.7 seconds after launch, so the request was refused (curl exit 7).
