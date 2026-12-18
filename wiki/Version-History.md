@@ -4,6 +4,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-18
+
+- feat(ci): stage a coordinated production delivery lane [S]
+  - Main publishes the stable version and its exact source SHA with matching image metadata.
+  - The release selector supports paused deliveries, the existing webhook, or the private production coordinator. Coordinated delivery requires its encrypted credentials and a health URL.
+  - This is a staged workflow change. Production remains on the existing release path.
+
 ## 2026-12-17
 
 - docs(wiki): record the v2.69.0 production release [XS]
