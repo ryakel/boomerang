@@ -128,7 +128,9 @@ jobs:
           push: true
           platforms: linux/amd64,linux/arm64
           build-args: APP_VERSION=${{ steps.devver.outputs.version }}
-          tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:dev
+          tags: |
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
+            ${{ github.ref == 'refs/heads/dev' && format('{0}/{1}:dev', env.REGISTRY, env.IMAGE_NAME) || '' }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
@@ -141,7 +143,7 @@ jobs:
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:dev
 
       - name: Connect to Tailscale
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
         continue-on-error: true
         id: tailscale
         uses: tailscale/github-action@v4.4.0
@@ -152,7 +154,7 @@ jobs:
 
       # Retry the transient Tailscale connect once before failing the job.
       - name: Connect to Tailscale (retry)
-        if: github.event_name != 'pull_request' && steps.tailscale.outcome != 'success'
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && steps.tailscale.outcome != 'success'
         continue-on-error: true
         id: tailscale_retry
         uses: tailscale/github-action@v4.4.0
@@ -162,7 +164,7 @@ jobs:
           tags: tag:ci
 
       - name: Trigger Portainer redeploy
-        if: github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
         run: |
           if [ "${{ steps.tailscale.outcome }}" != "success" ] && [ "${{ steps.tailscale_retry.outcome }}" != "success" ]; then
             echo "::error::Tailscale failed on both attempts (transient retry exhausted). Portainer auto-deploy skipped — the dev image IS in GHCR (:dev), the container just didn't auto-update. Re-run this job, or pull the image manually in Portainer."
@@ -179,7 +181,7 @@ jobs:
           fi
 
       - name: Verify deploy
-        if: github.event_name != 'pull_request' && (steps.tailscale.outcome == 'success' || steps.tailscale_retry.outcome == 'success')
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && (steps.tailscale.outcome == 'success' || steps.tailscale_retry.outcome == 'success')
         env:
           HEALTH_URL: ${{ secrets.HEALTH_CHECK_DEV_URL }}
           EXPECTED: ${{ steps.devver.outputs.version }}
