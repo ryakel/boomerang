@@ -143,7 +143,7 @@ jobs:
           tags: ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:dev
 
       - name: Connect to Tailscale
-        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && vars.BOOMERANG_DEV_RELEASE_MODE != 'paused'
         continue-on-error: true
         id: tailscale
         uses: tailscale/github-action@v4.4.0
@@ -154,7 +154,7 @@ jobs:
 
       # Retry the transient Tailscale connect once before failing the job.
       - name: Connect to Tailscale (retry)
-        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && steps.tailscale.outcome != 'success'
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && vars.BOOMERANG_DEV_RELEASE_MODE != 'paused' && steps.tailscale.outcome != 'success'
         continue-on-error: true
         id: tailscale_retry
         uses: tailscale/github-action@v4.4.0
@@ -163,25 +163,40 @@ jobs:
           oauth-secret: ${{ secrets.TS_OAUTH_SECRET }}
           tags: tag:ci
 
-      - name: Trigger Portainer redeploy
-        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request'
+      - name: Deliver dev image release
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && vars.BOOMERANG_DEV_RELEASE_MODE != 'paused'
+        env:
+          MODE: ${{ vars.BOOMERANG_DEV_RELEASE_MODE }}
+          RELEASE_URL: ${{ secrets.BOOMERANG_DEV_RELEASE_URL }}
+          RELEASE_SECRET: ${{ secrets.BOOMERANG_DEV_RELEASE_SECRET }}
+          LEGACY_URL: ${{ secrets.PORTAINER_DEV_WEBHOOK_URL }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
         run: |
+          set -euo pipefail
           if [ "${{ steps.tailscale.outcome }}" != "success" ] && [ "${{ steps.tailscale_retry.outcome }}" != "success" ]; then
-            echo "::error::Tailscale failed on both attempts (transient retry exhausted). Portainer auto-deploy skipped — the dev image IS in GHCR (:dev), the container just didn't auto-update. Re-run this job, or pull the image manually in Portainer."
+            echo "::error::Tailscale did not connect. The dev image was published without deployment."
             exit 1
           fi
-          echo "Triggering Portainer webhook (dev)..."
-          HTTP_CODE=$(curl -sS --retry 3 --retry-delay 2 --retry-all-errors -o /tmp/portainer-response.txt -w "%{http_code}" -X POST "${{ secrets.PORTAINER_DEV_WEBHOOK_URL }}")
-          BODY=$(cat /tmp/portainer-response.txt 2>/dev/null || echo "<empty>")
-          echo "Portainer HTTP status: $HTTP_CODE"
-          echo "Portainer response body: $BODY"
-          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
-            echo "::error::Portainer dev webhook returned $HTTP_CODE. Check that PORTAINER_DEV_WEBHOOK_URL secret matches the current stack webhook (regenerated after Portainer self-updates) and that the stack has 'auto-update on webhook' enabled."
+          if [ "$MODE" = coordinated ]; then
+            test -n "$RELEASE_URL" && test -n "$RELEASE_SECRET"
+            request=$(jq -cn --arg revision "$GITHUB_SHA" '{revision:$revision}')
+            for attempt in 1 2 3 4 5; do
+              code=$(curl -sS --connect-timeout 5 --max-time 300 -o /tmp/boomerang-release-response -w '%{http_code}' \
+                -H "Authorization: Bearer $RELEASE_SECRET" -H "X-Registry-Token: $REGISTRY_TOKEN" \
+                -H 'Content-Type: application/json' --data "$request" "$RELEASE_URL")
+              case "$code" in
+                200) jq -e '.outcome == "deployed" or .outcome == "already-running"' /tmp/boomerang-release-response >/dev/null; exit ;;
+                409) sleep 10 ;;
+                *) echo "::error::Dev release coordinator returned HTTP $code"; exit 1 ;;
+              esac
+            done
             exit 1
           fi
+          test -z "$MODE"
+          curl -fsS --connect-timeout 5 --max-time 60 -o /dev/null -X POST "$LEGACY_URL"
 
       - name: Verify deploy
-        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && (steps.tailscale.outcome == 'success' || steps.tailscale_retry.outcome == 'success')
+        if: github.ref == 'refs/heads/dev' && github.event_name != 'pull_request' && vars.BOOMERANG_DEV_RELEASE_MODE != 'paused' && (steps.tailscale.outcome == 'success' || steps.tailscale_retry.outcome == 'success')
         env:
           HEALTH_URL: ${{ secrets.HEALTH_CHECK_DEV_URL }}
           EXPECTED: ${{ steps.devver.outputs.version }}
