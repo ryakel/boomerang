@@ -164,14 +164,17 @@ jobs:
           provenance: mode=max
           platforms: linux/amd64,linux/arm64
           build-args: APP_VERSION=${{ steps.tag_version.outputs.new_tag }}
+          labels: |
+            org.opencontainers.image.revision=${{ github.sha }}
           tags: |
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag.outputs.tag }}
             ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:${{ steps.tag_version.outputs.new_tag }}
+            ${{ env.REGISTRY }}/${{ env.IMAGE_NAME }}:sha-${{ github.sha }}
           cache-from: type=gha
           cache-to: type=gha,mode=max
 
       - name: Connect to Tailscale
-        if: github.ref == 'refs/heads/main'
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused'
         continue-on-error: true
         id: tailscale
         uses: tailscale/github-action@v4.4.0
@@ -192,16 +195,16 @@ jobs:
       # reconnect too.
       - name: Check tailnet reachability
         id: tailnet_check
-        if: github.ref == 'refs/heads/main' && steps.tailscale.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused' && steps.tailscale.outcome == 'success'
         continue-on-error: true
         env:
-          WEBHOOK_URL: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ vars.BOOMERANG_PROD_RELEASE_MODE == 'coordinated' && secrets.BOOMERANG_PROD_RELEASE_URL || secrets.PORTAINER_WEBHOOK_URL }}
         run: bash .github/scripts/await-tailnet-dns.sh
 
       # Retry the connect when EITHER the connect failed or the tailnet came up
       # unusable. A fresh `tailscale up` is what cleared it by hand on #983.
       - name: Connect to Tailscale (retry)
-        if: github.ref == 'refs/heads/main' && (steps.tailscale.outcome != 'success' || steps.tailnet_check.outcome != 'success')
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused' && (steps.tailscale.outcome != 'success' || steps.tailnet_check.outcome != 'success')
         continue-on-error: true
         id: tailscale_retry
         uses: tailscale/github-action@v4.4.0
@@ -212,36 +215,57 @@ jobs:
 
       - name: Check tailnet reachability (retry)
         id: tailnet_check_retry
-        if: github.ref == 'refs/heads/main' && steps.tailscale_retry.outcome == 'success'
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused' && steps.tailscale_retry.outcome == 'success'
         continue-on-error: true
         env:
-          WEBHOOK_URL: ${{ secrets.PORTAINER_WEBHOOK_URL }}
+          WEBHOOK_URL: ${{ vars.BOOMERANG_PROD_RELEASE_MODE == 'coordinated' && secrets.BOOMERANG_PROD_RELEASE_URL || secrets.PORTAINER_WEBHOOK_URL }}
         run: bash .github/scripts/await-tailnet-dns.sh
 
-      - name: Trigger Portainer redeploy
-        if: github.ref == 'refs/heads/main'
+      - name: Deliver production image release
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused'
+        env:
+          MODE: ${{ vars.BOOMERANG_PROD_RELEASE_MODE }}
+          RELEASE_URL: ${{ secrets.BOOMERANG_PROD_RELEASE_URL }}
+          RELEASE_SECRET: ${{ secrets.BOOMERANG_PROD_RELEASE_SECRET }}
+          REGISTRY_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          LEGACY_URL: ${{ secrets.PORTAINER_WEBHOOK_URL }}
         run: |
+          set -euo pipefail
           if [ "${{ steps.tailnet_check.outcome }}" != "success" ] && [ "${{ steps.tailnet_check_retry.outcome }}" != "success" ]; then
             echo "::error::The tailnet never became usable on either attempt — the Portainer host did not resolve within the probe window. Portainer auto-deploy skipped; the image IS in GHCR (:latest and the version tag), the container just did not auto-update. Re-run this job, or pull the image manually in Portainer."
             exit 1
           fi
-          echo "Triggering Portainer webhook..."
-          HTTP_CODE=$(curl -sS --retry 3 --retry-delay 2 --retry-all-errors -o /tmp/portainer-response.txt -w "%{http_code}" -X POST "${{ secrets.PORTAINER_WEBHOOK_URL }}")
-          BODY=$(cat /tmp/portainer-response.txt 2>/dev/null || echo "<empty>")
-          echo "Portainer HTTP status: $HTTP_CODE"
-          echo "Portainer response body: $BODY"
-          if [ "$HTTP_CODE" -lt 200 ] || [ "$HTTP_CODE" -ge 300 ]; then
-            echo "::error::Portainer webhook returned $HTTP_CODE. Check that PORTAINER_WEBHOOK_URL secret matches the current stack webhook (regenerated after Portainer self-updates) and that the stack has 'auto-update on webhook' enabled."
-            exit 1
-          fi
+          case "$MODE" in
+            coordinated)
+              test -n "$RELEASE_URL" && test -n "$RELEASE_SECRET"
+              request=$(jq -cn --arg revision "$GITHUB_SHA" '{revision:$revision}')
+              for attempt in 1 2 3 4 5; do
+                code=$(curl -sS --proto '=https' --connect-timeout 5 --max-time 300 -o /tmp/boomerang-prod-release-response -w '%{http_code}' \
+                  -H "Authorization: Bearer $RELEASE_SECRET" -H "X-Registry-Token: $REGISTRY_TOKEN" \
+                  -H 'Content-Type: application/json' --data "$request" "$RELEASE_URL")
+                case "$code" in
+                  200) jq -e '.outcome == "deployed" or .outcome == "already-running"' /tmp/boomerang-prod-release-response >/dev/null; exit ;;
+                  409) sleep 10 ;;
+                  *) echo "::error::Production release coordinator returned HTTP $code"; exit 1 ;;
+                esac
+              done
+              exit 1 ;;
+            '') curl -fsS --connect-timeout 5 --max-time 60 -o /dev/null -X POST "$LEGACY_URL" ;;
+            *) echo "::error::Unknown production release mode"; exit 1 ;;
+          esac
 
       - name: Verify deploy
-        if: github.ref == 'refs/heads/main' && (steps.tailnet_check.outcome == 'success' || steps.tailnet_check_retry.outcome == 'success')
+        if: github.ref == 'refs/heads/main' && vars.BOOMERANG_PROD_RELEASE_MODE != 'paused' && (steps.tailnet_check.outcome == 'success' || steps.tailnet_check_retry.outcome == 'success')
         env:
           HEALTH_URL: ${{ secrets.HEALTH_CHECK_URL }}
           EXPECTED: ${{ steps.tag_version.outputs.new_tag }}
+          MODE: ${{ vars.BOOMERANG_PROD_RELEASE_MODE }}
         run: |
           if [ -z "$HEALTH_URL" ]; then
+            if [ "$MODE" = coordinated ]; then
+              echo "::error::A production health URL is required for coordinated delivery."
+              exit 1
+            fi
             echo "HEALTH_CHECK_URL secret not set — skipping deploy verification."
             echo "(Add a secret named HEALTH_CHECK_URL pointing at https://your-host/api/health to enable end-to-end deploy confirmation.)"
             exit 0
