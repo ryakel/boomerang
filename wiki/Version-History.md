@@ -4,6 +4,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-24
+
+- fix(auth): gate api paths regardless of letter case [S]
+  - BOOM-74. With auth on, the gate checked only paths starting with lowercase `/api/`. Express routes case-insensitively by default, so a case variant such as `/API/data` reached the real handler with no credentials and got a 200 with the full payload. Private notes stayed locked behind their own pass.
+  - **Fix:** `authGate` lowercases the path before the `/api/` prefix and `OPEN_PATHS` checks. This can't widen the allowlist, because a case variant of an open path routes to that open handler anyway.
+  - Checks: new `scripts/authGate.test.mjs` (5 tests, 2 fail without the fix). A local server with `AUTH_PASSWORD` set now answers 401 to `/API/data`. `npm test` 757/757.
+
 ## 2026-12-18
 
 - feat(ci): stage a coordinated production delivery lane [S]
