@@ -87,6 +87,7 @@ Each of these encodes a real incident or trap. Full context in the linked wiki p
 
 **Auth**
 - Machine auth is per-device rotating token pairs (`server/deviceAuth.js`, spec `wiki/Auth-Device-Tokens.md`); the static `API_TOKEN` is the bootstrap/fallback only. Secrets are stored hashed; a superseded refresh token replayed = auto-revoke + security alert (the one loud notification category). `/api/auth/device/refresh` is an OPEN path by design (self-authenticating, rate-limited) — don't gate it. App Attest verification is REAL (`server/appAttest.js`, pinned Apple root) — never weaken a check to make a client pass; a failed verification from an authenticated caller fires the loud `attest_failure` alert.
+- `authGate` compares request paths LOWERCASED, because Express routes case-insensitively: a case-sensitive check let `/API/data` reach the handler with no credentials (BOOM-74). Any new path-based gate or allowlist does the same; `scripts/authGate.test.mjs` pins it.
 - The client interceptor (`src/apiConfig.js`) reads credentials per call — never capture a token at install time; device tokens rotate hourly.
 
 **Private notes**

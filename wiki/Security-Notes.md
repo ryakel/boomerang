@@ -10,6 +10,8 @@ localhost). **The moment you put it on a public host, turn auth on.**
 
 Setting `AUTH_PASSWORD` (or, preferred, `AUTH_PASSWORD_HASH`) in the environment
 activates a gate (`auth.js`, `authGate` middleware) over every `/api` route.
+The gate compares paths case-insensitively, as Express routes do (`/API/data`
+is the same route as `/api/data`). `scripts/authGate.test.mjs` pins it.
 Two credential types pass it:
 
 - **Humans** → `POST /api/auth/login` with the password → an **httpOnly,
