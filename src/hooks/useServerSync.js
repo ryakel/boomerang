@@ -6,6 +6,7 @@ import { serverCreateTask, serverUpdateTask, serverDeleteTask,
 import { isNativeShell } from '../apiConfig'
 import { prepareQueue, compactQueue, isTerminalFailure, QUEUE_MAX } from '../mutationQueue'
 import { runPushOps, holdBaseline, keyId } from '../pushOps'
+import { createPushLine, readWhenSent } from '../syncOrder'
 
 const DEBOUNCE_MS = 300
 
@@ -77,6 +78,10 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
   const clientId = useRef(uuid()).current
   const debounceTimer = useRef(null)
   const hydrated = useRef(false)
+  // The same fact as state, so the push effect RE-RUNS when it turns true. The
+  // spawn pass runs in the same commit as the first hydrate, before the ref
+  // flips; without this its tasks sat unsent until something else changed.
+  const [ready, setReady] = useState(false)
   const skipPushUntil = useRef(0)
   const latestState = useRef({ tasks, routines })
   const serverVersion = useRef(0)
@@ -103,6 +108,12 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
   // one follow-up, so the last write always reflects the newest read.
   const inFlight = useRef(null)
   const queuedHydrate = useRef(null)
+  // Pushes take turns, and a hydrate never lands while one is going out
+  // (syncOrder.js). Everything that pushes tasks or routines goes through
+  // pushNow, never pushChanges directly.
+  const pushLine = useRef(null)
+  if (!pushLine.current) pushLine.current = createPushLine()
+  const pushNowRef = useRef(null)
 
   // Late-bound ref to fetchAndHydrate so pushChanges (defined earlier) can
   // trigger a rehydrate when the server dedupes a routine spawn — the local
@@ -347,7 +358,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
         if (r.held.length && !debounceTimer.current) {
           debounceTimer.current = setTimeout(() => {
             debounceTimer.current = null
-            pushChanges(latestState.current.tasks, latestState.current.routines)
+            pushNowRef.current?.()
           }, DEBOUNCE_MS * 4)
         }
 
@@ -364,6 +375,11 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
         flushLogs()
       })
   }, [clientId, pushBulkState, enqueue, noteVersion])
+
+  const pushNow = useCallback(() => pushLine.current.run(
+    () => pushChanges(latestState.current.tasks, latestState.current.routines),
+  ), [pushChanges])
+  useEffect(() => { pushNowRef.current = pushNow }, [pushNow])
 
   // Replay queued mutations.
   //
@@ -480,25 +496,28 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     // focus) lands first and we overwrite local state with the server's copy,
     // the unpushed change is lost — the classic "I checked it off and it came
     // back" bug. We push first, then fetch the merged result.
-    let flush = Promise.resolve()
-    if (debounceTimer.current) {
-      clearTimeout(debounceTimer.current)
-      debounceTimer.current = null
-      if (hydrated.current) {
-        remoteLog(`${reason}: flushing pending local changes before hydrate`)
-        flush = Promise.resolve(
-          pushChanges(latestState.current.tasks, latestState.current.routines)
-        ).catch(() => {})
+    // The same holds for a change made WHILE the read is in flight, and for a
+    // push still going out: readWhenSent goes round again rather than apply.
+    const send = () => {
+      if (debounceTimer.current) {
+        clearTimeout(debounceTimer.current)
+        debounceTimer.current = null
+        if (hydrated.current) {
+          remoteLog(`${reason}: flushing pending local changes before hydrate`)
+          return pushNow()
+        }
       }
+      return pushLine.current.settled()
     }
-    return flush.then(() => {
-    remoteLog(`${reason}: fetching /api/data`)
-    return fetch('/api/data')
-      .then(res => {
+    const read = () => {
+      remoteLog(`${reason}: fetching /api/data`)
+      return fetch('/api/data').then(res => {
         if (!res.ok) throw new Error(`fetch failed: ${res.status}`)
         return res.json()
       })
-      .then(data => {
+    }
+    const unsent = () => pushLine.current.busy() || (hydrated.current && debounceTimer.current !== null)
+    const apply = (data) => {
         if (data && Object.keys(data).length > 0) {
           // A snapshot OLDER than what we already know is a read that lost a
           // race with our own writes. Applying it rewinds local state (the
@@ -553,12 +572,15 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
           remoteLog(`${reason}: server empty, pushing local settings/labels`)
           pushBulkState()
         }
-      })
-      .catch(err => {
-        remoteLog(`${reason}: fetch failed: ${err.message}`)
-      })
+    }
+    return readWhenSent({ send, read, unsent, apply }).then(applied => {
+      if (applied) return
+      remoteLog(`${reason}: still sending, will read again shortly`)
+      setTimeout(() => hydrateRef.current?.(reason), 1000)
+    }).catch(err => {
+      remoteLog(`${reason}: fetch failed: ${err.message}`)
     })
-  }, [onHydrate, pushBulkState, pushChanges, noteVersion])
+  }, [onHydrate, pushBulkState, pushNow, noteVersion])
 
   // Public entry point — serializes runHydrate (see inFlight above). A hydrate
   // requested while one is running does NOT start a second fetch; it reserves
@@ -622,6 +644,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
             remoteLog(`replay: aborted unexpectedly: ${err.message}`)
           }).finally(() => {
             hydrated.current = true
+            setReady(true)
             remoteLog('SSE: hydrated, ready for sync')
             flushLogs()
           })
@@ -706,13 +729,13 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
       // so it runs a redundant flush — which is why every sse-update in the
       // 2026-09-22 logs read "flushing pending local changes before hydrate".
       debounceTimer.current = null
-      pushChanges(latestState.current.tasks, latestState.current.routines)
+      pushNow()
     }, delay)
 
     return () => {
       if (debounceTimer.current) clearTimeout(debounceTimer.current)
     }
-  }, [tasks, routines, pushChanges])
+  }, [tasks, routines, pushNow, ready])
 
   // Flush pending sync on page unload — uses bulk endpoint (sendBeacon limitation)
   useEffect(() => {
@@ -753,11 +776,11 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
       // first-ever task add → streak-anchor effect saves settings → flush
       // raced the 300ms task debounce and the task never synced).
       if (hydrated.current) {
-        pushChanges(latestState.current.tasks, latestState.current.routines)
+        pushNow()
       }
     }
     pushBulkState()
-  }, [pushBulkState, pushChanges])
+  }, [pushBulkState, pushNow])
 
   // Check app version against server on demand
   const checkVersion = useCallback(() => {

@@ -4,6 +4,25 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-26
+
+- fix(sync): start from today, build the day once, and never lose a tick to a refresh [L]
+  - BOOM-76. Four faults, fixed together because fixing the first alone would have exposed the second.
+  - **Stale start.** The device cached the whole task table. Once it outgrew the phone's storage every write failed quietly and the last copy that fit stayed, so each launch opened on old data until the server answered. `src/taskCache.js` keeps open tasks plus 30 days of finished ones, and a copy that can't be written is removed.
+  - **Missing loops.** The spawn pass ran at launch on the cached copy, and the first hydrate discarded the result. If the routines came back unchanged nothing ran it again, so the day's tasks never appeared. It now runs after the server answers, again on a new day, and after 4 seconds from the device copy if the server can't be reached.
+  - **Lost ticks and deleted tasks.** A server list could be applied while a push was still going out. The next diff read what was missing as deletions, and local ticks were overwritten. On a slow connection with a second device writing, the old build lost 3 of 5 ticks in each of three runs. `src/syncOrder.js` runs pushes one at a time and applies a server list only when nothing is unsent.
+  - **False log entries.** Spawns were logged by the client before the server accepted them, and each was logged as edited when its own due date was written back. `POST /api/tasks` logs an accepted loop task once; automatic writes from the spawn pass aren't logged.
+  - Settings → Data → Export reads the server, not the device copy, and says so when it can't. A backup made on a device with a stale copy was stale too.
+  - False entries already in the log are left to age out.
+  - Checks: new `scripts/taskCache.test.mjs` and `scripts/syncOrder.test.mjs`; `npm test` 772/772. Old and new builds were run side by side in Chromium: two devices opening at once (5 of 5 clean), a new day with and without a reload, server unreachable, offline tick then reconnect, a full phone, ticks on a slow line, and export. Not tested on an iPhone. Web only, so no rebuild.
+
+## 2026-12-24
+
+- fix(auth): gate api paths regardless of letter case [S]
+  - BOOM-74. With auth on, the gate checked only paths starting with lowercase `/api/`. Express routes case-insensitively by default, so a case variant such as `/API/data` reached the real handler with no credentials and got a 200 with the full payload. Private notes stayed locked behind their own pass.
+  - **Fix:** `authGate` lowercases the path before the `/api/` prefix and `OPEN_PATHS` checks. This can't widen the allowlist, because a case variant of an open path routes to that open handler anyway.
+  - Checks: new `scripts/authGate.test.mjs` (5 tests, 2 fail without the fix). A local server with `AUTH_PASSWORD` set now answers 401 to `/API/data`. `npm test` 757/757.
+
 ## 2026-12-18
 
 - feat(ci): stage a coordinated production delivery lane [S]
@@ -12,6 +31,10 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
   - This is a staged workflow change. Production remains on the existing release path.
 
 ## 2026-12-17
+
+- docs(wiki): record the v2.69.0 production release [XS]
+  - BOOM-73. Release #1097 is live (health check passed first time, after #1098 fixed the smoke-test wait); relink #1099 keeps `dev..main` at 0.
+  - Private notes need a production iOS rebuild and their own setup there. They were released before a phone test.
 
 - fix(ci): wait for the server to answer instead of a fixed 2 seconds [XS]
   - BOOM-72. Release PR #1097 failed its build at the smoke test. Nothing was wrong with the app.

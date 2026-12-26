@@ -1,10 +1,16 @@
 # Work status and authorization
 
-## Private notes: on dev, waiting for the owner's rebuild (2026-12-16)
+## Production release v2.69.0 (2026-12-17)
 
-The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66), the screens (BOOM-68), the phone's half (BOOM-69) and the export screen (BOOM-70). All four planned pieces are built. A production release needs his explicit go.
+The owner said "Run it to prod". Release #1097 ships private notes (BOOM-66, 67, 68, 69, 70) and the "Can't reach your server" message (BOOM-71). The release PR's first build failed at the smoke test: a fixed 2-second wait lost the race with 65 migrations. #1098 (BOOM-72) replaced the wait, and the release then deployed and passed the health check on the first attempt (run 49966947261). Relink #1099 keeps `dev..main` at 0.
 
-The Notebook row appears only on an app build that carries BOOM-69, so the Dev app needs one rebuild. Then he tests with made-up cards.
+Private notes are live on the production server but show only on an app build that carries the phone's half, so the production app needs a rebuild. Each app has its own key, so the production app also needs its own setup. **Released without a phone test:** when the release was cut the owner had not yet confirmed the Dev build, and the Swift had never been compiled.
+
+## Private notes: in production, waiting for the owner's rebuilds (2026-12-17)
+
+The owner approved the v1 design, the mock-ups and the build plan ("Yep go"); D025 records it. On `dev` under D017: the server (BOOM-66), the screens (BOOM-68), the phone's half (BOOM-69) and the export screen (BOOM-70). All four planned pieces are built, and v2.69.0 put them in production.
+
+The Notebook row appears only on an app build that carries BOOM-69, so each app needs one rebuild. Then he tests with made-up cards.
 
 Verified here: the node suite and a browser suite against the real routes. **Not verified:** the Swift has never been compiled, since there is no Xcode here. His compile check (`sh scripts/ios-alarm-probe-check.sh`) is the first real test of it. Also unverified: Face ID itself, the app-switcher cover, the iOS print sheet, and how iOS treats a save sent as the app goes to the background.
 

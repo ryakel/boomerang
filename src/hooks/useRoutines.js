@@ -466,7 +466,11 @@ export function useRoutines() {
   }
 }
 
-export async function enhanceSpawnedTasks(spawnedTasks, routines) {
+// Better due dates for loops whose notes say something about timing. Returns only
+// the ones that MOVED, as [{ id, due_date }]. It used to hand every task back, so
+// each new loop task got its own due date written to it and logged as an edit.
+export async function suggestSpawnDueDates(spawnedTasks, routines) {
+  const moved = []
   for (const task of spawnedTasks) {
     if (!task.routine_id) continue
     const routine = routines.find(r => r.id === task.routine_id)
@@ -477,8 +481,8 @@ export async function enhanceSpawnedTasks(spawnedTasks, routines) {
         ? routine.completed_history[routine.completed_history.length - 1]
         : null
       const result = await suggestRoutineDueDate(routine.title, routine.notes, routine.cadence, lastCompleted)
-      if (result?.date) task.due_date = result.date
+      if (result?.date && result.date !== task.due_date) moved.push({ id: task.id, due_date: result.date })
     } catch { /* use default date */ }
   }
-  return spawnedTasks
+  return moved
 }

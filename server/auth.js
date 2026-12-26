@@ -207,8 +207,13 @@ const OPEN_PATHS = new Set([
 
 export function authGate(req, res, next) {
   if (!isAuthEnabled()) return next()                 // inert until configured
-  if (!req.path.startsWith('/api/')) return next()    // static / SPA served freely
-  if (OPEN_PATHS.has(req.path)) return next()
+  // Express routes case-insensitively by default, so `/API/data` reaches the
+  // same handler as `/api/data`. The gate must compare the same way or a
+  // case variant walks straight past it (BOOM-74). Lowercasing can't widen
+  // OPEN_PATHS: a case variant of an open path routes to that open handler.
+  const path = req.path.toLowerCase()
+  if (!path.startsWith('/api/')) return next()        // static / SPA served freely
+  if (OPEN_PATHS.has(path)) return next()
   if (isAuthenticated(req)) return next()
   // Log the rejection (path + source IP only — never the credential) so a
   // token brute-force or a misconfigured Shortcut is visible in server logs.

@@ -90,7 +90,7 @@ There is intentionally **no** auto-seed-from-blob path. Earlier server versions 
 
 ## Storage
 
-- **localStorage** (`boom_tasks_v1`, `boom_routines_v1`, `boom_settings_v1`, `boom_labels_v1`) — browser-side cache for fast initial render and offline fallback
+- **localStorage** (`boom_tasks_v1`, `boom_routines_v1`, `boom_settings_v1`, `boom_labels_v1`) — browser-side cache for fast initial render and offline fallback. The task copy is partial: open tasks plus 30 days of finished ones (`src/taskCache.js`)
 - **SQLite** (`/data/boomerang.db`) — single table `app_data` with collection name (text) as primary key and JSON blob as value. **Source of truth.** Uses sql.js (SQLite compiled to WebAssembly, running in-process in Node.js).
 
 ### SQLite Schema

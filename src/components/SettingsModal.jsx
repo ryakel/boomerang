@@ -8,6 +8,7 @@ import {
   loadRoutines, saveRoutines, safeSetItem, loadLabels, saveLabels,
   LABEL_COLORS, uuid, localYMD,
 } from '../store'
+import { isFinished } from '../taskCache.js'
 import { restoreFromBackup, getGrowthAreas } from '../api'
 import { usePushSubscription } from '../hooks/usePushSubscription'
 import ModalShell from './ModalShell'
@@ -3330,10 +3331,25 @@ export default function SettingsModal({
     }
   }, [onFlush])
 
-  const handleExportData = () => {
+  // From the SERVER: this device keeps only a partial copy (taskCache.js), and a
+  // backup that quietly left things out is worse than one that refuses.
+  const handleExportData = async () => {
+    let full
+    try {
+      const res = await fetch('/api/data')
+      full = res.ok ? await res.json() : null
+    } catch { full = null }
+    if (!Array.isArray(full?.tasks) || !Array.isArray(full?.routines)) {
+      setConfirmDialog({
+        title: 'Nothing exported',
+        message: "Can't reach your server, so a full backup isn't possible right now. Try again when you're connected.",
+        onConfirm: () => setConfirmDialog(null),
+      })
+      return
+    }
     const data = {
-      tasks: loadTasks(),
-      routines: loadRoutines(),
+      tasks: full.tasks,
+      routines: full.routines,
       settings: loadSettings(),
       labels: loadLabels(),
       exported_at: new Date().toISOString(),
@@ -3447,7 +3463,7 @@ export default function SettingsModal({
     const mode = theme.endsWith('system') ? 'System' : theme.endsWith('dark') ? 'Dark' : 'Light'
 
     const labelCount = loadLabels().length
-    const taskCount = loadTasks().length
+    const openCount = loadTasks().filter(t => !isFinished(t)).length
 
     // Mirrors IntegrationsPanel's own `connected` predicates, integration for
     // integration. If one of those changes, this must change with it — a
@@ -3484,7 +3500,7 @@ export default function SettingsModal({
           ? connected.slice(0, 3).join(` ${DOT} `) + (connected.length > 3 ? ` +${connected.length - 3}` : '')
           : 'None',
       Notifications: channels.length ? channels.join(` ${DOT} `) : 'Off',
-      Data: `${taskCount} task${taskCount === 1 ? '' : 's'}`,
+      Data: `${openCount} open task${openCount === 1 ? '' : 's'}`,
     }
   }, [open, settings, connStatus])
 
