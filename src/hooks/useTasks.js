@@ -88,7 +88,10 @@ export function useTasks() {
   const addSpawnedTasks = useCallback((spawnedTasks) => {
     if (spawnedTasks.length === 0) return
     remoteLog('addSpawnedTasks:', spawnedTasks.length, 'tasks')
-    for (const t of spawnedTasks) logActivity('created', t)
+    // Not logged here. A spawn is a proposal until the server accepts it: another
+    // device may already have made it. POST /api/tasks logs the ones that are
+    // real (BOOM-76); logging on the client filled the log with tasks that never
+    // existed.
     setTasks(prev => [...spawnedTasks, ...prev])
   }, [])
 
@@ -154,14 +157,16 @@ export function useTasks() {
     })
   }, [])
 
-  const updateTask = useCallback((id, updates) => {
+  // `{ log: false }` is for writes nobody made by hand (the spawn pass rolling a
+  // loop forward, a suggested due date). The activity log is for what you did.
+  const updateTask = useCallback((id, updates, opts) => {
     remoteLog('updateTask:', `id=${id.slice(0, 8)}`, 'keys=', Object.keys(updates).join(','), 'values=', Object.entries(updates).map(([k, v]) => {
       if (k === 'notes' || k === 'attachments') return `${k}=(${String(v).length} chars)`
       return `${k}=${v}`
     }).join(', '))
     setTasks(prev => {
       const task = prev.find(t => t.id === id)
-      if (task) {
+      if (task && opts?.log !== false) {
         const keys = Object.keys(updates)
         const hasPriorityChange = keys.some(k => PRIORITY_KEYS.has(k))
         const hasMeaningfulEdit = keys.some(k => MEANINGFUL_EDIT_KEYS.has(k))

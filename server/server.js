@@ -19,7 +19,7 @@ import { initDb, getAllData, setAllData, setData, getVersion, bumpVersion, flush
   markNotifEntriesRead, markAllNotifsRead,
   getChildTasks, logProjectSession,
   findActiveSpawnTwin, dedupeSpawnedTasks, findImportTwin, dedupeImportedTasks,
-  listActivity, appendActivity, clearActivity,
+  listActivity, appendActivity, clearActivity, logSpawnCreated,
   logAiUsage, getAiUsageSummary,
   getAllNotes, getNote, upsertNote, updateNotePartial, deleteNote,
   PROJECT_CONSTANTS,
@@ -875,7 +875,8 @@ app.post('/api/tasks', (req, res) => {
   // dropped. See findActiveSpawnTwin / findImportTwin in db.js for the keys
   // + rationale. Anything else that derives tasks from a source both clients
   // can see needs its own twin check HERE, for the same reason.
-  if (!getTask(task.id)) {
+  const isNew = !getTask(task.id)
+  if (isNew) {
     if (task.routine_id) {
       const twinId = findActiveSpawnTwin(task)
       if (twinId) {
@@ -897,6 +898,7 @@ app.post('/api/tasks', (req, res) => {
     }
   }
   upsertTask(task)
+  if (isNew && task.routine_id) logSpawnCreated(getTask(task.id))
   const newVersion = bumpVersion()
   broadcast(newVersion, req.body._clientId || null)
   res.json({ task: getTask(task.id), version: newVersion })

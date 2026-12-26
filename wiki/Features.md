@@ -739,7 +739,7 @@ On touch devices, pull down on the task list to refresh data from the server.
 
 ## Data Export/Import
 
-- **Export**: downloads a JSON backup of all tasks, routines, settings, and labels
+- **Export**: downloads a JSON backup of all tasks, routines, settings, and labels. Tasks and routines are read from the server, so it needs a connection; without one it says nothing was exported
 - **Import**: upload a previously exported JSON file to restore data (triggers a page reload)
 - Available in Settings under the "Data" section
 

@@ -2766,6 +2766,26 @@ export function appendActivity(entries) {
   return written
 }
 
+// A loop task's 'created' entry, written when the server ACCEPTS the task. The
+// client can't know: its copy may lose to another device's (findActiveSpawnTwin)
+// or be replaced by the first hydrate, and logging there filled half the table
+// with tasks that never existed (BOOM-76). The id comes from the task, so a
+// retried or restored create never logs twice.
+export function logSpawnCreated(task) {
+  const snapshot = { ...task }
+  if (Array.isArray(snapshot.attachments) && snapshot.attachments.length > 0) {
+    snapshot.attachments_count = snapshot.attachments.length
+  }
+  delete snapshot.attachments
+  if (typeof snapshot.notes === 'string' && snapshot.notes.length > 2000) {
+    snapshot.notes = snapshot.notes.slice(0, 2000) + '…'
+  }
+  return appendActivity([{
+    id: `spawn-${task.id}`, action: 'created', task_id: task.id, task_title: task.title,
+    task_snapshot: snapshot, timestamp: new Date().toISOString(),
+  }])
+}
+
 export function clearActivity() {
   db.run('DELETE FROM activity_log')
   schedulePersist()
