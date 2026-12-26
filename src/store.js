@@ -2,6 +2,7 @@ import { practiceCount } from './loopModes'
 import { applyResumeFloor } from './resumeFloor.js'
 import { deferFloorBase } from './loopSpawnStatus.js'
 import { localYMD, parseLocalDate } from './dates'
+import { cacheableTasks, smallestCache, writeCache } from './taskCache.js'
 // crypto.randomUUID is unavailable over plain HTTP (non-secure context)
 export const uuid = () =>
   typeof crypto !== 'undefined' && crypto.randomUUID
@@ -323,7 +324,13 @@ export function setLocalModified(ts) {
 }
 
 export function loadTasks() { return load(TASKS_KEY, []) }
-export function saveTasks(tasks) { save(TASKS_KEY, tasks); touchModified() }
+// A device copy, not the record: see taskCache.js for what it leaves out. A copy
+// that can't be written is REMOVED, because the old one would be shown as today.
+export function saveTasks(tasks) {
+  writeCache([() => cacheableTasks(tasks), () => smallestCache(tasks)],
+    str => safeSetItem(TASKS_KEY, str), () => localStorage.removeItem(TASKS_KEY))
+  touchModified()
+}
 export function loadSettings() {
   const saved = load(SETTINGS_KEY, {})
   // Migrate old minute-based frequency values to hours (one-time)
@@ -366,7 +373,10 @@ export function saveSettings(settings) { save(SETTINGS_KEY, settings); touchModi
 export function loadLabels() { return load(LABELS_KEY, DEFAULT_LABELS) }
 export function saveLabels(labels) { save(LABELS_KEY, labels); touchModified() }
 export function loadRoutines() { return load(ROUTINES_KEY, []) }
-export function saveRoutines(routines) { save(ROUTINES_KEY, routines); touchModified() }
+export function saveRoutines(routines) {
+  writeCache([() => routines], str => safeSetItem(ROUTINES_KEY, str), () => localStorage.removeItem(ROUTINES_KEY))
+  touchModified()
+}
 
 export function createTask(title, tags = [], dueDate = null, notes = '') {
   const now = new Date().toISOString()

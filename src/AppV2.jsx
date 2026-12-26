@@ -49,7 +49,7 @@ import FloatingCapture from './components/FloatingCapture'
 import ConfirmDialog from './components/ConfirmDialog'
 import TicTacToe from './components/TicTacToe'
 import { useTasks } from './hooks/useTasks'
-import { useRoutines, enhanceSpawnedTasks } from './hooks/useRoutines'
+import { useRoutines, suggestSpawnDueDates } from './hooks/useRoutines'
 import { useServerSync } from './hooks/useServerSync'
 import { useExternalSync } from './hooks/useExternalSync'
 import { useSizeAutoInfer } from './hooks/useSizeAutoInfer'
@@ -75,6 +75,10 @@ import { computeRecords } from './scoring'
 import { openInstancesForDay, doneInstancesOnDay, isCycleTask, loopMode, withAutopilot } from './loopModes'
 import { applyTheme, watchSystemTheme } from './theme'
 import './AppV2.css'
+
+// How long the spawn pass waits for the server before showing the day's loops
+// from this device's copy.
+const OFFLINE_SPAWN_MS = 4000
 
 export default function AppV2() {
   const [snoozeTarget, setSnoozeTarget] = useState(null)
@@ -331,8 +335,12 @@ export default function AppV2() {
   // `saveSettings(data.settings)` here — it'd bypass that guard. We only
   // mirror downstream React state that depends on server-side settings.
   const serverHydratedRef = useRef(false)
+  // The day the spawn pass last had server data for (see the pass below).
+  // null = the server hasn't answered yet.
+  const [spawnDay, setSpawnDay] = useState(null)
   const hydrateFromServer = useCallback((data) => {
     serverHydratedRef.current = true
+    setSpawnDay(localYMD())
     if (data.tasks) hydrateTasks(data.tasks)
     if (data.routines) hydrateRoutines(data.routines)
     // Notes live on their own endpoint (not in the bulk blob) — refresh them
@@ -493,22 +501,50 @@ export default function AppV2() {
   // once via Quokka's reconcile_loops. See loopGaps + the Loops "needs
   // attention" surface.)
 
-  // Spawn due routine tasks on load + when routines change. Auto-roll routines
-  // bump an existing active instance forward instead of spawning a duplicate
-  // — see useRoutines.spawnDueTasks + wiki/Activity-Prompts.md.
+  // Spawn due routine tasks: once the server has answered, when a new day
+  // starts, and when routines change. Auto-roll routines bump an existing active
+  // instance forward instead of spawning a duplicate — see
+  // useRoutines.spawnDueTasks + wiki/Activity-Prompts.md.
+  //
+  // It must WAIT for the server (BOOM-76). It used to run on this device's saved
+  // copy at launch, and the first hydrate then threw the result away. When the
+  // routines came back unchanged, nothing ran it again, so the day's tasks
+  // never appeared. `spawnDay` changes on the first hydrate of each day, which
+  // is what re-runs it. Not on every hydrate: SSE echoes must not re-enter the
+  // one code path that makes tasks.
   useEffect(() => {
+    if (!spawnDay) return
     const { spawned, rolled } = spawnDueTasks(tasks)
-    for (const { taskId, updates } of rolled) updateTask(taskId, updates)
+    for (const { taskId, updates } of rolled) updateTask(taskId, updates, { log: false })
     if (spawned.length > 0) {
       addSpawnedTasks(spawned)
-      enhanceSpawnedTasks(spawned, routines).then(enhanced => {
-        for (const t of enhanced) {
-          if (t.due_date) updateTask(t.id, { due_date: t.due_date })
-        }
+      // Offline these are only a view of the day; the first hydrate replaces them.
+      if (!serverHydratedRef.current) return
+      suggestSpawnDueDates(spawned, routines).then(moved => {
+        for (const { id, due_date } of moved) updateTask(id, { due_date }, { log: false })
       }).catch(() => {})
     }
     // eslint-disable-next-line react-hooks/exhaustive-deps
-  }, [routines])
+  }, [routines, spawnDay])
+
+  // Server not answering: show the day's loops from this device's copy anyway.
+  useEffect(() => {
+    const t = setTimeout(() => setSpawnDay(d => d ?? `offline ${localYMD()}`), OFFLINE_SPAWN_MS)
+    return () => clearTimeout(t)
+  }, [])
+
+  // Left open past midnight. Re-read the server first, so a loop finished on
+  // another device isn't made again here; that hydrate moves spawnDay on.
+  // Coming back to a hidden app already hydrates (useServerSync).
+  const refetchRef = useRef(refetchFromServer)
+  useEffect(() => { refetchRef.current = refetchFromServer })
+  useEffect(() => {
+    const id = setInterval(() => {
+      if (!serverHydratedRef.current || document.visibilityState !== 'visible') return
+      if (localYMD() !== spawnDay) refetchRef.current()
+    }, 60000)
+    return () => clearInterval(id)
+  }, [spawnDay])
 
   // Keep the DEVICE's local notification schedule in step with tasks + loops.
   //
