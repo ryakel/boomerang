@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-26
 
+- docs(wiki): record the v2.70.0 production release [XS]
+  - BOOM-77. Release #1108 is live and confirmed on v2.70.0; relink #1109 keeps `dev..main` at 0. BOOM-76 stays open for a phone check.
+
 - fix(sync): start from today, build the day once, and never lose a tick to a refresh [L]
   - BOOM-76. Four faults, fixed together because fixing the first alone would have exposed the second.
   - **Stale start.** The device cached the whole task table. Once it outgrew the phone's storage every write failed quietly and the last copy that fit stayed, so each launch opened on old data until the server answered. `src/taskCache.js` keeps open tasks plus 30 days of finished ones, and a copy that can't be written is removed.
