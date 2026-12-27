@@ -6,6 +6,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-27
 
+- fix(tasks): record when a wait starts, so an edit can't reset "waiting N days" [M]
+  - BOOM-80. Seen on the board: every waiting item read "waiting since today".
+  - Cause: the task save statement never listed `waiting_at`. The column has existed since migration 032, every row was built with it and read back with it, and every write dropped it. So the start of a wait never survived a reload, and Today, Tasks and the board all fell back to `last_touched`, which any edit resets, the app's own background edits included.
+  - `waiting_at` is now saved. `upsertTask()` stamps it on every write (`server/waitingClock.js`, pure): changing to waiting starts the wait, an edit keeps the stored start, leaving waiting clears it. Until now only the app's status menu stamped it, and only from "not started" or "doing".
+  - Migration 066 gives existing waiting rows a start from their last change. Where an edit had already bumped that, the true start is gone and the wait counts from there.
+  - `scripts/waitingClock.test.mjs` (14, in `npm test`) pins the rule, the real write path, the backfill, and every field of a task row against the save statement so none can be dropped silently again. No other field was missing.
+  - Verified: a database built by the old code, upgraded by the new code, then edited: the start stays put while `last_touched` moves.
 - feat(board): the board, a main screen where every row says whose move it is (dev app only) [L]
   - BOOM-79, the first piece of D026. On a dev-shaped server the first tab is **Board**: Your move, Ready for you to review, Waiting on someone else, Suggested, then the clock rows and quiet lines. Production keeps Today (`src/kept/boardGate.js`; `BOARD_IN_PRODUCTION` is false).
   - The board sorts the Today model's own answers (`src/boardModel.js`, pure, 17 tests) and makes the same `buildTodayModel` call Today and Tasks make. A project shows one next step with a link to its plan. Nothing appears twice.

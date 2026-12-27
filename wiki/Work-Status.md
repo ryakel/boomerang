@@ -6,6 +6,8 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **Built, on the dev app only:** the board's first piece (BOOM-79, [The board](Board.md)). Production keeps Today; putting the board in production is its own approval. Not checked on an iPhone yet. Waiting on the owner's look at it and at the drawing's open guesses (tab names, section labels).
 
+**Also fixed on dev (BOOM-80):** "waiting N days" no longer resets when a waiting task is edited. The server had never been saving when a wait began. Production gets it with the next release.
+
 **Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
 
 **Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
