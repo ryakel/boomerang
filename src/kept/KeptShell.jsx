@@ -1,9 +1,12 @@
 import { useEffect, useState } from 'react'
+import { ChevronLeft } from 'lucide-react'
 import KeptHeader from './KeptHeader'
 import KeptNav from './KeptNav'
 import PullToRefresh from './PullToRefresh'
 import TodayView from './TodayView'
 import TodayKept2 from './TodayKept2'
+import MainBoard from './MainBoard'
+import { useBoardOn } from './boardGate'
 import { classicTodayOn } from './classicToday'
 import { loadSettings } from '../store'
 import LoopsView from './LoopsView'
@@ -12,13 +15,14 @@ import MoreView from './MoreView'
 import ThrowSheet from './ThrowSheet'
 import { SheetHostContext } from './sheetHost'
 import './shell.css'
+import './mainBoard.css'
 
 // Kept shell — the Boomerang IA on mobile (spec §6): KeptHeader · active
 // surface · 4-tab nav with the center Throw button. Owns navigation + sheet
 // state; data and mutation handlers come from AppV2 (shared hooks). Quokka
 // lives in the header, not the nav.
 export default function KeptShell({
-  tasks = [], routines = [], labels = [], weatherByDate = null,
+  tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
   dailyStats = {},
   onCompleteTask, onOpenTask, onToggleHabit, onRescheduleTask, onDeleteTask,
   onLogSession, onGmailKeep, onGmailDismiss, onReconcileYesterday, onReconcileKeep, onWhatNow, onToggleItem, onUnsnooze, onUpdateTask,
@@ -34,6 +38,10 @@ export default function KeptShell({
   syncStatus = 'synced', queueLength = 0,
 }) {
   const [tab, setTab] = useState('today')
+  // The board is the main screen on the dev app only (boardGate.js). The old
+  // Today screen stays one tap away while the board is new.
+  const boardOn = useBoardOn()
+  const [oldToday, setOldToday] = useState(false)
   // The Today widget's tap (BOOM-61) lands on Today whatever tab was open.
   useEffect(() => {
     const open = () => setTab('today')
@@ -68,11 +76,30 @@ export default function KeptShell({
         onOpenReminders={onOpenReminders}
       />
     )
+  } else if (boardOn && !oldToday) {
+    surface = (
+      <MainBoard
+        tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
+        onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onDeleteTask={onDeleteTask} onEditLoop={onEditLoop}
+        onGmailKeep={onGmailKeep} onGmailDismiss={onGmailDismiss}
+        onReconcileYesterday={onReconcileYesterday} onReconcileKeep={onReconcileKeep}
+        pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes} onUnpinNote={onUnpinNote}
+        onShowTasks={() => setTab('tasks')} onOpenPackages={onOpenPackages}
+        onUpdateTask={onUpdateTask}
+        onShowToday={() => setOldToday(true)}
+      />
+    )
   } else {
     // Kept 2.0 Today. The classic screen is gated off (src/kept/classicToday.js);
     // same props either way.
     const Today = classicTodayOn(loadSettings()) ? TodayView : TodayKept2
     surface = (
+      <>
+      {boardOn && (
+        <button className="bm-mainboard-back" onClick={() => setOldToday(false)}>
+          <ChevronLeft size={15} strokeWidth={2.2} /> Back to the board
+        </button>
+      )}
       <Today
         tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate}
         dailyStats={dailyStats}
@@ -86,6 +113,7 @@ export default function KeptShell({
         pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes} onUnpinNote={onUnpinNote}
         onShowTasks={() => setTab('tasks')}
       />
+      </>
     )
   }
 
@@ -100,7 +128,7 @@ export default function KeptShell({
         queueLength={queueLength}
       />
       <PullToRefresh onRefresh={onRefresh}>{surface}</PullToRefresh>
-      <KeptNav active={tab} onChange={setTab} onThrow={() => setThrowOpen(true)} />
+      <KeptNav active={tab} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} homeLabel={boardOn ? 'Board' : 'Today'} />
       <ThrowSheet
         open={throwOpen}
         onClose={() => setThrowOpen(false)}

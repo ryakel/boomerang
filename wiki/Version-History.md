@@ -6,6 +6,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-27
 
+- feat(board): the board, a main screen where every row says whose move it is (dev app only) [L]
+  - BOOM-79, the first piece of D026. On a dev-shaped server the first tab is **Board**: Your move, Ready for you to review, Waiting on someone else, Suggested, then the clock rows and quiet lines. Production keeps Today (`src/kept/boardGate.js`; `BOARD_IN_PRODUCTION` is false).
+  - The board sorts the Today model's own answers (`src/boardModel.js`, pure, 17 tests) and makes the same `buildTodayModel` call Today and Tasks make. A project shows one next step with a link to its plan. Nothing appears twice.
+  - The old Today screen is one tap away from the board and one tap back. The week's priorities and Friday review carry over unchanged.
+  - Named `MainBoard` / `.bm-mainboard`: `BoardView` and `.bm-board` already belong to the desktop status columns, and sharing the class laid the phone screen out sideways. The browser suite loads `desktop.css` and checks the layout so that can't come back unseen.
+  - Not in this piece: an "I'm working on" section, a page per thing, anything running in the background. Details: `wiki/Board.md`.
+  - Verified: `npm test` 789, board browser suite 3/3, the real app on a dev-shaped and a production-shaped server, lint 0 errors.
 - docs(wiki): record the new direction: one front door, a board, an assistant that comes to you [S]
   - BOOM-78. Product Context gains the current direction, D026 records the decision and the older rules it replaces, and Work Status says what is approved (the board's first piece, dev app only) and what is not.
 
