@@ -30,10 +30,10 @@ function Tab({ t, active, onChange }) {
   )
 }
 
-export default function KeptNav({ active, onChange, onThrow }) {
+export default function KeptNav({ active, onChange, onThrow, homeLabel = 'Today' }) {
   return (
     <nav className="bm-nav" role="tablist" aria-label="Primary">
-      {LEFT.map(t => <Tab key={t.id} t={t} active={active === t.id} onChange={onChange} />)}
+      {LEFT.map(t => <Tab key={t.id} t={t.id === 'today' ? { ...t, label: homeLabel } : t} active={active === t.id} onChange={onChange} />)}
       <div className="bm-throw-slot">
         <button className="bm-throw" onClick={onThrow} aria-label="Throw a task">
           <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true">

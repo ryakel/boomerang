@@ -4,7 +4,7 @@
 
 The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".
 
-**Approved to build, dev app only:** the board's first piece (BOOM-79), made from what Boomerang already holds. Production keeps Today.
+**Built, on the dev app only:** the board's first piece (BOOM-79, [The board](Board.md)). Production keeps Today; putting the board in production is its own approval. Not checked on an iPhone yet. Waiting on the owner's look at it and at the drawing's open guesses (tab names, section labels).
 
 **Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
 

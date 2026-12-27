@@ -1712,6 +1712,7 @@ export default function AppV2() {
       {isKept && !isDesktop && (
         <KeptShell
           tasks={tasks}
+          packages={packages}
           onStatusChange={handleStatusChange}
           onRestoreStatus={restoreLetGo}
           onSetKeepToday={(t, on) => setProjectPinned(t.id, on)}
