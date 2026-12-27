@@ -1,5 +1,15 @@
 # Work status and authorization
 
+## New direction: one front door (2026-12-27)
+
+The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".
+
+**Approved to build, dev app only:** the board's first piece (BOOM-79), made from what Boomerang already holds. Production keeps Today.
+
+**Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
+
+**Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
+
 ## Production release v2.70.0 (2026-12-26)
 
 The owner said "Fix the stuck phone copy and push it all the way through". Release #1108 ships the sync fix (BOOM-76, #1107) and the login gate fix already on `dev` (BOOM-74, #1105), plus build-delivery changes. It deployed and reported v2.70.0 on the first check (run 51991672493). Relink #1109 keeps `dev..main` at 0. Web only, no rebuild.
