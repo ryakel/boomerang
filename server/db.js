@@ -6,6 +6,7 @@ import crypto from 'crypto'
 import { estimateAiCost } from './aiModels.js'
 import { normalizeWindow, isAway } from './vacationWindow.js'
 import { ymdInTz } from './taskModel.js'
+import { waitingSince } from './waitingClock.js'
 import { configureExecutionJournal } from './executionJournal.js'
 import { configureLocalRecovery } from './localRecovery.js'
 import { atomicPersist } from './atomicPersist.js'
@@ -458,8 +459,9 @@ const UPSERT_TASK_SQL = `
     committed_on, boomerang_count, last_boomeranged_at, released_at,
     due_date_original, due_shifted_at, due_shifted_reason,
     remind_at, reminders_id, reconciled_on,
-    block_event_id, block_calendar_id, block_start, block_minutes, week_priority)
-  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
+    block_event_id, block_calendar_id, block_start, block_minutes, week_priority,
+    waiting_at)
+  VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)
   ON CONFLICT(id) DO UPDATE SET
     title=excluded.title, status=excluded.status, notes=excluded.notes,
     due_date=excluded.due_date, snoozed_until=excluded.snoozed_until,
@@ -519,7 +521,8 @@ const UPSERT_TASK_SQL = `
     reconciled_on=excluded.reconciled_on,
     block_event_id=excluded.block_event_id, block_calendar_id=excluded.block_calendar_id,
     block_start=excluded.block_start, block_minutes=excluded.block_minutes,
-    week_priority=excluded.week_priority`
+    week_priority=excluded.week_priority,
+    waiting_at=excluded.waiting_at`
 
 function runUpsertTask(task) {
   const r = taskToRow(task)
@@ -545,6 +548,7 @@ function runUpsertTask(task) {
     r.due_date_original, r.due_shifted_at, r.due_shifted_reason,
     r.remind_at, r.reminders_id, r.reconciled_on,
     r.block_event_id, r.block_calendar_id, r.block_start, r.block_minutes, r.week_priority,
+    r.waiting_at,
   ])
 }
 
@@ -568,8 +572,20 @@ function applyCrisisTransition(task) {
   } catch { /* never block a write */ }
 }
 
+// Stamp/clear when a wait began. Here for the same reason as the crisis
+// stamp above: every write path funnels through upsertTask. Reads the stored
+// row only when a waiting task arrives without a start, which is rare.
+function applyWaitingTransition(task) {
+  try {
+    if (task.status !== 'waiting') { if (task.waiting_at) task.waiting_at = null; return }
+    if (task.waiting_at) return
+    task.waiting_at = waitingSince(task, getTask(task.id), new Date().toISOString())
+  } catch { /* never block a write */ }
+}
+
 export function upsertTask(task) {
   applyCrisisTransition(task)
+  applyWaitingTransition(task)
   runUpsertTask(task)
   schedulePersist()
 }
