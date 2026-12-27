@@ -4,6 +4,11 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-27
+
+- docs(wiki): record the new direction: one front door, a board, an assistant that comes to you [S]
+  - BOOM-78. Product Context gains the current direction, D026 records the decision and the older rules it replaces, and Work Status says what is approved (the board's first piece, dev app only) and what is not.
+
 ## 2026-12-26
 
 - docs(wiki): record the v2.70.0 production release [XS]

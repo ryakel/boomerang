@@ -6,6 +6,62 @@ Technical scope and approvals live in [Work Status](Work-Status.md), decisions
 in [Decision Log](Decision-Log.md), mechanics in [Architecture](Architecture.md)
 and the relevant subsystem notes. Inspect code when a document and behavior differ.
 
+## Direction from 2026-12-27: one front door (D026)
+
+The owner rethought the product over a planning conversation on 2026-12-26 and
+27. This section is the current direction. Where an older section below or an
+older rule elsewhere disagrees, this wins; [D026](Decision-Log.md) lists what
+it replaces. It is direction, not a build plan: each piece still gets its own
+ticket and, for production, its own approval.
+
+**What Boomerang is.** The owner's one front door for everything of his own:
+home, his own projects, his coding sessions and his homelab. Nothing from an
+employer, ever. He wants to stop working directly in separate assistant apps.
+
+**Why the old shape faded.** Getting things in cost more than just doing them,
+so capture moved to the phone's own reminders. Most of what remained was
+recording routines after the fact. What reliably worked was something arriving
+at a moment and wanting one small answer: alarms, and the morning message.
+
+**The shape.**
+
+1. **A board is the main screen.** Every row is one thing and says whose move
+   it is: the owner's, ready for him to review, being worked on, or suggested.
+2. **Each thing has its own page:** its plan with the next step marked, what
+   was found, drafts ready to send, and its own conversation. There is no
+   single chat where everything scrolls together.
+3. **The morning brief stays.** It is the door that works. It carries the few
+   rows that matter today and is replaced each morning.
+4. **The assistant does the work and comes to the owner when it needs him.**
+   It messages at that moment and the answer can be given in the message.
+   Things that can wait go in the brief. Updates that need nothing only show
+   on the board.
+5. **It prepares and proposes.** Reading, researching and drafting need no
+   permission. Sending, buying and booking always need his tap.
+6. **Getting something in takes one sentence,** by voice or typed. Nothing
+   needs a date, size or label before it is useful.
+7. **Tasks and projects differ.** A task gets an alarm when a time makes
+   sense. A project always has one step that is ready to do, shown as an
+   ordinary task that links back to the whole plan. When a project stalls the
+   question is "what's in the way?", not "why haven't you?".
+8. **Loops are for what the house will not tell you about:** slow or
+   invisible upkeep, dates with a deadline, things that run out. The assistant
+   keeps that calendar, raises each one prepared, and records the result.
+   Everyday routines that announce themselves when skipped are not tracked.
+9. **Feeds behind the door,** in build order: what Boomerang already holds,
+   the phone's real reminder lists, the owner's project tracker, the homelab's
+   status, then his coding-session tool. That tool keeps running sessions and
+   deciding what is allowed; Boomerang shows what needs him and passes his
+   answer on.
+10. **Unused features are hidden, not deleted.**
+
+**Rules that carry over.** No scores, streaks, goals or badges. A stuck thing
+gets smaller, never louder. Private notes stay walled off from all of this.
+
+**Open.** What the assistant costs to run in the background; a cap and quiet
+hours for its messages; the exact line on what it may do unasked. The owner's
+daily checklists stay as they are in production until he says otherwise.
+
 ## Purpose and success
 
 Boomerang is an execution-first personal assistant: turn intentions into
