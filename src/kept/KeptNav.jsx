@@ -31,10 +31,12 @@ function Tab({ t, active, onChange }) {
   )
 }
 
-export default function KeptNav({ active, onChange, onThrow }) {
+export default function KeptNav({ active, onChange, onThrow, home = 'board' }) {
+  // The first tab goes to whichever home this phone is on (BOOM-82).
+  const left = LEFT.map(t => (t.id === 'today' && home === 'now' ? { ...t, label: 'Home' } : t))
   return (
     <nav className="bm-nav" role="tablist" aria-label="Primary">
-      {LEFT.map(t => <Tab key={t.id} t={t} active={active === t.id} onChange={onChange} />)}
+      {left.map(t => <Tab key={t.id} t={t} active={active === t.id} onChange={onChange} />)}
       <div className="bm-throw-slot">
         <button className="bm-throw" onClick={onThrow} aria-label="Throw a task">
           <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true">

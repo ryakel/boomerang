@@ -1,0 +1,202 @@
+/* The home screen (BOOM-82). Every class here starts `bn-`: the app loads all
+ * its stylesheets at once, and a shared class name laid the board out
+ * sideways once already (see wiki/Board.md). Tokens are `--bn-*` and live on
+ * the shell while this screen is up (`.bm-shell.bn-on`), so nothing leaks
+ * into the screens that still wear the Kept look. */
+.bm-shell.bn-on {
+  --bn-bg: #F3F3F0; --bn-card: #FFFFFF; --bn-ink: #121212; --bn-ink2: #55554F; --bn-ink3: #8E8E87;
+  --bn-line: rgba(18, 18, 14, .08); --bn-fill: rgba(18, 18, 14, .05); --bn-fill2: rgba(18, 18, 14, .09);
+  --bn-shadow: 0 1px 1px rgba(18, 18, 14, .03), 0 18px 40px -22px rgba(18, 18, 14, .28);
+  --bn-glass: rgba(255, 255, 255, .8); --bn-inv: #121212; --bn-inv-ink: #fff;
+  --bn-coral: #F04E23; --bn-coral-ink: #C23A12; --bn-coral-tint: rgba(240, 78, 35, .12);
+  --bn-violet: #6B4DFF; --bn-violet-ink: #4F33D6; --bn-violet-tint: rgba(107, 77, 255, .11);
+  --bn-blue: #1F74F2; --bn-blue-ink: #1257C4; --bn-blue-tint: rgba(31, 116, 242, .11);
+  --bn-teal: #0AA587; --bn-teal-ink: #087A64; --bn-teal-tint: rgba(10, 165, 135, .12);
+  --bn-b1: #FFB199; --bn-b2: #FFD7A8; --bn-b3: #FFC2D4; --bn-c1: #A9E8D6; --bn-c2: #B9DCFF; --bn-c3: #D9F3C0; --bn-bloom: .85;
+  --bn-ease: cubic-bezier(.22, 1, .36, 1); --bn-spring: cubic-bezier(.34, 1.56, .64, 1);
+  --bm-header-h: 0px;
+  background: var(--bn-bg);
+  color: var(--bn-ink);
+  font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
+}
+:root[data-theme="kept-dark"] .bm-shell.bn-on {
+  --bn-bg: #0A0A0B; --bn-card: #151517; --bn-ink: #F4F4F2; --bn-ink2: #A9A9A3; --bn-ink3: #72726C;
+  --bn-line: rgba(255, 255, 255, .09); --bn-fill: rgba(255, 255, 255, .06); --bn-fill2: rgba(255, 255, 255, .11);
+  --bn-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 50px -24px #000;
+  --bn-glass: rgba(26, 26, 28, .8); --bn-inv: #F4F4F2; --bn-inv-ink: #121212;
+  --bn-coral-ink: #FF8762; --bn-coral-tint: rgba(240, 78, 35, .2);
+  --bn-violet: #8F78FF; --bn-violet-ink: #B3A3FF; --bn-violet-tint: rgba(143, 120, 255, .18);
+  --bn-blue: #4C93FF; --bn-blue-ink: #8AB8FF; --bn-blue-tint: rgba(76, 147, 255, .17);
+  --bn-teal: #2CC6A6; --bn-teal-ink: #6FE0C7; --bn-teal-tint: rgba(44, 198, 166, .16);
+  --bn-b1: #F04E23; --bn-b2: #C2410C; --bn-b3: #B8336A; --bn-c1: #0AA587; --bn-c2: #1F74F2; --bn-c3: #3F8F4E; --bn-bloom: .4;
+}
+.bn-l-yours { --c: var(--bn-coral); --ci: var(--bn-coral-ink); --ct: var(--bn-coral-tint); }
+.bn-l-review { --c: var(--bn-violet); --ci: var(--bn-violet-ink); --ct: var(--bn-violet-tint); }
+.bn-l-waiting { --c: var(--bn-blue); --ci: var(--bn-blue-ink); --ct: var(--bn-blue-tint); }
+.bn-l-idea { --c: var(--bn-teal); --ci: var(--bn-teal-ink); --ct: var(--bn-teal-tint); }
+.bn-l-quiet { --c: var(--bn-ink3); --ci: var(--bn-ink2); --ct: var(--bn-fill); }
+
+/* The glow behind the top of the screen says how the day stands: warm while
+ * something needs you, cool when nothing does. Two layers so it can fade. */
+.bm-shell.bn-on::before, .bm-shell.bn-on::after {
+  content: ""; position: absolute; inset: -80px -60px auto; height: 460px; pointer-events: none;
+  opacity: var(--bn-bloom); transition: opacity .9s var(--bn-ease);
+  -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
+}
+.bm-shell.bn-on::before {
+  background: radial-gradient(52% 62% at 16% 12%, var(--bn-b1), transparent 70%), radial-gradient(46% 56% at 88% 4%, var(--bn-b3), transparent 70%), radial-gradient(60% 50% at 55% 30%, var(--bn-b2), transparent 72%);
+}
+.bm-shell.bn-on::after {
+  background: radial-gradient(52% 62% at 16% 12%, var(--bn-c1), transparent 70%), radial-gradient(46% 56% at 88% 4%, var(--bn-c2), transparent 70%), radial-gradient(60% 50% at 55% 30%, var(--bn-c3), transparent 72%);
+}
+.bm-shell.bn-on[data-bn-mood="yours"]::after, .bm-shell.bn-on:not([data-bn-mood])::after, .bm-shell.bn-on[data-bn-mood="clear"]::before { opacity: 0; }
+.bm-shell.bn-on .bm-shell-surface { z-index: 1; }
+
+.bn-home { position: relative; min-height: 100%; padding: 0 16px calc(108px + env(safe-area-inset-bottom)); font-feature-settings: "ss01", "tnum"; -webkit-font-smoothing: antialiased; }
+.bn-home button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bn-view { animation: bn-in .4s var(--bn-ease) both; }
+@keyframes bn-in { from { opacity: 0; transform: scale(.975); } }
+
+.bn-top { display: flex; align-items: center; gap: 8px; height: 60px; }
+.bn-brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.bn-brand .bm-header-mark { font-size: 20px; color: var(--bn-ink); }
+.bn-brand .bm-header-mark.v2-header-wordmark[data-sync-state="idle"] .v2-header-wordmark-letter { color: var(--bn-ink); }
+.bn-brand .bm-header-mark.v2-header-wordmark[data-sync-state] .v2-header-wordmark-letter:last-child { color: var(--bn-coral); }
+.bn-pill {
+  height: 36px; padding: 0 13px 0 11px !important; border-radius: 999px; display: flex; align-items: center; gap: 6px; flex: none;
+  background: var(--bn-glass) !important; border: 1px solid var(--bn-line) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
+  font-size: 13.5px; font-weight: 570; transition: transform .25s var(--bn-spring);
+}
+.bn-pill.is-round { width: 36px; padding: 0 !important; justify-content: center; color: var(--bn-ink2); position: relative; }
+.bn-pill.is-quokka { color: var(--bn-coral-ink); }
+.bn-pill:active, .bn-btn:active, .bn-tile:active, .bn-place:active { transform: scale(.94); }
+.bn-dot { position: absolute; top: 5px; right: 6px; width: 7px; height: 7px; border-radius: 50%; background: var(--bn-coral); }
+
+.bn-date { margin: 12px 2px 0; font-size: 13.5px; font-weight: 550; color: var(--bn-ink2); }
+.bn-allday { margin: 2px 2px 0; font-size: 12.5px; color: var(--bn-ink3); }
+.bn-brief { margin: 6px 2px 0; font-size: 28px; line-height: 1.12; font-weight: 620; letter-spacing: -.04em; text-wrap: balance; }
+.bn-brief span { color: var(--bn-ink3); }
+.bn-brief em { font-style: normal; color: var(--bn-coral-ink); transition: color .6s; }
+.bn-clear .bn-brief em { color: var(--bn-teal-ink); }
+
+/* The deck: one thing at a time, the rest waiting behind it. */
+.bn-deck { position: relative; height: clamp(316px, 42vh, 368px); margin-top: 36px; }
+.bn-card {
+  position: absolute; inset: 0; background: var(--bn-card); border: 1px solid var(--bn-line); border-radius: 30px; box-shadow: var(--bn-shadow);
+  padding: 18px 18px 16px; display: flex; flex-direction: column; transform-origin: 50% 0; overflow: hidden;
+  transition: transform .55s var(--bn-ease), opacity .4s; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+}
+.bn-card[data-pos="1"] { transform: translateY(-14px) scale(.94); opacity: .75; }
+.bn-card[data-pos="2"] { transform: translateY(-27px) scale(.88); opacity: .45; }
+.bn-card:not([data-pos="0"]) { pointer-events: none; }
+.bn-card:not([data-pos="0"]) > * { opacity: 0; }
+.bn-card > * { transition: opacity .3s; }
+.bn-card.is-drag { transition: none; }
+.bn-card.is-done { transform: translate(120%, -24%) rotate(16deg) !important; opacity: 0 !important; z-index: 20 !important; }
+.bn-card.is-thrown { animation: bn-throw .75s cubic-bezier(.5, 0, .8, .5) both; z-index: 20 !important; }
+@keyframes bn-throw { 40% { transform: translate(-46%, -52%) rotate(-38deg) scale(.6); opacity: 1; } to { transform: translate(-150%, 6%) rotate(-140deg) scale(.25); opacity: 0; } }
+.bn-tag { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ci); flex: none; }
+.bn-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--ct); }
+.bn-open { margin-left: auto; height: 30px; padding: 0 7px 0 11px !important; border-radius: 999px; background: var(--bn-fill) !important; color: var(--bn-ink2) !important; display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 570; }
+.bn-card h2 { margin: 16px 0 0; font-size: 26px; line-height: 1.1; font-weight: 620; letter-spacing: -.04em; text-wrap: balance; flex: none;
+  display: -webkit-box; -webkit-line-clamp: 3; -webkit-box-orient: vertical; overflow: hidden; }
+.bn-under { display: flex; flex-wrap: wrap; gap: 6px; margin-top: 10px; flex: none; }
+.bn-chip { display: inline-flex; align-items: center; gap: 4px; height: 24px; padding: 0 9px !important; border-radius: 8px; font-size: 12.5px; font-weight: 570; background: var(--bn-fill) !important; color: var(--bn-ink2) !important; max-width: 100%; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+.bn-chip.is-lane { background: var(--ct) !important; color: var(--ci) !important; }
+.bn-body { flex: 1; min-height: 0; overflow-y: auto; margin-top: 14px; scrollbar-width: none; }
+.bn-body::-webkit-scrollbar { display: none; }
+.bn-facts { margin: 0; padding: 0; list-style: none; display: grid; gap: 10px; }
+.bn-facts li { display: flex; gap: 11px; align-items: center; font-size: 15px; font-weight: 480; color: var(--bn-ink2); letter-spacing: -.01em; }
+.bn-fact-ic { width: 30px; height: 30px; border-radius: 10px; background: var(--bn-fill); display: grid; place-items: center; flex: none; color: var(--bn-ink2); }
+.bn-quote { padding: 13px 14px; border-radius: 16px; background: var(--bn-fill); font-size: 15px; line-height: 1.4; color: var(--bn-ink); letter-spacing: -.01em; }
+.bn-quote small { display: block; font-size: 12px; font-weight: 600; color: var(--bn-ink3); margin-bottom: 4px; letter-spacing: 0; }
+.bn-play { margin: 0; padding: 0; list-style: none; }
+.bn-play li { position: relative; display: flex; align-items: center; gap: 11px; padding: 5px 0; font-size: 15px; color: var(--bn-ink3); letter-spacing: -.01em; }
+.bn-play li::before { content: ""; width: 16px; height: 16px; border-radius: 50%; border: 2px solid var(--bn-fill2); flex: none; background: var(--bn-card); position: relative; z-index: 1; box-sizing: border-box; }
+.bn-play li + li::after { content: ""; position: absolute; left: 7px; top: -9px; height: 18px; border-left: 2px solid var(--bn-fill2); }
+.bn-play li.is-done { text-decoration: line-through; }
+.bn-play li.is-done::before { background: var(--bn-ink3); border-color: var(--bn-ink3); }
+.bn-play li.is-now { color: var(--bn-ink); font-weight: 600; }
+.bn-play li.is-now::before { border-color: var(--bn-coral); background: var(--bn-coral); box-shadow: 0 0 0 4px var(--bn-coral-tint); }
+.bn-play li.is-more { color: var(--bn-ink3); font-size: 13px; }
+.bn-play li.is-more::before { visibility: hidden; }
+.bn-ticks { margin: 0; padding: 0; list-style: none; }
+.bn-ticks li { display: flex; align-items: center; gap: 11px; padding: 6px 0; font-size: 15.5px; letter-spacing: -.01em; }
+.bn-tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bn-coral) 55%, transparent) !important; flex: none; transition: transform .35s var(--bn-spring); }
+.bn-tick:active { transform: scale(.82); }
+.bn-acts { display: flex; gap: 8px; flex: none; margin-top: 12px; }
+.bn-btn { flex: 1; height: 52px; border-radius: 18px; font-weight: 600; font-size: 15.5px; letter-spacing: -.015em; background: var(--bn-fill) !important; transition: transform .25s var(--bn-spring); }
+.bn-btn.is-pri { background: var(--bn-inv) !important; color: var(--bn-inv-ink) !important; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14); }
+.bn-stamp { position: absolute; top: 18px; right: 18px; height: 34px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; font-weight: 650; font-size: 14px; opacity: 0; pointer-events: none; background: var(--bn-inv); color: var(--bn-inv-ink); z-index: 2; }
+.bn-card.is-drag .bn-stamp { opacity: max(0, min(1, var(--bn-pull, 0))); }
+.bn-card.is-drag .bn-stamp.is-left { opacity: max(0, min(1, calc(var(--bn-pull, 0) * -1))); }
+.bn-stamp.is-left { left: 18px; right: auto; background: var(--bn-coral); color: #fff; }
+.bn-empty { position: absolute; inset: 0; border: 1.5px dashed var(--bn-fill2); border-radius: 30px; display: grid; place-content: center; text-align: center; gap: 6px; padding: 30px; animation: bn-in .6s var(--bn-ease) both; }
+.bn-empty b { font-size: 19px; font-weight: 620; letter-spacing: -.03em; }
+.bn-empty span { color: var(--bn-ink3); font-size: 14px; }
+.bn-hint button { color: var(--bn-ink2) !important; font-size: 12.5px; }
+.bn-hint b { color: var(--bn-ink); font-weight: 600; }
+.bn-shelf-h span button { display: inline-flex; align-items: center; gap: 2px; font-size: 13px; font-weight: 570; color: var(--bn-ink2) !important; }
+.bn-home .bn-embed.bm-t2 { padding: 0; min-height: 0; }
+.bn-hint { margin: 12px 4px 0; display: flex; justify-content: space-between; gap: 10px; font-size: 12.5px; color: var(--bn-ink3); min-height: 18px; }
+
+.bn-rail-h { margin: 20px 4px 10px; font-size: 13px; font-weight: 600; color: var(--bn-ink2); }
+.bn-rail { display: flex; gap: 8px; margin: 0 -16px; padding: 0 16px 6px; overflow-x: auto; scrollbar-width: none; }
+.bn-rail::-webkit-scrollbar { display: none; }
+.bn-tile {
+  flex: none; width: 158px; min-height: 78px; padding: 12px 13px !important; border-radius: 20px; background: var(--bn-card) !important; border: 1px solid var(--bn-line) !important;
+  text-align: left; display: flex; flex-direction: column; gap: 3px; transition: transform .25s var(--bn-spring);
+}
+.bn-tile-k { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 600; color: var(--ci); }
+.bn-tile-k i { width: 7px; height: 7px; border-radius: 50%; background: var(--c); }
+.bn-tile b { font-size: 14.5px; font-weight: 570; letter-spacing: -.015em; line-height: 1.25; display: -webkit-box; -webkit-line-clamp: 2; -webkit-box-orient: vertical; overflow: hidden; }
+.bn-tile small { font-size: 12.5px; color: var(--bn-ink3); margin-top: auto; display: flex; align-items: center; gap: 6px; }
+.bn-tile.is-thrown b { color: var(--bn-ink3); }
+
+.bn-h1 { margin: 6px 2px 0; font-size: 32px; font-weight: 620; letter-spacing: -.045em; line-height: 1.08; }
+.bn-sub { margin: 6px 2px 0; color: var(--bn-ink3); font-size: 14px; }
+.bn-shelf-h { display: flex; align-items: center; gap: 8px; margin: 20px 4px 9px; font-size: 14px; font-weight: 600; }
+.bn-shelf-h i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--ct); }
+.bn-shelf-h span { margin-left: auto; font-weight: 500; color: var(--bn-ink3); font-size: 13px; }
+.bn-weekplan { margin-top: 16px; }
+.bn-links { display: flex; flex-wrap: wrap; gap: 8px; margin: 24px 0 0; }
+.bn-link { height: 34px; padding: 0 14px !important; border-radius: 999px; border: 1px solid var(--bn-line) !important; font-size: 13px; font-weight: 540; color: var(--bn-ink2) !important; }
+
+/* The line: where things go in, and where the old tabs went. It sits on the
+ * shell, outside the scroller, like the tab bar it replaces. */
+.bn-line {
+  position: absolute; left: 14px; right: 14px; bottom: calc(14px + env(safe-area-inset-bottom)); z-index: 45; height: 58px; border-radius: 29px;
+  display: flex; align-items: center; gap: 7px; padding: 0 8px; color: var(--bn-ink);
+  background: var(--bn-glass); border: 1px solid var(--bn-line); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
+  box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
+}
+.bn-line button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bn-rb { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--bn-fill) !important; color: var(--bn-ink2) !important; flex: none; transition: transform .25s var(--bn-spring); }
+.bn-rb.is-hot { background: var(--bn-coral) !important; color: #fff !important; box-shadow: 0 10px 18px -8px rgba(240, 78, 35, .8); }
+.bn-rb:active { transform: scale(.88); }
+.bn-ph { flex: 1; min-width: 0; height: 100%; padding-left: 3px !important; font-size: 15.5px; color: var(--bn-ink3) !important; letter-spacing: -.01em; text-align: left; white-space: nowrap; overflow: hidden; text-overflow: ellipsis; }
+
+.bn-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(10, 10, 10, .34); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; animation: bn-fade .3s ease both; }
+@keyframes bn-fade { from { opacity: 0; } }
+.bn-sheet {
+  width: 100%; max-height: 82%; overflow-y: auto; background: var(--bn-bg); color: var(--bn-ink); border-radius: 30px 30px 0 0; border: 1px solid var(--bn-line); border-bottom: 0;
+  padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); animation: bn-rise .5s var(--bn-ease) both; font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
+}
+@keyframes bn-rise { from { transform: translateY(100%); } }
+.bn-sheet button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
+.bn-grab { width: 38px; height: 5px; border-radius: 3px; background: var(--bn-fill2); margin: 0 auto 16px; }
+.bn-sheet h3 { margin: 0 4px 4px; font-size: 20px; font-weight: 620; letter-spacing: -.03em; }
+.bn-sheet-sub { margin: 0 4px 12px; font-size: 13.5px; color: var(--bn-ink3); }
+.bn-places { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
+.bn-place { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 0 11px !important; border-radius: 20px; background: var(--bn-card) !important; border: 1px solid var(--bn-line) !important; font-size: 12px; font-weight: 570; transition: transform .25s var(--bn-spring); }
+.bn-place svg { color: var(--bn-ink2); }
+.bn-srow { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--bn-card); border: 1px solid var(--bn-line); margin-top: 8px; }
+.bn-srow-body { flex: 1; min-width: 0; text-align: left; }
+.bn-srow-body b { display: block; font-size: 15px; font-weight: 570; letter-spacing: -.015em; }
+.bn-srow-body small { font-size: 12.5px; color: var(--bn-ink3); }
+.bn-mini { height: 32px; padding: 0 12px !important; border-radius: 999px; background: var(--bn-fill) !important; font-size: 13px; font-weight: 570; flex: none; }
+.bn-mini.is-pri { background: var(--bn-inv) !important; color: var(--bn-inv-ink) !important; }
+
+@media (prefers-reduced-motion: reduce) {
+  .bn-home *, .bn-sheet, .bn-scrim, .bn-line * { animation-duration: .01ms !important; transition-duration: .01ms !important; }
+}

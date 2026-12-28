@@ -1,5 +1,13 @@
 # Work status and authorization
 
+## A new home screen (2026-12-28)
+
+**Built (BOOM-82, [The home screen](Home-Screen.md)):** the phone app opens on one card at a time, with everything else one tap out. Approved from a drawing: the owner turned down a restyle as "same walls and a new coat of paint" and said of the restructure "Nah that looks better. Use the actual logos and stuff though". On `dev`; a production release needs its own approval.
+
+**Verified:** 815 tests; the home and board browser suites in the real shell with every stylesheet loaded; the built app against a local server in light and dark. **Not verified:** on an iPhone.
+
+**Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence, the new look on the other screens.
+
 ## New direction: one front door (2026-12-27)
 
 The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".

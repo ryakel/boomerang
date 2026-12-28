@@ -58,7 +58,7 @@ export default function MainBoard({
   tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
   onCompleteTask, onOpenTask, onDeleteTask, onEditLoop,
   onGmailKeep, onGmailDismiss, onReconcileYesterday, onReconcileKeep,
-  pinnedNotes = [], onOpenNotes, onUnpinNote, onShowTasks, onOpenPackages, onShowToday, onUpdateTask,
+  pinnedNotes = [], onOpenNotes, onUnpinNote, onShowTasks, onOpenPackages, onShowToday, onShowNow, onUpdateTask,
 }) {
   const now = useNow()
   const todayKey = localYMD(now)
@@ -379,6 +379,7 @@ export default function MainBoard({
         )}
 
         <div className="t2-extras">
+          {onShowNow && <button className="t2-extra" onClick={onShowNow}>New home screen</button>}
           {onShowToday && <button className="t2-extra" onClick={onShowToday}>Old Today screen</button>}
         </div>
       </div>

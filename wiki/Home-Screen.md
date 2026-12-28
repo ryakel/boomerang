@@ -1,0 +1,72 @@
+# The home screen
+
+The home screen is what the phone app opens on (BOOM-82, 2026-12-28). It shows one thing at a time, with the rest of the play one tap out. It replaces [the board](Board.md) as the first screen; the board is still there, one tap away.
+
+It came from a redesign conversation. A restyle of the board was turned down by the owner as "same walls and a new coat of paint". A second drawing changed the structure, and his answer was "Nah that looks better. Use the actual logos and stuff though". This page covers the first piece built from that drawing.
+
+## What is on it
+
+| Part | What it is |
+|---|---|
+| The line at the top | The date, then one sentence: how many things need you. "Nothing needs you." when none do. |
+| The deck | One card in front, up to two more showing behind it. Each card is one thing that needs you. |
+| Moving without you | A row of tiles: what is waiting on others, what is dated this week, checklists, last night, packages, anything set aside. |
+| Everything | One tap from the row above. All of it, as shelves by whose move it is, then the week's priorities. |
+| The line at the bottom | A button that opens every place the tabs used to reach, and the way to throw something in. |
+
+The glow behind the top of the screen is warm while something needs you and cool when nothing does.
+
+## What becomes a card, and in what order
+
+The rules live in `src/nowModel.js`, tested in `scripts/nowModel.test.mjs`. The home screen is built on the board (`src/boardModel.js`), which is built on the Today model, so a rule about what needs attention still changes in `src/todayModel.js` alone.
+
+1. **Your move**: tasks that need you today, loops that are due, checklists, and the ready step of a pinned project.
+2. **For you to review**: things found in email or Notion that are not on the list yet.
+3. **Waiting on someone else**, only once a wait has run long enough to be worth a check-in. A shorter wait is a tile under *Moving without you*.
+4. **Worth a look**: the one suggestion the Today model makes, and the pile that slipped past its dates.
+
+A thing is in the deck once.
+
+## What a card shows
+
+| Kind | What is on it | Left button | Right button |
+|---|---|---|---|
+| Task | Why it is here, how long it takes, its first step, its note, how long it has been on the list | Not now | Done |
+| Loop | That it comes round, and whether it is from an earlier day | Not now | Done |
+| Checklist | Its open items, each with its own tick | Not now | Open the list |
+| Project | The ready step as the title, then the whole plan with that step marked | Not now | Done (finishes the step) |
+| Found for you | Where it was found | Dismiss | Keep |
+| Long wait | How long it has been out | Keep waiting | Done |
+| Suggestion | Why now, and what it fits before | Not now | Done |
+| Slipped pile | The first few titles | Not now | Look them over |
+
+**Open** on each card goes to the thing itself. Swiping a card right does what its right button does. Swiping left is Not now.
+
+## Not now
+
+Not now sets the card aside **on this phone, until tomorrow**. It never touches the task: the task stays due, stays in Everything, and is back in the deck the next morning. It is never a completion and never a new date. **Undo** appears under the deck, and Everything has a button that brings every set-aside card back.
+
+It is stored in `localStorage` under `boom_now_thrown` as today's date and a list of ids. It is cosmetic, like the Today screen's own "Not now", so it does not sync.
+
+The one exception is the suggestion card. Its Not now uses the Today model's existing rule (`useNotNow`), which does sync, so the next suggestion can take its place.
+
+## Getting to everything else
+
+The home screen has no header bar and no tab bar. The grid button on the bottom line opens **Go to**: Tasks, Loops, Lists, Notebook, Projects, Packages, Quokka, Flight log, Activity, Board, More, Settings. Tasks, Loops and More bring the tab bar back; its first tab reads **Home** and returns here.
+
+**Board** switches this phone to the board, and it stays there (`boom_home_screen` in `localStorage`). **New home screen** at the bottom of the board switches back.
+
+## How it looks
+
+The home screen has its own look: a neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. Every class starts `bn-` and every token `--bn-`, set on the shell only while this screen is up, so nothing leaks into the other screens. The other screens still wear the Kept look.
+
+## Not built yet
+
+- A page for each thing with its own conversation.
+- The bottom line understanding a typed sentence. Today it opens the same Throw sheet the Throw button does.
+- The assistant working in the background, and written nudges on a long wait.
+- The new look on the other screens.
+
+## Checked
+
+`scripts/nowBrowser.test.mjs` runs it in a real browser inside the real phone shell with every stylesheet loaded: it opens on any server and with none, every card kind does what its buttons say, a swipe completes, Not now leaves the task untouched and undoes, Everything and Go to reach everything, and nothing scrolls sideways. Not seen on an iPhone at the time of writing.

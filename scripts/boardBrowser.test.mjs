@@ -33,6 +33,9 @@ const html = `<html data-ui="v2" data-theme="kept-dark"><head><link rel="icon" h
 </script></body></html>`
 
 const seed = () => {
+  // This phone is on the board. (A new phone opens on the home screen, which
+  // scripts/nowBrowser.test.mjs covers.)
+  window.localStorage.setItem('boom_home_screen', 'board')
   const ago = (d) => new Date(Date.parse('2026-11-27T16:00:00Z') - d * 86400000).toISOString()
   const base = { status: 'not_started', created_at: ago(20), last_touched: ago(20) }
   window.__routines = [{ id: 'rm', title: 'Morning', members: ['a', 'b'], trigger_time: '07:00', cadence: 'daily' }]
