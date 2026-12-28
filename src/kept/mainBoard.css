@@ -1,0 +1,44 @@
+/* The board (BOOM-79). Everything here sits on the Kept 2.0 tokens and rows in
+   today2.css; this file only adds what the board has that Today doesn't. */
+
+/* A row that folds open: a checklist, or the slipped pile. */
+.bm-mainboard .bd-fold {
+  display: flex; align-items: center; gap: 12px;
+  width: 100%; padding: 12px 0;
+  background: none; border: 0;
+  border-top: 1px solid var(--t2-div);
+  text-align: left; cursor: pointer;
+}
+.bm-mainboard .bd-fold.is-first { border-top: 0; }
+.bm-mainboard .bd-fold > .t2-line-ring { width: 22px; height: 22px; border-style: dashed; }
+.bm-mainboard .bd-fold > svg:first-child { flex: 0 0 22px; }
+.bm-mainboard .bd-fold-body { cursor: inherit; }
+.bm-mainboard .bd-fold-items { padding-left: 34px; }
+.bm-mainboard .bd-fold-items .t2-row { border-top: 1px solid var(--t2-div); }
+
+/* The same fold, sitting in the quiet list instead of a card. */
+.bm-mainboard .bd-quiet-fold { margin: 0 var(--t2-gutter); border-top: 1px solid var(--t2-div); }
+.bm-mainboard .t2-quiet > .bd-quiet-fold:first-child { border-top: 0; }
+.bm-mainboard .bd-quiet-fold .bd-fold { border-top: 0; min-height: 46px; padding: 6px 0; }
+.bm-mainboard .bd-quiet-fold .t2-row-title { font-size: 14px; }
+.bm-mainboard .bd-quiet-fold + .t2-qrow,
+.bm-mainboard .bd-quiet-fold + .t2-quiet-group > .t2-qrow { border-top: 1px solid var(--t2-div); }
+
+/* A project with no step ready has nothing to tick. */
+.bm-mainboard .bd-noring {
+  flex: 0 0 22px; height: 22px;
+  display: inline-flex; align-items: center; justify-content: center;
+  color: var(--bm-gold);
+}
+.bm-mainboard .bd-of { font-weight: 500; color: var(--t2-label); }
+.bm-mainboard .t2-row-meta svg { vertical-align: -2px; }
+
+/* The way back from the old Today screen (KeptShell). */
+.bm-mainboard-back {
+  display: flex; align-items: center; gap: 6px;
+  margin: 12px 20px 0; padding: 8px 12px;
+  font: 500 13px/1 'DM Sans Variable', 'DM Sans', system-ui, sans-serif;
+  color: var(--bm-text);
+  background: color-mix(in srgb, var(--bm-text) 7%, transparent);
+  border: 0; border-radius: 999px; cursor: pointer;
+}

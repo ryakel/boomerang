@@ -1,5 +1,25 @@
 # Work status and authorization
 
+## New direction: one front door (2026-12-27)
+
+The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".
+
+**Built:** the board's first piece (BOOM-79, [The board](Board.md)). It is the first tab in every app since BOOM-81; the dev-only gate was removed after the owner asked "Why are you protecting an app I'm basically not using?" (2026-12-27). Reaching production still takes a release, and each release is his approval. Not checked on an iPhone with real data yet. Open guesses from the drawing: tab names and section labels.
+
+**Also fixed on dev (BOOM-80):** "waiting N days" no longer resets when a waiting task is edited. The server had never been saving when a wait began. Production gets it with the next release.
+
+**Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
+
+**Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
+
+## Production release v2.70.0 (2026-12-26)
+
+The owner said "Fix the stuck phone copy and push it all the way through". Release #1108 ships the sync fix (BOOM-76, #1107) and the login gate fix already on `dev` (BOOM-74, #1105), plus build-delivery changes. It deployed and reported v2.70.0 on the first check (run 51991672493). Relink #1109 keeps `dev..main` at 0. Web only, no rebuild.
+
+**Not yet checked on a phone:** that the first screen after launch shows today's tasks. BOOM-76 stays open until then.
+
+**Next:** the owner is starting a rethink of what Boomerang is for. Nothing from it is approved to build. The one-tap catch-up card (BOOM-75) is parked and may not survive it.
+
 ## Production release v2.69.0 (2026-12-17)
 
 The owner said "Run it to prod". Release #1097 ships private notes (BOOM-66, 67, 68, 69, 70) and the "Can't reach your server" message (BOOM-71). The release PR's first build failed at the smoke test: a fixed 2-second wait lost the race with 65 migrations. #1098 (BOOM-72) replaced the wait, and the release then deployed and passed the health check on the first attempt (run 49966947261). Relink #1099 keeps `dev..main` at 0.

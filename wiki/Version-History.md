@@ -4,7 +4,33 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-27
+
+- feat(board): the board is the main screen in every app [S]
+  - BOOM-81. The dev-only gate (`src/kept/boardGate.js`) is removed: the first tab is **Board** on any server. The owner, on a plan to stage it behind a Settings switch: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged in production.
+  - **Old Today screen** and **Back to the board** are unchanged. The tab's id stays `today` (the widget's tap and the shell's default use it).
+  - The browser suite now checks the board opens on a production-shaped server and with the server unreachable. `scripts/capture-screenshots.mjs` clicks the renamed tab.
+- fix(tasks): record when a wait starts, so an edit can't reset "waiting N days" [M]
+  - BOOM-80. Seen on the board: every waiting item read "waiting since today".
+  - Cause: the task save statement never listed `waiting_at`. The column has existed since migration 032, every row was built with it and read back with it, and every write dropped it. So the start of a wait never survived a reload, and Today, Tasks and the board all fell back to `last_touched`, which any edit resets, the app's own background edits included.
+  - `waiting_at` is now saved. `upsertTask()` stamps it on every write (`server/waitingClock.js`, pure): changing to waiting starts the wait, an edit keeps the stored start, leaving waiting clears it. Until now only the app's status menu stamped it, and only from "not started" or "doing".
+  - Migration 066 gives existing waiting rows a start from their last change. Where an edit had already bumped that, the true start is gone and the wait counts from there.
+  - `scripts/waitingClock.test.mjs` (14, in `npm test`) pins the rule, the real write path, the backfill, and every field of a task row against the save statement so none can be dropped silently again. No other field was missing.
+  - Verified: a database built by the old code, upgraded by the new code, then edited: the start stays put while `last_touched` moves.
+- feat(board): the board, a main screen where every row says whose move it is (dev app only) [L]
+  - BOOM-79, the first piece of D026. On a dev-shaped server the first tab is **Board**: Your move, Ready for you to review, Waiting on someone else, Suggested, then the clock rows and quiet lines. Production keeps Today (`src/kept/boardGate.js`; `BOARD_IN_PRODUCTION` is false).
+  - The board sorts the Today model's own answers (`src/boardModel.js`, pure, 17 tests) and makes the same `buildTodayModel` call Today and Tasks make. A project shows one next step with a link to its plan. Nothing appears twice.
+  - The old Today screen is one tap away from the board and one tap back. The week's priorities and Friday review carry over unchanged.
+  - Named `MainBoard` / `.bm-mainboard`: `BoardView` and `.bm-board` already belong to the desktop status columns, and sharing the class laid the phone screen out sideways. The browser suite loads `desktop.css` and checks the layout so that can't come back unseen.
+  - Not in this piece: an "I'm working on" section, a page per thing, anything running in the background. Details: `wiki/Board.md`.
+  - Verified: `npm test` 789, board browser suite 3/3, the real app on a dev-shaped and a production-shaped server, lint 0 errors.
+- docs(wiki): record the new direction: one front door, a board, an assistant that comes to you [S]
+  - BOOM-78. Product Context gains the current direction, D026 records the decision and the older rules it replaces, and Work Status says what is approved (the board's first piece, dev app only) and what is not.
+
 ## 2026-12-26
+
+- docs(wiki): record the v2.70.0 production release [XS]
+  - BOOM-77. Release #1108 is live and confirmed on v2.70.0; relink #1109 keeps `dev..main` at 0. BOOM-76 stays open for a phone check.
 
 - fix(sync): start from today, build the day once, and never lose a tick to a refresh [L]
   - BOOM-76. Four faults, fixed together because fixing the first alone would have exposed the second.

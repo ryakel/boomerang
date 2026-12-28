@@ -432,3 +432,18 @@ below predate those decisions and are historical recommendations, not authority.
 - Accepted limits: `wiki/Private-Notes.md` → "What the lock does not cover".
 - Merge authority: D017 (`dev`). The production release is its own approval.
 
+## D026 — One front door: a board, and an assistant that comes to you
+
+- Date/status: 2026-12-27, **direction accepted; the board's first piece approved for the dev app** (BOOM-78 records it, BOOM-79 builds the board).
+- Source: the owner, across a planning conversation: "I'm open to a full rethink of the entire project", "I want boomerang to be my duet", "Comes up when I need to be involved", then "Yes write it up and start on the board" after seeing a drawing of the board and one thing's page.
+- Decisions: the ten points in [Product Context](Product-Context.md) → "Direction from 2026-12-27".
+- What this replaces:
+  - **Today as the main screen.** The board takes its place once built. Until then Today stays, and production keeps it until a release is approved.
+  - **"No AI recommendation engine" and "no new notification behaviour"** in [Today, Kept 2.0](Today-Kept2.md) §8. Those were rules for the Today rebuild. The assistant now prepares and suggests, and may message when something is stuck on the owner.
+  - **One morning message plus rare pings** as the whole notification product (2026-07-24). The morning message stays. Added to it: a message at the moment something needs the owner, about one thing, answerable in place. The old nags do not come back.
+  - **Loops as a daily record.** Routines that announce themselves are not tracked. No production loop is changed by this decision.
+  - **Boomerang as home-only.** It now also fronts the owner's own projects, coding sessions and homelab. Employer work stays out entirely.
+- Still in force: no scores or streaks; anything that turns a document into tasks goes through review; private notes are unreachable by the assistant; the assistant never sends, buys or books without a tap.
+- Not decided: the background running cost, the message cap and quiet hours, and what happens to the existing daily checklists.
+- Amended 2026-12-27 (BOOM-81): the board is not held to the dev app. Source: the owner, on a plan to stage it behind a switch: "Why are you protecting an app I'm basically not using?" It is the main screen in every app, with the old Today screen one tap away. New screens go where his data is.
+- Merge authority: D017 (`dev`). Each production release is its own approval.

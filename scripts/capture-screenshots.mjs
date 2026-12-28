@@ -111,7 +111,7 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   await page.keyboard.press('Escape'); await pause(page, 600)
 
   // Quick editor: the task with a checklist, tags, size and energy set.
-  await page.click('.bm-nav-tab:has-text("Today")'); await pause(page, 900)
+  await page.click('.bm-nav-tab:has-text("Board")'); await pause(page, 900)
   const row = page.locator('.bm-row-title', { hasText: 'Draft the Q3 summary' }).first()
   await row.scrollIntoViewIfNeeded()
   await row.click({ force: true })
