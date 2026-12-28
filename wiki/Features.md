@@ -44,7 +44,7 @@ The Kept Today screen answers three questions in one screen: what genuinely need
 - **To look over**: everything that slipped past its date, and anything you've been waiting on for a week, sits behind one quiet row. Not late, just undecided.
 - **Last night** and Gmail/Notion **suggestions** are single compact rows. No task ever shows in two places.
 
-**The board (dev app only, 2026-12-27).** On the dev app the first tab is **Board** instead of Today. Each thing sits under whose move it is: **Your move**, **Ready for you to review**, **Waiting on someone else** and **Suggested**. A project shows its one next step with a **Plan** button for the rest. **Old Today screen** at the bottom brings Today back. Production is unchanged. See `wiki/Board.md`.
+**The board (2026-12-27).** The first tab is **Board** instead of Today. Each thing sits under whose move it is: **Your move**, **Ready for you to review**, **Waiting on someone else** and **Suggested**. A project shows its one next step with a **Plan** button for the rest. **Old Today screen** at the bottom brings Today back. See `wiki/Board.md`.
 
 The Day Arc, catches and loop trails left Today. Points and rally later left the whole app (2026-11-15). The classic Today screen is switched off for now. Design notes, the rules and what the data can't yet tell: `wiki/Today-Kept2.md`.
 

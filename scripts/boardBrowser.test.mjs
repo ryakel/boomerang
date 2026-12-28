@@ -6,8 +6,7 @@ import react from '@vitejs/plugin-react'
 
 // The board (BOOM-79) in a real browser, inside the real phone shell. The
 // network is answered here, so the real api.js runs. Guarantees:
-// - A production-shaped server keeps Today. Only a dev-shaped one shows the
-//   board, and the answer is remembered when the server can't be reached.
+// - The board is the first tab on any server, and with no server at all.
 // - Each thing sits under whose move it is, once.
 // - Ticking, keeping and folding work through the handlers Today already uses.
 // - The old Today screen is one tap away and one tap back.
@@ -52,7 +51,7 @@ const seed = () => {
   ]
 }
 
-test('the board shows on a dev-shaped server only, and sorts each thing by whose move it is', { timeout: 120000 }, async t => {
+test('the board is the main screen, and sorts each thing by whose move it is', { timeout: 120000 }, async t => {
   const { chromium } = await import(process.env.PLAYWRIGHT_MODULE || 'playwright')
   const vite = await createServer({ configFile: false, root: process.cwd(), plugins: [react(), {
     name: 'board-page',
@@ -65,15 +64,17 @@ test('the board shows on a dev-shaped server only, and sorts each thing by whose
   const browser = await chromium.launch(launch)
   t.after(() => browser.close())
 
-  // health: true / false = what the server says; null = unreachable.
-  const open = async (context, health) => {
+  // reachable: false = every request to the server fails.
+  const open = async (context, reachable = true) => {
     const page = await context.newPage()
     const errors = []; page.on('pageerror', e => errors.push(e.message))
     await page.clock.setFixedTime(new Date('2026-11-27T16:00:00Z'))
     await page.addInitScript(seed)
+    // A production-shaped server: the board no longer depends on which one it is.
     await page.route('**/api/**', route => {
+      if (!reachable) return route.abort()
       if (new URL(route.request().url()).pathname !== '/api/health') return route.fulfill({ json: {} })
-      return health == null ? route.abort() : route.fulfill({ json: { status: 'ok', appVersion: health ? 'dev-abc' : '2.70.0', isDev: health } })
+      return route.fulfill({ json: { status: 'ok', appVersion: '2.70.0', isDev: false } })
     })
     await page.goto(url)
     await page.waitForSelector('.bm-nav')
@@ -82,21 +83,9 @@ test('the board shows on a dev-shaped server only, and sorts each thing by whose
   const ctx = () => browser.newContext({ viewport: { width: 375, height: 860 }, timezoneId: 'America/Chicago' })
   const text = (page, sel) => page.locator(sel).innerText()
 
-  await t.test('a production-shaped server keeps Today', async () => {
+  await t.test('a production-shaped server opens on the board', async () => {
     const context = await ctx()
-    const { page, errors } = await open(context, false)
-    await page.waitForSelector('.t2-day')
-    await page.waitForTimeout(400)
-    assert.equal(await page.locator('.bm-mainboard').count(), 0)
-    assert.match(await text(page, '.bm-nav-tab >> nth=0'), /Today/)
-    assert.equal(await page.getByText('Needs attention').count(), 1)
-    assert.deepEqual(errors, [])
-    await context.close()
-  })
-
-  await t.test('a dev-shaped server shows the board', async () => {
-    const context = await ctx()
-    const { page, errors } = await open(context, true)
+    const { page, errors } = await open(context)
     await page.waitForSelector('.bm-mainboard')
     assert.match(await text(page, '.bm-nav-tab >> nth=0'), /Board/)
 
@@ -176,19 +165,14 @@ test('the board shows on a dev-shaped server only, and sorts each thing by whose
     await page.waitForSelector('.bm-mainboard')
     assert.deepEqual(errors, [])
 
-    // The answer is remembered: with the server unreachable the board still opens.
-    const again = await open(context, null)
-    await again.page.waitForSelector('.bm-mainboard')
-    assert.deepEqual(again.errors, [])
     await context.close()
   })
 
-  await t.test('an unreachable server on a phone that never saw dev keeps Today', async () => {
+  await t.test('with the server unreachable the board still opens', async () => {
     const context = await ctx()
-    const { page } = await open(context, null)
-    await page.waitForSelector('.t2-day')
-    await page.waitForTimeout(400)
-    assert.equal(await page.locator('.bm-mainboard').count(), 0)
+    const { page } = await open(context, false)
+    await page.waitForSelector('.bm-mainboard [data-board="yours"]')
+    assert.match(await text(page, '.bm-nav-tab >> nth=0'), /Board/)
     await context.close()
   })
 })

@@ -4,7 +4,7 @@
 
 The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".
 
-**Built, on the dev app only:** the board's first piece (BOOM-79, [The board](Board.md)). Production keeps Today; putting the board in production is its own approval. Not checked on an iPhone yet. Waiting on the owner's look at it and at the drawing's open guesses (tab names, section labels).
+**Built:** the board's first piece (BOOM-79, [The board](Board.md)). It is the first tab in every app since BOOM-81; the dev-only gate was removed after the owner asked "Why are you protecting an app I'm basically not using?" (2026-12-27). Reaching production still takes a release, and each release is his approval. Not checked on an iPhone with real data yet. Open guesses from the drawing: tab names and section labels.
 
 **Also fixed on dev (BOOM-80):** "waiting N days" no longer resets when a waiting task is edited. The server had never been saving when a wait began. Production gets it with the next release.
 

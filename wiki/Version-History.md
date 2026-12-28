@@ -6,6 +6,10 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-27
 
+- feat(board): the board is the main screen in every app [S]
+  - BOOM-81. The dev-only gate (`src/kept/boardGate.js`) is removed: the first tab is **Board** on any server. The owner, on a plan to stage it behind a Settings switch: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged in production.
+  - **Old Today screen** and **Back to the board** are unchanged. The tab's id stays `today` (the widget's tap and the shell's default use it).
+  - The browser suite now checks the board opens on a production-shaped server and with the server unreachable. `scripts/capture-screenshots.mjs` clicks the renamed tab.
 - fix(tasks): record when a wait starts, so an edit can't reset "waiting N days" [M]
   - BOOM-80. Seen on the board: every waiting item read "waiting since today".
   - Cause: the task save statement never listed `waiting_at`. The column has existed since migration 032, every row was built with it and read back with it, and every write dropped it. So the start of a wait never survived a reload, and Today, Tasks and the board all fell back to `last_touched`, which any edit resets, the app's own background edits included.

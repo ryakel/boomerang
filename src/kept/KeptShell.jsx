@@ -6,7 +6,6 @@ import PullToRefresh from './PullToRefresh'
 import TodayView from './TodayView'
 import TodayKept2 from './TodayKept2'
 import MainBoard from './MainBoard'
-import { useBoardOn } from './boardGate'
 import { classicTodayOn } from './classicToday'
 import { loadSettings } from '../store'
 import LoopsView from './LoopsView'
@@ -38,9 +37,8 @@ export default function KeptShell({
   syncStatus = 'synced', queueLength = 0,
 }) {
   const [tab, setTab] = useState('today')
-  // The board is the main screen on the dev app only (boardGate.js). The old
+  // The board is the main screen (BOOM-79, everywhere since BOOM-81). The old
   // Today screen stays one tap away while the board is new.
-  const boardOn = useBoardOn()
   const [oldToday, setOldToday] = useState(false)
   // The Today widget's tap (BOOM-61) lands on Today whatever tab was open.
   useEffect(() => {
@@ -76,7 +74,7 @@ export default function KeptShell({
         onOpenReminders={onOpenReminders}
       />
     )
-  } else if (boardOn && !oldToday) {
+  } else if (!oldToday) {
     surface = (
       <MainBoard
         tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
@@ -95,11 +93,9 @@ export default function KeptShell({
     const Today = classicTodayOn(loadSettings()) ? TodayView : TodayKept2
     surface = (
       <>
-      {boardOn && (
-        <button className="bm-mainboard-back" onClick={() => setOldToday(false)}>
-          <ChevronLeft size={15} strokeWidth={2.2} /> Back to the board
-        </button>
-      )}
+      <button className="bm-mainboard-back" onClick={() => setOldToday(false)}>
+        <ChevronLeft size={15} strokeWidth={2.2} /> Back to the board
+      </button>
       <Today
         tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate}
         dailyStats={dailyStats}
@@ -128,7 +124,7 @@ export default function KeptShell({
         queueLength={queueLength}
       />
       <PullToRefresh onRefresh={onRefresh}>{surface}</PullToRefresh>
-      <KeptNav active={tab} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} homeLabel={boardOn ? 'Board' : 'Today'} />
+      <KeptNav active={tab} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} />
       <ThrowSheet
         open={throwOpen}
         onClose={() => setThrowOpen(false)}

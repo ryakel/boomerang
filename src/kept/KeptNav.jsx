@@ -1,12 +1,13 @@
 import { Home, Repeat2, ListTodo, MoreHorizontal } from 'lucide-react'
 import './shell.css'
 
-// Kept bottom nav: Today · Tasks · [Throw] · Loops · More (spec §6; Tasks
+// Kept bottom nav: Board · Tasks · [Throw] · Loops · More (spec §6; Tasks
 // and Loops swapped 2026-06-11 per user preference — Tasks is the higher-
 // frequency destination, it sits next to Today).
 // One accent — active tabs go gold with a dot, never per-tab colors.
 const LEFT = [
-  { id: 'today', label: 'Today', icon: Home },
+  // The id stays 'today': the widget's tap and the shell's default both use it.
+  { id: 'today', label: 'Board', icon: Home },
   { id: 'tasks', label: 'Tasks', icon: ListTodo },
 ]
 const RIGHT = [
@@ -30,10 +31,10 @@ function Tab({ t, active, onChange }) {
   )
 }
 
-export default function KeptNav({ active, onChange, onThrow, homeLabel = 'Today' }) {
+export default function KeptNav({ active, onChange, onThrow }) {
   return (
     <nav className="bm-nav" role="tablist" aria-label="Primary">
-      {LEFT.map(t => <Tab key={t.id} t={t.id === 'today' ? { ...t, label: homeLabel } : t} active={active === t.id} onChange={onChange} />)}
+      {LEFT.map(t => <Tab key={t.id} t={t} active={active === t.id} onChange={onChange} />)}
       <div className="bm-throw-slot">
         <button className="bm-throw" onClick={onThrow} aria-label="Throw a task">
           <svg width="26" height="26" viewBox="0 0 100 100" fill="none" aria-hidden="true">
