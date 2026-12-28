@@ -6,6 +6,8 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-27
 
+- docs(wiki): record the v2.71.0 production release [XS]
+  - BOOM-81. Release #1115 is live and confirmed on v2.71.0; relink #1116 keeps `dev..main` at 0. BOOM-79 stays open for the owner's read on the board.
 - feat(board): the board is the main screen in every app [S]
   - BOOM-81. The dev-only gate (`src/kept/boardGate.js`) is removed: the first tab is **Board** on any server. The owner, on a plan to stage it behind a Settings switch: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged in production.
   - **Old Today screen** and **Back to the board** are unchanged. The tab's id stays `today` (the widget's tap and the shell's default use it).

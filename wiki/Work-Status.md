@@ -4,13 +4,19 @@
 
 The rethink is done and recorded: [Product Context](Product-Context.md) → "Direction from 2026-12-27", and D026. The owner said "Yes write it up and start on the board".
 
-**Built:** the board's first piece (BOOM-79, [The board](Board.md)). It is the first tab in every app since BOOM-81; the dev-only gate was removed after the owner asked "Why are you protecting an app I'm basically not using?" (2026-12-27). Reaching production still takes a release, and each release is his approval. Not checked on an iPhone with real data yet. Open guesses from the drawing: tab names and section labels.
+**Built:** the board's first piece (BOOM-79, [The board](Board.md)). It is the first tab in every app since BOOM-81; the dev-only gate was removed after the owner asked "Why are you protecting an app I'm basically not using?" (2026-12-27). In production since v2.71.0. Not checked on an iPhone with real data yet. Open guesses from the drawing: tab names and section labels.
 
-**Also fixed on dev (BOOM-80):** "waiting N days" no longer resets when a waiting task is edited. The server had never been saving when a wait began. Production gets it with the next release.
+**Also fixed (BOOM-80):** "waiting N days" no longer resets when a waiting task is edited. The server had never been saving when a wait began. In production since v2.71.0.
 
 **Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
 
 **Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
+
+## Production release v2.71.0 (2026-12-27)
+
+The owner said "Merge it" to release #1115. It ships the board as the main screen (BOOM-79, BOOM-81), the waiting-clock fix with migration 066 (BOOM-80) and the direction write-up (BOOM-78). It deployed and reported v2.71.0 on the first check (run 52200039961). Relink #1116 keeps `dev..main` at 0. Web only, so no iOS rebuild.
+
+**Not yet checked on a phone:** the board against the owner's real data. BOOM-79 stays open for his read on it.
 
 ## Production release v2.70.0 (2026-12-26)
 
