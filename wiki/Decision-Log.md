@@ -445,4 +445,5 @@ below predate those decisions and are historical recommendations, not authority.
   - **Boomerang as home-only.** It now also fronts the owner's own projects, coding sessions and homelab. Employer work stays out entirely.
 - Still in force: no scores or streaks; anything that turns a document into tasks goes through review; private notes are unreachable by the assistant; the assistant never sends, buys or books without a tap.
 - Not decided: the background running cost, the message cap and quiet hours, and what happens to the existing daily checklists.
+- Amended 2026-12-27 (BOOM-81): the board is not held to the dev app. Source: the owner, on a plan to stage it behind a switch: "Why are you protecting an app I'm basically not using?" It is the main screen in every app, with the old Today screen one tap away. New screens go where his data is.
 - Merge authority: D017 (`dev`). Each production release is its own approval.

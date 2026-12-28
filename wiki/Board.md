@@ -1,14 +1,12 @@
 # The board
 
-The board is the main screen in the new direction ([Product Context](Product-Context.md) → "Direction from 2026-12-27", D026). Every row is one thing and says whose move it is. This page covers the first piece (BOOM-79, 2026-12-27).
+The board is the main screen in the new direction ([Product Context](Product-Context.md) → "Direction from 2026-12-27", D026). Every row is one thing and says whose move it is. This page covers the first piece (BOOM-79, 2026-12-27) and its move to every app (BOOM-81).
 
 ## Where it shows
 
-**The dev app only.** Production keeps Today.
+**Everywhere, as the first tab** (BOOM-81, 2026-12-27). The first piece shipped on the dev app only, behind a gate that asked the server whether it was a dev server. The owner's answer to that caution: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged on the production app. The gate is gone.
 
-- `src/kept/boardGate.js` decides. It asks the server it is talking to (`/api/health` → `isDev`) and remembers the answer on the device, so the next launch opens on the right screen even offline.
-- `BOARD_IN_PRODUCTION` in that file is `false`. Turning the board on in production is a one-line change that needs the owner's approval and a commit of its own.
-- While the board is new, **Old Today screen** at the bottom of the board opens Today, and **Back to the board** returns.
+**Old Today screen** at the bottom of the board opens Today, and **Back to the board** returns. That choice lasts until the app is reopened.
 
 ## What is on it
 
@@ -40,7 +38,7 @@ A project shows **one** step. The row is the step; **Plan** opens the whole proj
 - **"I'm working on"**: nothing runs in the background yet, so there is no such section.
 - **A page per thing** with its own conversation. A row still opens the task editor.
 - The assistant preparing work, its messages, the new loops, and the outside feeds. Each gets its own ticket.
-- The tabs are unchanged apart from the first one reading **Board**.
+- The tabs are unchanged apart from the first one reading **Board**. Its id is still `today`, which the widget's tap and the shell's default use.
 
 ## Files and tests
 
@@ -48,9 +46,8 @@ A project shows **one** step. The row is the step; **Plan** opens the whole proj
 |---|---|
 | `src/boardModel.js` | The sorting rules. Pure. |
 | `src/kept/MainBoard.jsx`, `src/kept/mainBoard.css` | The screen. Styles sit on the Kept 2.0 rows in `today2.css`. |
-| `src/kept/boardGate.js` | Where the board shows. |
-| `src/kept/KeptShell.jsx` | Picks the board or Today for the first tab. |
+| `src/kept/KeptShell.jsx` | Shows the board on the first tab, or Today after **Old Today screen**. |
 | `scripts/boardModel.test.mjs` | The rules (in `npm test`). |
-| `scripts/boardBrowser.test.mjs` | The real shell in a browser: production-shaped server keeps Today, dev-shaped shows the board, sorting, ticking, keeping, folding, layout (`npm run test:board:browser`). |
+| `scripts/boardBrowser.test.mjs` | The real shell in a browser: the board opens on a production-shaped server and with no server at all, plus sorting, ticking, keeping, folding, layout (`npm run test:board:browser`). |
 
 `src/kept/BoardView.jsx` and the `.bm-board` styles are a different thing: the desktop Tasks screen's status columns. The main board is `MainBoard` / `.bm-mainboard` so the two never collide. The app loads every stylesheet at once, so a shared class name lays the phone screen out sideways.
