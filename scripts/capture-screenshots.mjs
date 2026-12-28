@@ -53,6 +53,8 @@ async function prepare(page, { mode = 'light' } = {}) {
     s.theme = 'kept'
     s.theme_mode = m
     localStorage.setItem('boomerang_settings', JSON.stringify(s))
+    // The tab bar lives on the board; the home screen (BOOM-82) has its own shot below.
+    localStorage.setItem('boom_home_screen', 'board')
   }, mode)
   await page.reload({ waitUntil: 'domcontentloaded' })
   await pause(page, 3200)
@@ -69,6 +71,11 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   await prepare(page)
 
   await shot(page, 'kept-mobile-today')
+
+  // The home screen, then back to the board for the rest.
+  await page.click('button:has-text("New home screen")'); await page.waitForSelector('.bn-home'); await pause(page, 900)
+  await shot(page, 'kept-mobile-home')
+  await page.click('[aria-label="Go to"]'); await page.click('.bn-place:has-text("Board")'); await pause(page, 900)
 
   await page.click('.bm-nav-tab:has-text("Tasks")'); await pause(page, 900)
   await shot(page, 'kept-mobile-tasks')

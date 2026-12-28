@@ -44,6 +44,8 @@ The Kept Today screen answers three questions in one screen: what genuinely need
 - **To look over**: everything that slipped past its date, and anything you've been waiting on for a week, sits behind one quiet row. Not late, just undecided.
 - **Last night** and Gmail/Notion **suggestions** are single compact rows. No task ever shows in two places.
 
+**The home screen (2026-12-28).** The app opens on one card: the thing that most needs you, with the rest stacked behind it and a line that says how many there are. **Done** finishes it; **Not now** sets it aside on this phone until tomorrow without changing the task; a swipe right or left does the same. A project's card shows its ready step inside the whole plan. Under the card is what is moving without you, and **Everything** shows all of it by whose move it is. The line at the bottom opens **Go to** (Tasks, Loops, Lists, Notebook, Projects, Packages, Quokka, Flight log, Activity, Board, More, Settings) and the Throw sheet. Details: [The home screen](Home-Screen.md).
+
 **The board (2026-12-27).** The first tab is **Board** instead of Today. Each thing sits under whose move it is: **Your move**, **Ready for you to review**, **Waiting on someone else** and **Suggested**. A project shows its one next step with a **Plan** button for the rest. **Old Today screen** at the bottom brings Today back. See `wiki/Board.md`.
 
 The Day Arc, catches and loop trails left Today. Points and rally later left the whole app (2026-11-15). The classic Today screen is switched off for now. Design notes, the rules and what the data can't yet tell: `wiki/Today-Kept2.md`.

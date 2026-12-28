@@ -4,6 +4,16 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-28
+
+- feat(home): a new home screen, one thing at a time [L]
+  - BOOM-82. The phone app opens on a deck: one card for the thing that most needs you, the rest behind it, and a headline that says how many. Under it, what is moving without you; one tap out, **Everything** as shelves by whose move it is. The owner turned down a restyle of the board as "same walls and a new coat of paint" and said of this structure "Nah that looks better. Use the actual logos and stuff though".
+  - `src/nowModel.js` (pure, 12 tests) builds the deck, the rail and the shelves from the board, which is built from the Today model. A wait becomes a card only once it is worth a check-in. **Not now** sets a card aside on this phone until tomorrow and never touches the task.
+  - The home screen has no header or tab bar. A line at the bottom opens **Go to** (every place the tabs and header reached) and the Throw sheet. Tasks, Loops and More bring the tab bar back with **Home** as its first tab. The board stays one tap away and a phone switched to it stays on it.
+  - Its look is its own: neutral background, Geist, the real mark and wordmark, the app's icon set. Classes are `bn-`, tokens `--bn-`, set on the shell only while the screen is up. Adds `@fontsource-variable/geist`.
+  - A tap on the next card while the last one was still leaving was dropped; each card now leaves on its own. Found by the browser suite.
+  - `scripts/nowBrowser.test.mjs` runs it in the real shell with every stylesheet loaded. The board's browser suite now starts on a phone set to the board. Not seen on an iPhone. See [The home screen](Home-Screen.md).
+
 ## 2026-12-27
 
 - docs(wiki): record the v2.71.0 production release [XS]

@@ -4,6 +4,8 @@ The board is the main screen in the new direction ([Product Context](Product-Con
 
 ## Where it shows
 
+**One tap from the home screen since BOOM-82 (2026-12-28).** The phone app now opens on [the home screen](Home-Screen.md). **Go to → Board** switches a phone to the board and it stays there; **New home screen** at the bottom of the board switches back. The rest of this section is how the board got here.
+
 **Everywhere, as the first tab** (BOOM-81, 2026-12-27). The first piece shipped on the dev app only, behind a gate that asked the server whether it was a dev server. The owner's answer to that caution: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged on the production app. The gate is gone.
 
 **Old Today screen** at the bottom of the board opens Today, and **Back to the board** returns. That choice lasts until the app is reopened.

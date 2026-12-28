@@ -6,8 +6,11 @@ import PullToRefresh from './PullToRefresh'
 import TodayView from './TodayView'
 import TodayKept2 from './TodayKept2'
 import MainBoard from './MainBoard'
+import NowHome from './now/NowHome'
+import NowLine from './now/NowLine'
+import { nowPlaces } from './now/places'
 import { classicTodayOn } from './classicToday'
-import { loadSettings } from '../store'
+import { loadSettings, safeSetItem } from '../store'
 import LoopsView from './LoopsView'
 import TasksViewKept from './TasksViewKept'
 import MoreView from './MoreView'
@@ -15,6 +18,8 @@ import ThrowSheet from './ThrowSheet'
 import { SheetHostContext } from './sheetHost'
 import './shell.css'
 import './mainBoard.css'
+
+const HOME_KEY = 'boom_home_screen'   // 'now' | 'board', per phone
 
 // Kept shell — the Boomerang IA on mobile (spec §6): KeptHeader · active
 // surface · 4-tab nav with the center Throw button. Owns navigation + sheet
@@ -40,6 +45,14 @@ export default function KeptShell({
   // The board is the main screen (BOOM-79, everywhere since BOOM-81). The old
   // Today screen stays one tap away while the board is new.
   const [oldToday, setOldToday] = useState(false)
+  // The home screen (BOOM-82) is the first thing the app opens on. The board
+  // is one tap away, and a phone that was switched to it stays on it.
+  const [home, setHomeState] = useState(() => {
+    try { return localStorage.getItem(HOME_KEY) === 'board' ? 'board' : 'now' } catch { return 'now' }
+  })
+  const setHome = (v) => { setHomeState(v); safeSetItem(HOME_KEY, v) }
+  const [mood, setMood] = useState('yours')
+  const onNow = tab === 'today' && home === 'now' && !oldToday
   // The Today widget's tap (BOOM-61) lands on Today whatever tab was open.
   useEffect(() => {
     const open = () => setTab('today')
@@ -74,6 +87,21 @@ export default function KeptShell({
         onOpenReminders={onOpenReminders}
       />
     )
+  } else if (onNow) {
+    surface = (
+      <NowHome
+        tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
+        onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onEditLoop={onEditLoop}
+        onGmailKeep={onGmailKeep} onGmailDismiss={onGmailDismiss}
+        onReconcileYesterday={onReconcileYesterday} onReconcileKeep={onReconcileKeep}
+        pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes}
+        onShowTasks={() => setTab('tasks')} onOpenPackages={onOpenPackages}
+        onOpenQuokka={onOpenQuokka} onOpenNotifications={onOpenNotifications || onOpenActivity}
+        onUpdateTask={onUpdateTask}
+        onShowBoard={() => setHome('board')} onMood={setMood}
+        syncStatus={syncStatus} queueLength={queueLength}
+      />
+    )
   } else if (!oldToday) {
     surface = (
       <MainBoard
@@ -85,6 +113,7 @@ export default function KeptShell({
         onShowTasks={() => setTab('tasks')} onOpenPackages={onOpenPackages}
         onUpdateTask={onUpdateTask}
         onShowToday={() => setOldToday(true)}
+        onShowNow={() => setHome('now')}
       />
     )
   } else {
@@ -115,16 +144,28 @@ export default function KeptShell({
 
   return (
     <SheetHostContext.Provider value={sheetHost}>
-    <div className="bm-shell" ref={setSheetHost}>
-      <KeptHeader
+    <div className={`bm-shell${onNow ? ' bn-on' : ''}`} data-bn-mood={onNow ? mood : undefined} ref={setSheetHost}>
+      {!onNow && <KeptHeader
         onQuokka={onOpenQuokka}
         onBell={onOpenNotifications || onOpenActivity}
         onAvatar={onOpenAnalytics}
         syncStatus={syncStatus}
         queueLength={queueLength}
-      />
+      />}
       <PullToRefresh onRefresh={onRefresh}>{surface}</PullToRefresh>
-      <KeptNav active={tab} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} />
+      {onNow ? (
+        <NowLine
+          onThrow={() => setThrowOpen(true)}
+          places={nowPlaces({
+            tasks: () => setTab('tasks'), loops: () => setTab('loops'), more: () => setTab('more'),
+            lists: onOpenLists, notes: onOpenNotes, projects: onOpenProjects, packages: onOpenPackages,
+            quokka: onOpenQuokka, analytics: onOpenAnalytics, activity: onOpenActivity, settings: onOpenSettings,
+            board: () => setHome('board'),
+          })}
+        />
+      ) : (
+        <KeptNav active={tab} home={home} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} />
+      )}
       <ThrowSheet
         open={throwOpen}
         onClose={() => setThrowOpen(false)}
