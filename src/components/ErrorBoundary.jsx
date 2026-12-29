@@ -1,5 +1,6 @@
 import { Component } from 'react'
 import { logSystemError } from '../store'
+import Logo from './Logo'
 import './ErrorBoundary.css'
 
 // Defense in depth — catches render-time errors so a thrown exception in any
@@ -71,7 +72,7 @@ export default class ErrorBoundary extends Component {
     return (
       <div className="v2-error-boundary">
         <div className="v2-error-boundary-card">
-          <div className="v2-error-boundary-emoji" aria-hidden="true">🪃</div>
+          <div className="v2-error-boundary-emoji" aria-hidden="true"><Logo size={44} /></div>
           <h1 className="v2-error-boundary-title">Boomerang hit a snag</h1>
           <p className="v2-error-boundary-body">
             Something broke while rendering. The error has been logged. Reloading usually fixes transient issues; if it keeps happening, clearing local state is a safe escape hatch.

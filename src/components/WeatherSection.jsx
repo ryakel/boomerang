@@ -1,18 +1,7 @@
 import { memo } from 'react'
+import { Sun } from 'lucide-react'
+import WeatherIcon from './WeatherIcon'
 import './WeatherSection.css'
-
-const WMO_ICON = {
-  0: '☀️', 1: '🌤️', 2: '⛅', 3: '☁️',
-  45: '🌫️', 48: '🌫️',
-  51: '🌦️', 53: '🌦️', 55: '🌦️',
-  56: '🌨️', 57: '🌨️',
-  61: '🌧️', 63: '🌧️', 65: '🌧️',
-  66: '🌨️', 67: '🌨️',
-  71: '🌨️', 73: '❄️', 75: '❄️', 77: '❄️',
-  80: '🌦️', 81: '🌦️', 82: '⛈️',
-  85: '🌨️', 86: '❄️',
-  95: '⛈️', 96: '⛈️', 99: '⛈️',
-}
 
 const WMO_LABEL = {
   0: 'clear', 1: 'mostly clear', 2: 'partly cloudy', 3: 'overcast',
@@ -180,7 +169,6 @@ export default memo(function WeatherSection({ forecast, dueDate }) {
   const bestLine = formatBestDaysLine(bestDays, todayDateStr)
 
   const renderDay = (d, sizeClass) => {
-    const icon = WMO_ICON[d.weather_code] || '•'
     const label = WMO_LABEL[d.weather_code] || 'unknown'
     const hi = d.temp_max != null ? `${Math.round(d.temp_max)}°` : '—'
     const lo = d.temp_min != null ? `${Math.round(d.temp_min)}°` : '—'
@@ -195,7 +183,7 @@ export default memo(function WeatherSection({ forecast, dueDate }) {
         title={`${label}${wind ? ` · ${wind} wind` : ''}${precip ? ` · ${precip} precip` : ''}`}
       >
         <span className="weather-day-name">{dayLabel(d.date, todayDateStr)}</span>
-        <span className="weather-day-icon">{icon}</span>
+        <span className="weather-day-icon"><WeatherIcon code={d.weather_code} size={18} /></span>
         <span className="weather-day-temp">{hi}/{lo}</span>
         {wind && <span className="weather-day-wind">{wind}</span>}
       </div>
@@ -206,7 +194,7 @@ export default memo(function WeatherSection({ forecast, dueDate }) {
     <div className="weather-section" onClick={e => e.stopPropagation()}>
       {bestLine && (
         <div className="weather-best-line">
-          <span aria-hidden="true">☀️</span> {bestLine}
+          <Sun size={13} strokeWidth={2} aria-hidden="true" /> {bestLine}
         </div>
       )}
       <div className="weather-section-row weather-section-row-top">

@@ -1,5 +1,5 @@
 import { useState, useEffect, useMemo, useRef } from 'react'
-import { Sparkles, Trash2, FolderKanban, Archive, Plus, X as XIcon, Search, Paperclip, FileText, Sun, ChevronDown, ChevronRight, RotateCw, BookOpen } from 'lucide-react'
+import { Sparkles, Trash2, FolderKanban, Archive, Plus, X as XIcon, Search, Paperclip, FileText, Sun, ChevronDown, ChevronRight, RotateCw, BookOpen, Siren, Wrench, ThumbsUp, Check, Pause } from 'lucide-react'
 import { loadLabels, loadSettings, ENERGY_TYPES, STATUS_META, uuid, localYMD, getNextDueDate } from '../store'
 import { planLoopAbsorption } from '../loopAbsorb'
 import { useTaskForm } from '../hooks/useTaskForm'
@@ -1009,7 +1009,7 @@ export default function EditTaskModal({
                 onChange={() => form.toggleTag(crisisId)}
               />
               <span className="v2-edit-toggle-label">
-                🚨 Critical
+                <span className="v2-edit-toggle-title"><Siren size={15} strokeWidth={2} aria-hidden="true" /> Critical</span>
                 <span className="v2-edit-toggle-meta">Nags every {settings.notif_freq_crisis ?? 2}h on every channel, pins to the top of Today, auto-drafts a triage checklist. Applies the "{crisisId}" label.</span>
               </span>
             </label>
@@ -1106,7 +1106,7 @@ export default function EditTaskModal({
           <div className="v2-form-section v2-edit-diy" style={{ marginBottom: 14 }}>
             <label className="v2-form-label">Reality check</label>
             <div className={`v2-edit-diy-banner${isHire ? ' v2-edit-diy-hire' : ''}`}>
-              <div className="v2-edit-diy-verdict">{isHire ? '🛠 Hire it out' : '👍 DIY-able'}</div>
+              <div className="v2-edit-diy-verdict">{isHire ? <><Wrench size={14} strokeWidth={2} aria-hidden="true" /> Hire it out</> : <><ThumbsUp size={14} strokeWidth={2} aria-hidden="true" /> DIY-able</>}</div>
               {reason && <div className="v2-edit-diy-reason">{reason}</div>}
               {isHire && task.diy_first_move && !diyOverride && (
                 <div className="v2-edit-diy-move">First move: {task.diy_first_move}</div>
@@ -1743,7 +1743,7 @@ export default function EditTaskModal({
                           }}
                           title={isDone ? `${s.title} (done — no longer blocking)` : s.title}
                         >
-                          {selected && <span className="v2-edit-blocker-check">{isDone ? '✓' : '⏸'}</span>}
+                          {selected && <span className="v2-edit-blocker-check">{isDone ? <Check size={12} strokeWidth={2.6} aria-hidden="true" /> : <Pause size={12} strokeWidth={2.2} aria-hidden="true" />}</span>}
                           {s.title}
                         </button>
                       )
@@ -1753,7 +1753,7 @@ export default function EditTaskModal({
               })()}
               <div className="v2-edit-blockers-hint">
                 {blockedBy.length > 0
-                  ? `Hidden from the main list until ${blockedBy.length === 1 ? 'this blocker is' : 'these blockers are'} done. Visible in the Projects drill-down with a "⏸ waits on" indicator.`
+                  ? `Hidden from the main list until ${blockedBy.length === 1 ? 'this blocker is' : 'these blockers are'} done. It still shows in the project, marked as waiting.`
                   : 'Tap a sibling sub to mark it as a blocker. This sub will only appear in the main list when all blockers are done.'}
               </div>
             </div>

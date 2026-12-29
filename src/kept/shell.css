@@ -522,7 +522,7 @@
 .bm-tag-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--bm-gold); }
 /* The Reminders page: each group of rows is one card. */
 .bm-reminders { padding-left: 0; padding-right: 0; }
-.bm-reminders .bm-rows {
+.bm-reminders .bm-rows, .bm-tasks-sec .bm-rows {
   background: var(--bm-card);
   border: 1px solid var(--bm-hairline);
   border-radius: var(--bn-r-card);
@@ -531,6 +531,10 @@
   margin-bottom: 14px;
 }
 .bm-reminders .bm-row { padding: 14px 0; align-items: center; }
+.bm-tasks-sec .bm-row { padding: 14px 0; }
+.bm-tasks-sec .bm-row-swipe-body, .bm-reminders .bm-row-swipe-body { background: var(--bm-card); }
+.bm-tasks-sec .bm-sec { margin: 6px 4px 10px; }
+.bm-tag-hire { display: inline-flex; align-items: center; gap: 4px; }
 .bm-reminders .bm-sec { margin: 6px 4px 10px; }
 .bm-tag-escalation-alert { color: var(--bm-ember); animation: bm-escalation-pulse 2s ease-in-out infinite; }
 @keyframes bm-escalation-pulse { 0%, 100% { opacity: 1; } 50% { opacity: 0.55; } }
@@ -596,7 +600,7 @@
   border: 1.5px solid var(--bm-hairline-strong);
   background: transparent; color: var(--bm-on-ember); cursor: pointer;
 }
-.bm-subcheck.is-done { background: var(--bm-gold); border-color: var(--bm-gold); }
+.bm-subcheck.is-done { background: var(--bn-inv); border-color: var(--bn-inv); color: var(--bn-inv-ink); }
 .bm-subtask-text { font-size: 13px; color: var(--bm-text-meta); }
 .bm-subtask-text.is-done { text-decoration: line-through; opacity: 0.6; }
 .bm-bringback { padding: 8px 11px; font-size: 12px; flex: 0 0 auto; gap: 4px; }
@@ -789,18 +793,19 @@
 .bm-note-sticky {
   display: flex; align-items: flex-start; gap: 8px;
   width: 100%;
-  background: var(--bm-gold-soft);
-  border: 1px solid color-mix(in srgb, var(--bm-gold) 35%, transparent);
-  border-radius: 14px;
-  padding: 10px 12px;
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: 18px;
+  box-shadow: var(--bm-shadow-card);
+  padding: 12px 12px 12px 14px;
   margin-bottom: 10px;
   text-align: left;
   cursor: pointer;
 }
-.bm-note-sticky-icon { flex: 0 0 auto; color: var(--bm-gold); display: flex; margin-top: 1px; }
+.bm-note-sticky-icon { flex: 0 0 auto; color: var(--bn-amber-ink, var(--bm-gold)); display: flex; margin-top: 2px; }
 .bm-note-sticky-text {
   flex: 1 1 auto; min-width: 0;
-  font-size: 13px; line-height: 1.4; color: var(--bm-text);
+  font-size: 14px; line-height: 1.4; letter-spacing: -0.008em; color: var(--bm-text);
   white-space: pre-wrap; overflow-wrap: anywhere;
   display: -webkit-box; -webkit-line-clamp: 4; -webkit-box-orient: vertical; overflow: hidden;
 }
