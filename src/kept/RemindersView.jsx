@@ -52,7 +52,7 @@ export default function RemindersView({ tasks = [], onOpenTask, onClearReminder,
       <button className="bm-row-body" onClick={() => onOpenTask?.(t)}>
         <span className="bm-row-title">{t.title}</span>
         <span className="bm-row-meta">
-          <span className="bm-tag-status">⏰ {fmt(t.remind_at, withDay)}</span>
+          <span className="bm-tag-status"><AlarmClock size={12} strokeWidth={2.1} /> {fmt(t.remind_at, withDay)}</span>
           {t.due_date && <span className="bm-tag-status">due {String(t.due_date).slice(5)}</span>}
         </span>
       </button>
@@ -73,7 +73,7 @@ export default function RemindersView({ tasks = [], onOpenTask, onClearReminder,
   // No <h1> here: ModalShell already renders the "Reminders" title, and
   // repeating it inside the body printed the word twice down the page.
   return (
-    <div className="bm-surface">
+    <div className="bm-surface bm-reminders">
       {onNewReminder && (
         // A lens over tasks still needs a way to MAKE one. Without this the
         // surface that exists to answer "what is about to go off" was the one
