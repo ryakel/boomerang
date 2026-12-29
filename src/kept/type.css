@@ -1,6 +1,7 @@
 /* Loads the unclamped 'Fraunces Variable' the wordmark uses (Today imports it
  * too); must stay the first statement in this file. */
 @import '@fontsource-variable/fraunces/full.css';
+@import '@fontsource-variable/geist/wght.css';
 
 /* Kept 2.0 type, app-wide (BOOM-34, 2026-11-15).
  *
@@ -68,12 +69,20 @@
   unicode-range: U+0000-00FF,U+0131,U+0152-0153,U+02BB-02BC,U+02C6,U+02DA,U+02DC,U+0304,U+0308,U+0329,U+2000-206F,U+20AC,U+2122,U+2191,U+2193,U+2212,U+2215,U+FEFF,U+FFFD;
 }
 
+/* BOOM-84: the whole app sets in Geist, the home screen's face. Titles and
+ * body share it; weight and tracking do the work the serif used to do. The
+ * Kept Serif / Kept Sans faces above stay declared for the few rules that
+ * still name them directly. */
 :root[data-ui="v2"][data-theme^="kept"] {
-  --v2-font-display: 'Kept Serif', 'Fraunces', Georgia, serif;
-  --v2-font-body: 'Kept Sans', 'DM Sans', system-ui, sans-serif;
+  --v2-font-display: 'Geist Variable', -apple-system, system-ui, sans-serif;
+  --v2-font-body: 'Geist Variable', -apple-system, system-ui, sans-serif;
   /* Sheets and dialogs portalled to <body> read --font-body, not the v2 token. */
-  --font-body: 'Kept Sans', 'DM Sans', system-ui, sans-serif;
+  --font-body: 'Geist Variable', -apple-system, system-ui, sans-serif;
+  --v2-radius-card: 22px;
+  --v2-radius-lg: 16px;
+  --v2-radius-modal: 28px;
 }
+:root[data-ui="v2"][data-theme^="kept"] body { font-feature-settings: "ss01"; -webkit-font-smoothing: antialiased; }
 
 /* SOFT is a Fraunces axis; DM Sans has no such axis and ignores it. Set once
  * and inherited, so every Kept Serif title gets the soft cut. */

@@ -2,11 +2,11 @@ import { useState } from 'react'
 import { LayoutGrid } from 'lucide-react'
 import './now.css'
 
-// The line at the bottom of the home screen (BOOM-82). It replaces the tab
-// bar there: one button for everywhere the tabs used to go, and the way in for
-// anything new. It renders on the shell, beside the scroller, the way the tab
+// The line at the bottom of every phone screen (home since BOOM-82, the rest
+// since BOOM-84). It replaces the tab bar: one button for everywhere the tabs
+// used to go, and the way in for anything new. It renders on the shell, beside the scroller, the way the tab
 // bar and the Throw sheet do, so iOS never traps it in the scroller's layer.
-export default function NowLine({ onThrow, places = [] }) {
+export default function NowLine({ onThrow, places = [], here = null }) {
   const [open, setOpen] = useState(false)
   const go = (run) => { setOpen(false); run?.() }
   return (
@@ -29,7 +29,7 @@ export default function NowLine({ onThrow, places = [] }) {
             <h3>Go to</h3>
             <div className="bn-places">
               {places.filter(p => p.run).map(p => (
-                <button key={p.label} className="bn-place" onClick={() => go(p.run)}>
+                <button key={p.label} className={`bn-place${p.id && p.id === here ? ' is-here' : ''}`} aria-current={p.id && p.id === here ? 'page' : undefined} onClick={() => go(p.run)}>
                   <p.icon size={22} strokeWidth={1.9} aria-hidden="true" />{p.label}
                 </button>
               ))}

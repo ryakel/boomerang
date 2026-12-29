@@ -1,0 +1,358 @@
+/* The new look for everything built before it (BOOM-84).
+ *
+ * The home screen set the look (src/kept/now/now.css). The screens written on
+ * `.bm-*`, `.t2-*`, `.lp-*`, `.al-*` and `.pn-*` were restyled in their own
+ * files. This file is for the older `.v2-*` / `.wb-*` families, which have a
+ * class of their own for every button, field, chip and tab: one rule here per
+ * KIND of control, listing every class that is one, so a primary button looks
+ * the same in Settings as in the task editor. A new `.v2-*` control joins the
+ * list for its kind; it does not get colours of its own.
+ *
+ * Loaded last from AppV2.css. Every selector carries `[data-theme^="kept"]`,
+ * which outranks the component stylesheets' bare classes wherever they load.
+ * The Standard theme is untouched.
+ *
+ * Tokens: `--bn-*` and `--bm-*` from palette.css. No raw colours here.
+ */
+
+/* ── 1. Pages and dialogs (ModalShell) ───────────────────────────────────── */
+[data-theme^="kept"] .v2-modal {
+  background: var(--bm-bg);
+  color: var(--bm-text);
+  font-family: var(--v2-font-body);
+  letter-spacing: -0.006em;
+}
+[data-theme^="kept"] .v2-modal-header { border-bottom: 0; }
+[data-theme^="kept"] .v2-modal-title {
+  font: 650 30px/1.08 var(--v2-font-display);
+  letter-spacing: -0.035em;
+}
+[data-theme^="kept"] .v2-modal-subtitle { margin-top: 6px; font-size: 14px; line-height: 1.4; color: var(--bn-ink3); }
+[data-theme^="kept"] :is(.v2-modal-close, .v2-modal-back) {
+  width: 38px; height: 38px;
+  border-radius: 50%;
+  border: 0;
+  background: var(--bn-fill);
+  color: var(--bm-text);
+  transition: transform .25s var(--bn-spring), background .2s;
+}
+[data-theme^="kept"] :is(.v2-modal-close, .v2-modal-back):active { transform: scale(.92); }
+[data-theme^="kept"] :is(.v2-modal-close, .v2-modal-back):hover { background: var(--bn-fill2); }
+@media (max-width: 767px) {
+  [data-theme^="kept"] .v2-modal-header { padding: calc(66px + env(safe-area-inset-top)) 16px 10px; }
+  [data-theme^="kept"] .v2-modal-body { padding: 8px 16px calc(24px + env(safe-area-inset-bottom)); }
+  [data-theme^="kept"] .v2-modal-back {
+    top: calc(12px + env(safe-area-inset-top));
+    border-radius: 50%;
+    border: 1px solid var(--bn-line);
+    background: var(--bn-glass);
+    -webkit-backdrop-filter: blur(14px); backdrop-filter: blur(14px);
+  }
+  [data-theme^="kept"] .v2-modal-title { font-size: 30px; }
+  [data-theme^="kept"] .v2-modal::before {
+    height: calc(68px + env(safe-area-inset-top));
+    background: color-mix(in srgb, var(--bm-bg) 70%, transparent);
+  }
+}
+@media (min-width: 768px) {
+  [data-theme^="kept"] .v2-modal-overlay { background: var(--bm-scrim); -webkit-backdrop-filter: blur(6px); backdrop-filter: blur(6px); }
+  [data-theme^="kept"] .v2-modal { box-shadow: var(--bm-shadow-pop); }
+}
+
+/* ── 2. Buttons ──────────────────────────────────────────────────────────── */
+/* Every button: one face, one corner, one press. */
+[data-theme^="kept"] :is(
+  .v2-settings-btn, .v2-edit-action, .v2-form-submit, .v2-package-action, .v2-package-toolbar-btn,
+  .v2-routine-action, .v2-routine-new-btn, .v2-reconcile-btn, .v2-suggestion-action, .v2-md-import-primary,
+  .v2-scan-secondary, .v2-pp-action, .v2-card-action, .v2-pv-action, .v2-pv-create, .v2-confirm-btn,
+  .v2-ttt-btn, .v2-snooze-confirm, .v2-snooze-custom-toggle, .v2-adviser-btn, .v2-adviser-history-btn,
+  .v2-adviser-tool-btn, .v2-notes-add-btn, .v2-growth-add-btn, .v2-lists-add-btn, .v2-labels-add,
+  .v2-done-load-more, .v2-done-reopen, .v2-notif-markall, .v2-activity-clear, .v2-activity-restore,
+  .v2-activity-pending-clear, .v2-empty-cta, .v2-update-reload, .v2-error-boundary-primary,
+  .v2-error-boundary-secondary, .v2-toast-undo, .v2-toast-reopen, .v2-integrations-toggle-btn,
+  .v2-edit-checklist-add, .v2-edit-routine-confirm, .v2-edit-routine-cancel, .v2-edit-notion-cancel,
+  .v2-whatnow-capacity-btn, .v2-thx-btn, .v2-lists-clear, .v2-lists-link-unlink,
+  .attach-viewer-btn, .login-btn, .conn-btn, .conn-cancel, .wb-edit-more
+) {
+  border-radius: var(--bn-r-ctl);
+  border: 0;
+  background: var(--bn-fill);
+  color: var(--bm-text);
+  font-family: var(--v2-font-body);
+  font-weight: 570;
+  letter-spacing: -0.012em;
+  text-transform: none;
+  box-shadow: none;
+  transition: transform .25s var(--bn-spring), background .2s, opacity .2s;
+}
+[data-theme^="kept"] :is(
+  .v2-settings-btn, .v2-edit-action, .v2-package-action, .v2-package-toolbar-btn, .v2-routine-action,
+  .v2-reconcile-btn, .v2-suggestion-action, .v2-pp-action, .v2-card-action, .v2-pv-action, .v2-confirm-btn,
+  .v2-ttt-btn, .v2-adviser-btn, .v2-adviser-history-btn, .v2-adviser-tool-btn, .v2-done-load-more,
+  .v2-notif-markall, .v2-activity-clear, .v2-activity-restore, .v2-empty-cta, .v2-error-boundary-secondary,
+  .v2-toast-undo, .v2-toast-reopen, .v2-scan-secondary, .attach-viewer-btn, .conn-cancel, .wb-edit-more,
+  .v2-whatnow-capacity-btn, .v2-thx-btn, .v2-integrations-toggle-btn
+):hover { background: var(--bn-fill2); }
+[data-theme^="kept"] :is(
+  .v2-settings-btn, .v2-edit-action, .v2-form-submit, .v2-package-action, .v2-package-toolbar-btn,
+  .v2-routine-action, .v2-reconcile-btn, .v2-suggestion-action, .v2-md-import-primary, .v2-pp-action,
+  .v2-card-action, .v2-pv-action, .v2-pv-create, .v2-confirm-btn, .v2-ttt-btn, .v2-snooze-confirm,
+  .v2-adviser-btn, .v2-notes-add-btn, .v2-growth-add-btn, .v2-lists-add-btn, .v2-empty-cta,
+  .v2-update-reload, .v2-error-boundary-primary, .v2-error-boundary-secondary, .login-btn, .conn-btn,
+  .conn-cancel, .attach-viewer-btn, .v2-whatnow-capacity-btn
+):active { transform: scale(.97); }
+[data-theme^="kept"] :is(.v2-settings-btn, .v2-edit-action, .v2-form-submit, .v2-package-action, .v2-routine-action, .v2-adviser-btn, .v2-pv-create, .login-btn, .conn-btn, .v2-notes-add-btn, .v2-growth-add-btn, .v2-lists-add-btn, .v2-md-import-primary, .v2-snooze-confirm):disabled {
+  opacity: .42; cursor: default; transform: none;
+}
+
+/* The one action a screen is for: black, like Done on a card. */
+[data-theme^="kept"] :is(
+  .v2-form-submit, .v2-edit-action-primary, .v2-package-toolbar-btn-primary, .v2-routine-action-primary,
+  .v2-routine-new-btn, .v2-reconcile-btn-primary, .v2-suggestion-action-primary, .v2-md-import-primary,
+  .v2-pp-action-primary, .v2-card-action-primary, .v2-pv-create, .v2-confirm-btn-primary, .v2-snooze-confirm,
+  .v2-adviser-btn-primary, .v2-adviser-history-btn-primary, .v2-adviser-tool-btn-primary, .v2-notes-add-btn,
+  .v2-growth-add-btn, .v2-lists-add-btn, .v2-empty-cta, .v2-update-reload, .v2-error-boundary-primary,
+  .login-btn, .conn-btn, .v2-edit-routine-confirm
+),
+[data-theme^="kept"] :is(
+  .v2-form-submit, .v2-edit-action-primary, .v2-package-toolbar-btn-primary, .v2-routine-action-primary,
+  .v2-reconcile-btn-primary, .v2-suggestion-action-primary, .v2-md-import-primary, .v2-pp-action-primary,
+  .v2-card-action-primary, .v2-pv-create, .v2-confirm-btn-primary, .v2-snooze-confirm, .v2-adviser-btn-primary,
+  .v2-adviser-history-btn-primary, .v2-adviser-tool-btn-primary, .v2-notes-add-btn, .v2-growth-add-btn,
+  .v2-lists-add-btn, .v2-empty-cta, .v2-update-reload, .v2-error-boundary-primary, .login-btn, .conn-btn
+):hover {
+  background: var(--bn-inv);
+  color: var(--bn-inv-ink);
+  font-weight: 600;
+  box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14);
+  filter: none;
+}
+/* Full-width actions at the foot of a form or a page. */
+[data-theme^="kept"] :is(.v2-form-submit, .login-btn, .conn-btn, .conn-cancel, .v2-update-reload, .v2-error-boundary-primary, .v2-error-boundary-secondary) {
+  height: 52px; min-height: 52px;
+  border-radius: 18px;
+  font-size: 15.5px; letter-spacing: -0.015em;
+}
+
+/* Things that destroy: red ink on a red wash, never a black button. */
+[data-theme^="kept"] :is(
+  .v2-settings-btn-danger, .v2-edit-action-danger, .v2-package-action-danger, .v2-routine-action-danger,
+  .v2-suggestion-action-danger, .v2-confirm-btn-danger, .v2-edit-action-confirm-yes,
+  .v2-package-action-confirm-yes, .v2-routine-action-confirm-yes, .v2-lists-link-unlink, .wb-edit-delete,
+  .v2-edit-checklist-delete, .v2-edit-confirm-delete
+),
+[data-theme^="kept"] :is(.v2-settings-btn-danger, .v2-edit-action-danger, .v2-package-action-danger, .v2-routine-action-danger, .v2-suggestion-action-danger, .v2-confirm-btn-danger):hover {
+  background: color-mix(in srgb, var(--bm-danger) 11%, transparent);
+  border-color: transparent;
+  color: var(--bm-danger);
+}
+[data-theme^="kept"] .v2-settings-btn-danger-strong,
+[data-theme^="kept"] .v2-settings-btn-danger-strong:hover { background: var(--bm-danger); color: var(--bm-on-ember); }
+
+/* Round icon buttons. */
+[data-theme^="kept"] :is(
+  .v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn,
+  .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close,
+  .v2-smart-search-clear, .v2-form-date-clear, .v2-routine-time-clear, .v2-edit-connection-unlink,
+  .v2-set-row-info-btn
+) {
+  border-radius: 50%;
+  border: 0;
+  background: var(--bn-fill);
+  color: var(--bn-ink2);
+  transition: transform .25s var(--bn-spring), background .2s, color .2s;
+}
+[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close):active { transform: scale(.9); }
+[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back):hover { background: var(--bn-fill2); color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-notes-icon-btn-danger, .v2-labels-icon-btn-danger, .v2-growth-icon-btn-danger, .v2-adviser-chat-icon-btn-danger):hover,
+[data-theme^="kept"] .v2-labels-icon-btn-confirm { background: color-mix(in srgb, var(--bm-danger) 12%, transparent); color: var(--bm-danger); }
+[data-theme^="kept"] .wb-icon-btn.is-active { background: var(--bn-inv); color: var(--bn-inv-ink); }
+
+/* Text links. */
+[data-theme^="kept"] :is(.v2-adviser-link, .v2-settings-inline-link, .login-alt-link, .v2-suggestion-scan-link, .v2-header-today-link) {
+  color: var(--bn-coral-ink);
+  font-weight: 570;
+  text-underline-offset: 3px;
+}
+
+/* ── 3. Fields ───────────────────────────────────────────────────────────── */
+[data-theme^="kept"] :is(
+  .v2-form-input, .v2-form-textarea, .v2-edit-duration-input, .v2-edit-checklist-add-input,
+  .v2-edit-comment-input-row input, .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
+  .v2-labels-name, .v2-snooze-input, .v2-notes-add-input, .v2-notes-edit-input, .v2-growth-add-input,
+  .v2-growth-edit-input, .v2-reframe-input, .v2-notif-card-freq-input, .v2-kanban-add-input,
+  .login-input, .conn-input, .wb-edit-notes, .wb-edit-sub-input, .wb-edit-date
+) {
+  background: var(--bn-fill);
+  border: 1px solid transparent;
+  border-radius: var(--bn-r-ctl);
+  color: var(--bm-text);
+  font-family: var(--v2-font-body);
+  letter-spacing: -0.008em;
+  box-shadow: none;
+  transition: background .2s, border-color .2s;
+}
+[data-theme^="kept"] :is(
+  .v2-form-input, .v2-form-textarea, .v2-edit-duration-input, .v2-edit-checklist-add-input,
+  .v2-edit-comment-input-row input, .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
+  .v2-labels-name, .v2-snooze-input, .v2-notes-add-input, .v2-notes-edit-input, .v2-growth-add-input,
+  .v2-growth-edit-input, .v2-reframe-input, .v2-notif-card-freq-input, .login-input, .conn-input,
+  .wb-edit-notes, .wb-edit-sub-input, .wb-edit-date
+):focus {
+  outline: none;
+  background: var(--bm-card);
+  border-color: var(--bm-hairline-strong);
+  box-shadow: 0 0 0 3px var(--bn-fill);
+}
+[data-theme^="kept"] :is(.v2-form-input, .v2-form-textarea, .v2-smart-search-input, .v2-lists-add-input, .v2-notes-add-input, .v2-growth-add-input, .login-input, .conn-input, .wb-edit-notes)::placeholder { color: var(--bn-ink3); opacity: .8; }
+/* A field that sits on a white card needs no second white: keep it filled. */
+[data-theme^="kept"] select.v2-form-input { padding-right: 34px; }
+/* The big title field at the head of an editor: text on the page, no box. */
+[data-theme^="kept"] :is(.v2-form-title, .wb-edit-title),
+[data-theme^="kept"] :is(.v2-form-title, .wb-edit-title):focus {
+  background: transparent;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  padding: 4px 2px 8px;
+  font: 620 24px/1.2 var(--v2-font-display);
+  letter-spacing: -0.03em;
+  color: var(--bm-text);
+}
+[data-theme^="kept"] :is(.v2-form-title, .wb-edit-title)::placeholder { color: var(--bn-ink3); opacity: .7; }
+[data-theme^="kept"] .v2-form-label {
+  font: 600 13px/1.2 var(--v2-font-body);
+  letter-spacing: -0.008em;
+  text-transform: none;
+  color: var(--bn-ink2);
+  margin-bottom: 9px;
+}
+/* Native ticks and radios take the app's colour. */
+[data-theme^="kept"] :is(.v2-modal, .bm-sheet, .bm-shell, .v2-settings-confirm, .v2-confirm) input:is([type="checkbox"], [type="radio"]) { accent-color: var(--bn-inv); }
+
+/* ── 4. Chips and pills ──────────────────────────────────────────────────── */
+[data-theme^="kept"] :is(
+  .v2-form-seg, .v2-form-energy-pill, .v2-form-label-pill, .v2-edit-add-pill, .v2-edit-connection-pill,
+  .v2-edit-knowledge-chip, .v2-edit-blocker-chip, .v2-growth-chip, .v2-tagsug-chip, .v2-settings-filter,
+  .v2-lists-sort-btn, .v2-form-scan-pill, .v2-form-pri-toggle, .v2-form-toggle, .wb-edit-chip, .wb-edit-opt,
+  .v2-pv-pinned-chip, .v2-pv-visibility-toggle, .v2-lists-sources-toggle, .v2-suggestion-samples-toggle
+) {
+  background: var(--bn-fill);
+  border: 0;
+  border-radius: 999px;
+  color: var(--bn-ink2);
+  font-family: var(--v2-font-body);
+  font-weight: 570;
+  letter-spacing: -0.01em;
+  text-transform: none;
+  box-shadow: none;
+  transition: transform .25s var(--bn-spring), background .2s, color .2s;
+}
+[data-theme^="kept"] :is(.v2-form-seg, .v2-form-energy-pill, .v2-form-label-pill, .v2-edit-add-pill, .v2-settings-filter, .v2-lists-sort-btn, .v2-form-pri-toggle, .v2-form-toggle, .wb-edit-chip, .wb-edit-opt):active { transform: scale(.95); }
+/* Chosen: the black pill, in every family. Several of the older rules force
+ * their colour with !important, so this does too. */
+[data-theme^="kept"] :is(
+  .v2-form-seg-active, .v2-form-energy-pill-active, .v2-form-label-pill-active, .v2-settings-filter-active,
+  .v2-lists-sort-btn-active, .v2-form-toggle-on, .v2-edit-blocker-chip-on, .v2-pv-action-active,
+  .v2-thx-btn-active, .wb-edit-opt.is-active, .v2-toolbar-pill-active
+) {
+  background: var(--bn-inv) !important;
+  border-color: transparent !important;
+  color: var(--bn-inv-ink) !important;
+}
+[data-theme^="kept"] .wb-edit-chip { color: var(--bm-text); padding: 10px 14px; }
+[data-theme^="kept"] .wb-edit-chip.is-open { background: var(--bn-inv); color: var(--bn-inv-ink); border: 0; box-shadow: none; }
+[data-theme^="kept"] .wb-edit-chip.is-open .wb-edit-chip-key { color: inherit; opacity: .7; }
+[data-theme^="kept"] .wb-edit-chip-key { color: var(--bn-ink3); font-weight: 540; }
+[data-theme^="kept"] .wb-edit-chip-val { font-weight: 620; }
+/* The small "ask the AI" pills. */
+[data-theme^="kept"] :is(.v2-form-ai-pill, .wb-edit-ai-pill) {
+  background: var(--bn-violet-tint);
+  color: var(--bn-violet-ink);
+  border: 0;
+  border-radius: 999px;
+  font-family: var(--v2-font-body);
+  font-weight: 570;
+  letter-spacing: -0.01em;
+}
+
+/* ── 5. Segmented controls ───────────────────────────────────────────────── */
+/* A grey track with one white thumb: the Task | Reminder | Note control. */
+[data-theme^="kept"] :is(.v2-settings-segment, .v2-analytics-range, .v2-analytics-metric, .v2-analytics-tabs, .v2-form-mode-segmented) {
+  display: flex;
+  gap: 2px;
+  padding: 3px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bn-fill);
+}
+[data-theme^="kept"] :is(.v2-settings-segment-btn, .v2-analytics-range-btn, .v2-analytics-metric-btn, .v2-analytics-tab, .v2-form-mode-segmented .v2-form-seg) {
+  flex: 1 1 0;
+  border: 0;
+  border-radius: 999px;
+  background: transparent;
+  color: var(--bn-ink2);
+  font: 570 13.5px/1 var(--v2-font-body);
+  letter-spacing: -0.01em;
+  text-transform: none;
+  padding: 9px 10px;
+  white-space: nowrap;
+  box-shadow: none;
+  transition: background .2s, color .2s;
+}
+[data-theme^="kept"] :is(.v2-settings-segment-btn-active, .v2-analytics-range-btn-active, .v2-analytics-metric-btn-active, .v2-analytics-tab-active, .v2-form-mode-segmented .v2-form-seg-active) {
+  background: var(--bm-card) !important;
+  color: var(--bm-text) !important;
+  box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--bn-line);
+}
+
+/* ── 6. Switches ─────────────────────────────────────────────────────────── */
+[data-theme^="kept"] .v2-settings-toggle-track { width: 46px; height: 28px; background: var(--bn-fill2); }
+[data-theme^="kept"] .v2-settings-toggle-thumb { width: 22px; height: 22px; background: #fff; box-shadow: 0 1px 3px rgba(0, 0, 0, .25); }
+[data-theme^="kept"] .v2-settings-toggle input:checked + .v2-settings-toggle-track { background: var(--bn-coral); }
+
+/* ── 7. Cards, groups and rows ───────────────────────────────────────────── */
+[data-theme^="kept"] :is(
+  .v2-form-section:not(.v2-form-section-compact), .v2-form-row, .v2-form-disclosure, .v2-settings-block,
+  .v2-settings-form:has(> .v2-settings-row), .v2-analytics-section, .v2-analytics-summary, .v2-notif-card,
+  .v2-settings-logs-stream
+) {
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: var(--bn-r-card);
+  box-shadow: var(--bm-shadow);
+}
+[data-theme^="kept"] :is(.v2-form-section:not(.v2-form-section-compact), .v2-form-row) { padding: 15px 16px; }
+[data-theme^="kept"] .v2-form-disclosure { padding: 0 16px; }
+[data-theme^="kept"] :is(.v2-settings-block, .v2-analytics-section, .v2-analytics-summary) { padding: 18px 16px; }
+
+/* ── 8. Small dialogs that draw their own overlay ────────────────────────── */
+[data-theme^="kept"] :is(.v2-confirm-overlay, .v2-settings-confirm-overlay, .v2-reconcile-overlay, .v2-ttt-overlay, .v2-update-overlay, .attach-viewer-overlay) {
+  background: var(--bm-scrim);
+  -webkit-backdrop-filter: blur(8px); backdrop-filter: blur(8px);
+}
+[data-theme^="kept"] :is(.v2-confirm, .v2-settings-confirm, .v2-reconcile, .v2-ttt-modal, .v2-update-modal) {
+  background: var(--bm-card);
+  color: var(--bm-text);
+  border: 1px solid var(--bm-hairline);
+  border-radius: var(--bn-r-sheet);
+  box-shadow: var(--bm-shadow-pop);
+  font-family: var(--v2-font-body);
+}
+[data-theme^="kept"] :is(.v2-confirm-title, .v2-settings-confirm-title) {
+  font: 620 20px/1.2 var(--v2-font-display);
+  letter-spacing: -0.03em;
+  color: var(--bm-text);
+}
+[data-theme^="kept"] :is(.v2-confirm-body, .v2-settings-confirm-message) { font-size: 14.5px; line-height: 1.45; color: var(--bn-ink2); }
+[data-theme^="kept"] :is(.v2-confirm-btn, .v2-settings-confirm-actions .v2-settings-btn, .v2-reconcile-btn, .v2-ttt-btn) { height: 48px; padding: 0 18px; font-size: 15px; }
+
+/* ── 9. Empty states ─────────────────────────────────────────────────────── */
+[data-theme^="kept"] .v2-empty-icon { background: var(--bn-fill); border: 0; color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-empty-title { font: 620 21px/1.2 var(--v2-font-display); letter-spacing: -0.03em; }
+[data-theme^="kept"] .v2-empty-body { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-empty-cta { height: 44px; padding: 0 20px; }
+
+/* ── 10. The autosave pill ───────────────────────────────────────────────── */
+[data-theme^="kept"] .v2-autosave-pill { background: var(--bn-fill); border: 0; color: var(--bn-ink3); font-weight: 570; letter-spacing: -0.005em; }
+[data-theme^="kept"] .v2-autosave-pill-saved { background: var(--bn-teal-tint); color: var(--bn-teal-ink); }
