@@ -116,42 +116,67 @@ function Card({ card, pos, leaving, go }) {
   const d = describe(card, go)
   const drag = useRef(null)
   const front = pos === 0 && !leaving
+  const [ticked, setTicked] = useState(() => new Set())
+  const deckOf = (el) => el.parentElement
   const down = (e) => {
     if (!front || e.target.closest('button')) return
-    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, el: e.currentTarget, on: false, dx: 0 }
+    drag.current = { x: e.clientX, y: e.clientY, id: e.pointerId, el: e.currentTarget, on: false, dx: 0, vx: 0, lastX: e.clientX, lastT: e.timeStamp }
   }
   const move = (e) => {
     const g = drag.current
     if (!g) return
     const dx = e.clientX - g.x
     if (!g.on) {
-      if (Math.abs(dx) < 12 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return
+      if (Math.abs(dx) < 10 || Math.abs(dx) < Math.abs(e.clientY - g.y)) return
       g.on = true
       g.el.setPointerCapture?.(g.id)
       g.el.classList.add('is-drag')
+      deckOf(g.el).classList.add('is-swiping')
     }
+    const dt = e.timeStamp - g.lastT
+    if (dt > 0) g.vx = 0.7 * ((e.clientX - g.lastX) / dt) + 0.3 * g.vx
+    g.lastX = e.clientX; g.lastT = e.timeStamp
     g.dx = dx
-    g.el.style.transform = `translateX(${dx}px) rotate(${dx / 24}deg)`
+    g.el.style.transform = `translate(${dx}px, ${Math.abs(dx) * -0.04}px) rotate(${dx / 22}deg)`
     g.el.style.setProperty('--bn-pull', String(dx / 90))
+    deckOf(g.el).style.setProperty('--bn-p', String(Math.min(1, Math.abs(dx) / 150)))
   }
   const up = () => {
     const g = drag.current
     drag.current = null
     if (!g?.on) return
+    const deck = deckOf(g.el)
+    // Far enough, or a quick flick: it goes. The flight starts from where the
+    // card is, so the drag's own transform stays until the flight has read it.
+    const right = g.dx > 90 || (g.vx > 0.55 && g.dx > 24)
+    const left = g.dx < -90 || (g.vx < -0.55 && g.dx < -24)
+    go.swipe.current = true
+    if (right) d.right.run()
+    else if (left) go.throwIt(card)
+    go.swipe.current = false
     g.el.classList.remove('is-drag')
+    deck.classList.remove('is-swiping')
     g.el.style.transform = ''
     g.el.style.removeProperty('--bn-pull')
-    if (g.dx > 90) d.right.run()
-    else if (g.dx < -90) go.throwIt(card)
+    // If it didn't go, everything eases back. If it did, the deck resets
+    // `--bn-p` once the cards behind have their new places (NowHome).
+    if (!go.isLeaving(card.id)) deck.style.setProperty('--bn-p', '0')
+  }
+  // A tick shows for a moment before the item goes.
+  const tick = (t) => {
+    if (ticked.has(t.id)) return
+    setTicked(s => new Set(s).add(t.id))
+    setTimeout(() => go.complete(t), 240)
   }
   const chips = (d.chips || []).filter(Boolean)
   const steps = d.play ? d.play.steps : []
   const at = Math.max(0, steps.findIndex(s => s.state === 'now') - 1)
   const shown = steps.slice(at, at + 5)
   return (
-    <article className={`bn-card bn-l-${card.lane}${leaving ? ` is-${leaving}` : ''}`} data-pos={leaving ? 0 : pos} data-card={card.id} data-kind={card.kind}
+    <article className={`bn-card bn-l-${card.lane}${leaving ? ' is-leaving' : ''}`} data-pos={leaving ? 0 : pos} data-card={card.id} data-kind={card.kind}
       style={{ zIndex: leaving ? 20 : 10 - pos }} aria-hidden={!front}
-      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}>
+      onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
+      onTouchMove={e => { if (drag.current?.on) e.stopPropagation() }}>
       <span className="bn-stamp" aria-hidden="true">{d.right.label}</span>
       <span className="bn-stamp is-left" aria-hidden="true">Tomorrow</span>
       <div className="bn-tag">
@@ -183,8 +208,8 @@ function Card({ card, pos, leaving, go }) {
         {d.ticks && (
           <ul className="bn-ticks">
             {d.ticks.map(t => (
-              <li key={t.id}>
-                <button className="bn-tick" onClick={() => go.complete(t)} aria-label={`Catch it: ${t.title}`} tabIndex={front ? 0 : -1} />
+              <li key={t.id} className={ticked.has(t.id) ? 'is-ticked' : ''}>
+                <button className="bn-tick" onClick={() => tick(t)} aria-label={`Catch it: ${t.title}`} tabIndex={front ? 0 : -1} />
                 <span>{t.title}</span>
               </li>
             ))}
@@ -257,16 +282,48 @@ export default function NowHome({
   const clear = deck.length === 0
   useEffect(() => { onMood?.(clear ? 'clear' : 'yours') }, [clear, onMood])
 
-  // A card leaves with a short flight, then the thing itself happens. It stays
-  // hidden for a few seconds so a slow save can't flash it back.
+  // A card leaves in one movement from wherever it is (BOOM-83): the same
+  // element, animated by script, then the thing itself happens. Each card
+  // flies on its own, so a quick second tap lands on the next one.
+  const deckRef = useRef(null)
+  const swipe = useRef(false)
+  const leavingRef = useRef(leaving)
+  leavingRef.current = leaving
   const fly = (c, how, after) => {
-    // Each card flies on its own, so a quick second tap lands on the next one.
-    if (leaving[c.id]) return
+    if (leavingRef.current[c.id]) return
+    const swiped = swipe.current
+    const el = [...(deckRef.current?.querySelectorAll('.bn-card') || [])].find(x => x.dataset.card === String(c.id))
+    leavingRef.current = { ...leavingRef.current, [c.id]: how }
     setLeaving(l => ({ ...l, [c.id]: how }))
-    setTimeout(() => { after(); setLeaving(l => { const n = { ...l }; delete n[c.id]; return n }) }, how === 'thrown' ? 620 : 380)
+    let ended = false
+    const end = () => {
+      if (ended) return
+      ended = true
+      after()
+      setLeaving(l => { const n = { ...l }; delete n[c.id]; return n })
+    }
+    if (!el?.animate) { setTimeout(end, 0); return }
+    const calm = window.matchMedia?.('(prefers-reduced-motion: reduce)').matches
+    const at = getComputedStyle(el).transform
+    const from = { transform: at && at !== 'none' ? at : 'translate(0px, 0px)', opacity: 1 }
+    const frames = how === 'thrown'
+      ? (swiped
+        ? [from, { transform: 'translate(-150%, -18%) rotate(-38deg) scale(.5)', opacity: 0 }]
+        : [from,
+          { offset: 0.16, transform: 'translate(5%, 1%) rotate(4deg) scale(.985)', opacity: 1, easing: 'cubic-bezier(.4, 0, .6, 1)' },
+          { offset: 0.62, transform: 'translate(-58%, -36%) rotate(-24deg) scale(.7)', opacity: 1 },
+          { transform: 'translate(-155%, -12%) rotate(-56deg) scale(.42)', opacity: 0 }])
+      : [from, { offset: 0.7, opacity: 1 }, { transform: 'translate(128%, -5%) rotate(13deg)', opacity: 0 }]
+    const duration = calm ? 1 : swiped ? 260 : how === 'thrown' ? 600 : 380
+    const anim = el.animate(frames, { duration, easing: swiped ? 'cubic-bezier(.2, .6, .4, 1)' : 'cubic-bezier(.45, 0, .7, 1)', fill: 'forwards' })
+    anim.finished.then(end, end)
+    setTimeout(end, duration + 400)   // a paused page must not strand the card
   }
+  // The cards behind have their new places: the drag's progress is spent.
+  useEffect(() => { deckRef.current?.style.setProperty('--bn-p', '0') }, [leaving])
   const go = {
-    todayKey,
+    todayKey, swipe,
+    isLeaving: (id) => !!leavingRef.current[id],
     open: (t) => onOpenTask?.(t),
     openLoop: (r) => onEditLoop?.(r),
     complete: (t) => onCompleteTask?.(t),
@@ -379,7 +436,7 @@ export default function NowHome({
           <p className="bn-date">{now.toLocaleDateString('en-US', { weekday: 'long', month: 'short', day: 'numeric' })}</p>
           {m.allDayToday?.length > 0 && <p className="bn-allday">{m.allDayToday.map(e => e.title).join(' · ')}</p>}
           <h1 className="bn-brief" data-now="brief">
-            <em>{headline.lead}</em>{headline.tail}
+            <em key={headline.lead} className="bn-roll">{headline.lead}</em>{headline.tail}
             <span>{clear ? (moving > 0 ? ' The rest is moving without you.' : ' Anything you throw in comes back when it matters.') : (moving > 0 ? ' The rest is moving without you.' : '')}</span>
           </h1>
 
@@ -390,15 +447,18 @@ export default function NowHome({
           )}
           <div className="bm-t2 bn-embed"><TodayAlarm /></div>
 
-          <div className="bn-deck" data-now="deck">
+          <div className="bn-deck" data-now="deck" ref={deckRef}>
             {clear && flying.length === 0 && (
               <div className="bn-empty">
                 <b>Nothing needs you right now.</b>
                 <span>Anything you throw in comes back when it matters.</span>
               </div>
             )}
-            {[...stack].reverse().map(c => <Card key={cardKey(c)} card={c} pos={stack.indexOf(c)} go={go} />)}
-            {flying.map(c => <Card key={cardKey(c)} card={c} pos={0} leaving={leaving[c.id]} go={go} />)}
+            {/* One list in the model's own order, so a card is never moved or
+                rebuilt in the page while it is animating. */}
+            {home.deck.filter(c => leaving[c.id] || stack.includes(c)).map(c => (
+              <Card key={cardKey(c)} card={c} pos={leaving[c.id] ? 0 : stack.indexOf(c)} leaving={leaving[c.id]} go={go} />
+            ))}
           </div>
           <div className="bn-hint">
             <span>{deck.length > 1 ? `${deck.length - 1} behind this one` : deck.length === 1 ? 'Swipe right when it’s done, left for tomorrow' : ''}</span>

@@ -4,6 +4,14 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-29
+
+- fix(home): cards move in one piece, and the Throw sheet gets the new look [M]
+  - BOOM-83. The owner, after trying the home screen: "The card animation is not fluid and the throw modal got no love at all."
+  - **Cards.** A leaving card was drawn from a second list, so React rebuilt it already in its end state: **Done** made it vanish, and a swiped card jumped home first. A card is now one element from arrival to exit. It leaves by a script animation that starts from wherever it is, so a swipe carries on from the finger. While a card is dragged the cards behind come forward with it (`--bn-p`), a quick flick counts, a short drag settles back, new cards are dealt in from the back, a checklist tick shows before its item goes, and each swipe stamp sits on the side still on screen.
+  - **Throw sheet.** Opened from the phone app it wears the home screen's look (`skin="now"`): a floating card, the text as the main thing, one Task | Reminder | Note control, and a coral send button with the Throw mark. What it does is unchanged. The `--bn-` tokens are now also set on `.bn-skin` so the sheet has them on the tabs that still wear Kept. The desktop dialog is untouched.
+  - The browser suite gains a check with motion ON that watches one card frame by frame. Every earlier check ran with reduced motion, which is how a card that disappears in one frame passed. Not seen on an iPhone.
+
 ## 2026-12-28
 
 - feat(home): a new home screen, one thing at a time [L]

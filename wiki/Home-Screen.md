@@ -50,6 +50,19 @@ It is stored in `localStorage` under `boom_now_thrown` as today's date and a lis
 
 The one exception is the suggestion card. Its Not now uses the Today model's existing rule (`useNotNow`), which does sync, so the next suggestion can take its place.
 
+## How a card moves
+
+A card is one element from the moment it is dealt to the moment it is gone (BOOM-83). The first version drew a leaving card from a second list, so it was rebuilt already at its end state and simply vanished.
+
+- **Done** sends it off to the right; **Not now** throws it up and left in an arc. Both start from wherever the card is, so a swipe carries on from the finger.
+- While you drag, the cards behind come forward by the same amount. Past about a quarter of the card's width, or on a quick flick, it goes. Short of that it settles back.
+- Each card leaves on its own, so a second tap lands on the next card without waiting.
+- With Reduce Motion on, cards change places without the flight.
+
+## The Throw sheet
+
+Opened from the phone app, the Throw sheet wears this screen's look: a card that floats clear of the edges, the text as the main thing on it, Task | Reminder | Note as one control, and a coral send button carrying the Throw mark. What it does is unchanged (`src/kept/ThrowSheet.jsx` with `skin="now"`). The desktop dialog keeps its own look.
+
 ## Getting to everything else
 
 The home screen has no header bar and no tab bar. The grid button on the bottom line opens **Go to**: Tasks, Loops, Lists, Notebook, Projects, Packages, Quokka, Flight log, Activity, Board, More, Settings. Tasks, Loops and More bring the tab bar back; its first tab reads **Home** and returns here.
@@ -58,7 +71,7 @@ The home screen has no header bar and no tab bar. The grid button on the bottom 
 
 ## How it looks
 
-The home screen has its own look: a neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. Every class starts `bn-` and every token `--bn-`, set on the shell only while this screen is up, so nothing leaks into the other screens. The other screens still wear the Kept look.
+The home screen has its own look: a neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. Every class starts `bn-` and every token `--bn-`. The tokens are set on the shell while this screen is up and on anything marked `bn-skin` (the Throw sheet), so nothing leaks into the other screens. The other screens still wear the Kept look.
 
 ## Not built yet
 
@@ -69,4 +82,4 @@ The home screen has its own look: a neutral background, white cards, the Geist t
 
 ## Checked
 
-`scripts/nowBrowser.test.mjs` runs it in a real browser inside the real phone shell with every stylesheet loaded: it opens on any server and with none, every card kind does what its buttons say, a swipe completes, Not now leaves the task untouched and undoes, Everything and Go to reach everything, and nothing scrolls sideways. Not seen on an iPhone at the time of writing.
+`scripts/nowBrowser.test.mjs` runs it in a real browser inside the real phone shell with every stylesheet loaded: it opens on any server and with none, every card kind does what its buttons say, a swipe completes, Not now leaves the task untouched and undoes, Everything and Go to reach everything, the Throw sheet wears the new look and still throws, and nothing scrolls sideways. One check runs with motion on and watches a card frame by frame as it leaves. Not seen on an iPhone at the time of writing.
