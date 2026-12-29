@@ -6,6 +6,8 @@
 
 **Verified:** 815 tests; the home and board browser suites in the real shell with every stylesheet loaded; the built app against a local server in light and dark. **Not verified:** on an iPhone.
 
+**Fixed after the owner's first try (BOOM-83, 2026-12-29):** cards now leave in one movement and follow the finger, and the Throw sheet wears the new look. On `dev`.
+
 **Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence, the new look on the other screens.
 
 ## New direction: one front door (2026-12-27)

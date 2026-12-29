@@ -1,9 +1,10 @@
 /* The home screen (BOOM-82). Every class here starts `bn-`: the app loads all
  * its stylesheets at once, and a shared class name laid the board out
  * sideways once already (see wiki/Board.md). Tokens are `--bn-*` and live on
- * the shell while this screen is up (`.bm-shell.bn-on`), so nothing leaks
- * into the screens that still wear the Kept look. */
-.bm-shell.bn-on {
+ * the shell while this screen is up (`.bm-shell.bn-on`) and on anything that
+ * wears the skin (`.bn-skin`, the Throw sheet), so nothing leaks into the
+ * screens that still wear the Kept look. */
+.bm-shell.bn-on, .bn-skin {
   --bn-bg: #F3F3F0; --bn-card: #FFFFFF; --bn-ink: #121212; --bn-ink2: #55554F; --bn-ink3: #8E8E87;
   --bn-line: rgba(18, 18, 14, .08); --bn-fill: rgba(18, 18, 14, .05); --bn-fill2: rgba(18, 18, 14, .09);
   --bn-shadow: 0 1px 1px rgba(18, 18, 14, .03), 0 18px 40px -22px rgba(18, 18, 14, .28);
@@ -14,12 +15,14 @@
   --bn-teal: #0AA587; --bn-teal-ink: #087A64; --bn-teal-tint: rgba(10, 165, 135, .12);
   --bn-b1: #FFB199; --bn-b2: #FFD7A8; --bn-b3: #FFC2D4; --bn-c1: #A9E8D6; --bn-c2: #B9DCFF; --bn-c3: #D9F3C0; --bn-bloom: .85;
   --bn-ease: cubic-bezier(.22, 1, .36, 1); --bn-spring: cubic-bezier(.34, 1.56, .64, 1);
+}
+.bm-shell.bn-on {
   --bm-header-h: 0px;
   background: var(--bn-bg);
   color: var(--bn-ink);
   font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
 }
-:root[data-theme="kept-dark"] .bm-shell.bn-on {
+:root[data-theme="kept-dark"] .bn-skin, :root[data-theme="kept-dark"] .bm-shell.bn-on {
   --bn-bg: #0A0A0B; --bn-card: #151517; --bn-ink: #F4F4F2; --bn-ink2: #A9A9A3; --bn-ink3: #72726C;
   --bn-line: rgba(255, 255, 255, .09); --bn-fill: rgba(255, 255, 255, .06); --bn-fill2: rgba(255, 255, 255, .11);
   --bn-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 50px -24px #000;
@@ -79,22 +82,34 @@
 .bn-brief em { font-style: normal; color: var(--bn-coral-ink); transition: color .6s; }
 .bn-clear .bn-brief em { color: var(--bn-teal-ink); }
 
-/* The deck: one thing at a time, the rest waiting behind it. */
-.bn-deck { position: relative; height: clamp(316px, 42vh, 368px); margin-top: 36px; }
+/* The deck: one thing at a time, the rest waiting behind it.
+ *
+ * Motion (BOOM-83). A card is ONE element from the moment it appears to the
+ * moment it is gone: it leaves by a script animation from wherever it is
+ * (NowHome.jsx `fly`), never by being rebuilt with an end state, which makes
+ * it blink out. `--bn-p` is how far the front card has been dragged, 0 to 1;
+ * the cards behind come forward with it. */
+.bn-deck { position: relative; height: clamp(316px, 42vh, 368px); margin-top: 36px; --bn-p: 0; }
 .bn-card {
   position: absolute; inset: 0; background: var(--bn-card); border: 1px solid var(--bn-line); border-radius: 30px; box-shadow: var(--bn-shadow);
   padding: 18px 18px 16px; display: flex; flex-direction: column; transform-origin: 50% 0; overflow: hidden;
-  transition: transform .55s var(--bn-ease), opacity .4s; touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  transition: transform .5s var(--bn-ease), opacity .4s var(--bn-ease); will-change: transform;
+  touch-action: pan-y; user-select: none; -webkit-user-select: none;
+  animation: bn-card-in .5s var(--bn-ease) backwards;
 }
-.bn-card[data-pos="1"] { transform: translateY(-14px) scale(.94); opacity: .75; }
-.bn-card[data-pos="2"] { transform: translateY(-27px) scale(.88); opacity: .45; }
-.bn-card:not([data-pos="0"]) { pointer-events: none; }
-.bn-card:not([data-pos="0"]) > * { opacity: 0; }
+@keyframes bn-card-in { from { opacity: 0; transform: translateY(-40px) scale(.8); } }
+.bn-card[data-pos="1"] { transform: translateY(calc(-14px + 14px * var(--bn-p))) scale(calc(.94 + .06 * var(--bn-p))); opacity: calc(.75 + .25 * var(--bn-p)); animation-delay: 50ms; }
+.bn-card[data-pos="2"] { transform: translateY(calc(-27px + 13px * var(--bn-p))) scale(calc(.88 + .06 * var(--bn-p))); opacity: calc(.45 + .3 * var(--bn-p)); animation-delay: 100ms; }
+.bn-card:not([data-pos="0"]), .bn-card.is-leaving { pointer-events: none; }
 .bn-card > * { transition: opacity .3s; }
-.bn-card.is-drag { transition: none; }
-.bn-card.is-done { transform: translate(120%, -24%) rotate(16deg) !important; opacity: 0 !important; z-index: 20 !important; }
-.bn-card.is-thrown { animation: bn-throw .75s cubic-bezier(.5, 0, .8, .5) both; z-index: 20 !important; }
-@keyframes bn-throw { 40% { transform: translate(-46%, -52%) rotate(-38deg) scale(.6); opacity: 1; } to { transform: translate(-150%, 6%) rotate(-140deg) scale(.25); opacity: 0; } }
+.bn-card[data-pos="1"] > :not(.bn-stamp) { opacity: var(--bn-p); }
+.bn-card[data-pos="2"] > :not(.bn-stamp) { opacity: 0; }
+/* While a finger is on the front card nothing eases: it all follows. */
+.bn-card.is-drag, .bn-deck.is-swiping .bn-card, .bn-deck.is-swiping .bn-card > * { transition: none; }
+.bn-ticks li.is-ticked span { color: var(--bn-ink3); text-decoration: line-through; transition: color .2s; }
+.bn-ticks li.is-ticked .bn-tick { background: var(--bn-coral); border-color: var(--bn-coral) !important; transform: scale(1.12); }
+.bn-roll { display: inline-block; animation: bn-roll .45s var(--bn-ease) both; }
+@keyframes bn-roll { from { opacity: 0; transform: translateY(.3em); } }
 .bn-tag { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; color: var(--ci); flex: none; }
 .bn-tag i { width: 8px; height: 8px; border-radius: 50%; background: var(--c); box-shadow: 0 0 0 4px var(--ct); }
 .bn-open { margin-left: auto; height: 30px; padding: 0 7px 0 11px !important; border-radius: 999px; background: var(--bn-fill) !important; color: var(--bn-ink2) !important; display: flex; align-items: center; gap: 2px; font-size: 12.5px; font-weight: 570; }
@@ -122,15 +137,16 @@
 .bn-play li.is-more::before { visibility: hidden; }
 .bn-ticks { margin: 0; padding: 0; list-style: none; }
 .bn-ticks li { display: flex; align-items: center; gap: 11px; padding: 6px 0; font-size: 15.5px; letter-spacing: -.01em; }
-.bn-tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bn-coral) 55%, transparent) !important; flex: none; transition: transform .35s var(--bn-spring); }
+.bn-tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bn-coral) 55%, transparent) !important; flex: none; transition: transform .35s var(--bn-spring), background .15s; }
 .bn-tick:active { transform: scale(.82); }
 .bn-acts { display: flex; gap: 8px; flex: none; margin-top: 12px; }
 .bn-btn { flex: 1; height: 52px; border-radius: 18px; font-weight: 600; font-size: 15.5px; letter-spacing: -.015em; background: var(--bn-fill) !important; transition: transform .25s var(--bn-spring); }
 .bn-btn.is-pri { background: var(--bn-inv) !important; color: var(--bn-inv-ink) !important; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14); }
-.bn-stamp { position: absolute; top: 18px; right: 18px; height: 34px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; font-weight: 650; font-size: 14px; opacity: 0; pointer-events: none; background: var(--bn-inv); color: var(--bn-inv-ink); z-index: 2; }
+/* Each stamp sits on the side of the card that is still on screen. */
+.bn-stamp { position: absolute; top: 16px; left: 16px; height: 34px; padding: 0 14px; border-radius: 999px; display: flex; align-items: center; font-weight: 650; font-size: 14px; opacity: 0; pointer-events: none; background: var(--bn-inv); color: var(--bn-inv-ink); z-index: 2; }
 .bn-card.is-drag .bn-stamp { opacity: max(0, min(1, var(--bn-pull, 0))); }
 .bn-card.is-drag .bn-stamp.is-left { opacity: max(0, min(1, calc(var(--bn-pull, 0) * -1))); }
-.bn-stamp.is-left { left: 18px; right: auto; background: var(--bn-coral); color: #fff; }
+.bn-stamp.is-left { left: auto; right: 16px; background: var(--bn-coral); color: #fff; }
 .bn-empty { position: absolute; inset: 0; border: 1.5px dashed var(--bn-fill2); border-radius: 30px; display: grid; place-content: center; text-align: center; gap: 6px; padding: 30px; animation: bn-in .6s var(--bn-ease) both; }
 .bn-empty b { font-size: 19px; font-weight: 620; letter-spacing: -.03em; }
 .bn-empty span { color: var(--bn-ink3); font-size: 14px; }
@@ -196,6 +212,62 @@
 .bn-srow-body small { font-size: 12.5px; color: var(--bn-ink3); }
 .bn-mini { height: 32px; padding: 0 12px !important; border-radius: 999px; background: var(--bn-fill) !important; font-size: 13px; font-weight: 570; flex: none; }
 .bn-mini.is-pri { background: var(--bn-inv) !important; color: var(--bn-inv-ink) !important; }
+
+/* The Throw sheet in this look (BOOM-83). ThrowSheet.jsx is unchanged in what
+ * it does; with `skin="now"` it wears these over its `bm-` styles. It floats
+ * clear of the screen's edges, the text is the main thing on it, and the send
+ * button is the Throw button. */
+.bn-throw-scrim.bm-sheet-backdrop { background: rgba(10, 10, 10, .36); backdrop-filter: blur(8px); -webkit-backdrop-filter: blur(8px); animation: bn-fade .25s ease both; }
+.bn-throw.bm-sheet {
+  width: auto; flex: 1; min-width: 0; margin: 0 10px calc(10px + env(safe-area-inset-bottom));
+  background: var(--bn-card); color: var(--bn-ink); border: 1px solid var(--bn-line); border-radius: 30px;
+  padding: 8px 14px 14px; box-shadow: 0 30px 70px -24px rgba(0, 0, 0, .55), 0 0 0 1px rgba(255, 255, 255, .04) inset;
+  font-family: 'Geist Variable', -apple-system, system-ui, sans-serif; -webkit-font-smoothing: antialiased;
+  animation: bn-throw-in .42s var(--bn-ease) both;
+}
+@keyframes bn-throw-in { from { transform: translateY(110%) scale(.96); opacity: .4; } }
+.bn-throw.bm-sheet.is-lifted { margin-bottom: 10px; padding-bottom: 14px; }
+/* A warm glow sits behind the top edge, the same one the home screen wears. */
+.bn-throw.bm-sheet::before {
+  content: ""; position: absolute; inset: -34px 10% auto; height: 80px; z-index: -1; pointer-events: none; opacity: .75; filter: blur(26px);
+  background: linear-gradient(90deg, var(--bn-b1), var(--bn-b2) 50%, var(--bn-b3));
+}
+.bn-throw .bm-grabber { width: 38px; height: 5px; border-radius: 3px; background: var(--bn-fill2); margin-bottom: 10px; }
+.bn-throw .bm-throw-mode-row { margin-bottom: 4px; gap: 8px; }
+.bn-throw .bm-sheet-title { font: 600 13px/1 'Geist Variable', system-ui, sans-serif; letter-spacing: 0; color: var(--bn-ink3); padding-left: 4px; }
+/* Task | Reminder | Note is one control, not three buttons. */
+.bn-throw .bm-throw-mode { gap: 2px; padding: 3px; border-radius: 999px; background: var(--bn-fill); align-items: center; }
+.bn-throw .bm-pick {
+  border: 0; border-radius: 999px; background: transparent; color: var(--bn-ink2);
+  font: 570 13px/1 'Geist Variable', system-ui, sans-serif; padding: 9px 14px; transition: background .2s, color .2s, transform .25s var(--bn-spring);
+}
+.bn-throw .bm-pick:active { transform: scale(.94); }
+.bn-throw .bm-throw-mode .bm-pick, .bn-throw .bm-throw-mode:has(.bm-throw-pin) .bm-pick:not(.bm-throw-pin) { padding: 7px 11px; font-size: 12.5px; }
+.bn-throw .bm-throw-mode .bm-pick.is-on { background: var(--bn-card); color: var(--bn-ink); box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--bn-line); }
+.bn-throw .bm-throw-mode .bm-throw-pin { padding: 7px 8px; }
+.bn-throw .bm-throw-mode .bm-throw-pin.is-on { background: var(--bn-coral-tint); color: var(--bn-coral-ink); box-shadow: none; }
+.bn-throw .bm-throw-input {
+  border: 0; border-radius: 0; background: transparent; color: var(--bn-ink); caret-color: var(--bn-coral);
+  font: 560 23px/1.25 'Geist Variable', system-ui, sans-serif; letter-spacing: -.03em; padding: 16px 4px 14px; margin: 0;
+}
+.bn-throw .bm-throw-input::placeholder { color: var(--bn-ink3); opacity: .75; }
+.bn-throw .bm-throw-input:focus { border: 0; }
+.bn-throw .bm-chip-row { gap: 6px; margin-bottom: 12px; }
+.bn-throw .bm-chip-row .bm-pick { background: var(--bn-fill); padding: 9px 13px; }
+.bn-throw .bm-chip-row .bm-pick.is-on { background: var(--bn-inv); color: var(--bn-inv-ink); }
+.bn-throw .bm-throw-when {
+  border: 0; border-radius: 14px; background: var(--bn-fill); color: var(--bn-ink); margin-bottom: 12px;
+  font: 570 14px/1.4 'Geist Variable', system-ui, sans-serif; padding: 10px 13px;
+}
+.bn-throw .bm-throw-actions { gap: 8px; align-items: center; }
+.bn-throw .bm-btn { border-radius: 18px; font: 600 15.5px/1 'Geist Variable', system-ui, sans-serif; letter-spacing: -.015em; transition: transform .25s var(--bn-spring), opacity .2s, background .2s; }
+.bn-throw .bm-btn:active { transform: scale(.96); }
+.bn-throw .bm-btn-fill {
+  height: 52px; order: 3; display: inline-flex; align-items: center; justify-content: center; gap: 8px;
+  background: var(--bn-coral); color: #fff; box-shadow: 0 12px 22px -10px rgba(240, 78, 35, .75), inset 0 1px 0 rgba(255, 255, 255, .22);
+}
+.bn-throw .bm-btn-fill:disabled { background: var(--bn-fill); color: var(--bn-ink3); box-shadow: none; opacity: 1; }
+.bn-throw .bm-btn-ghost { width: 52px; height: 52px; padding: 0; display: inline-grid; place-items: center; border: 0; background: var(--bn-fill); color: var(--bn-ink2); flex: none; }
 
 @media (prefers-reduced-motion: reduce) {
   .bn-home *, .bn-sheet, .bn-scrim, .bn-line * { animation-duration: .01ms !important; transition-duration: .01ms !important; }

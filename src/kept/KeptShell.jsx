@@ -167,6 +167,7 @@ export default function KeptShell({
         <KeptNav active={tab} home={home} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} />
       )}
       <ThrowSheet
+        skin="now"
         open={throwOpen}
         onClose={() => setThrowOpen(false)}
         onThrow={onThrow}

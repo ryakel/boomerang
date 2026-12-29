@@ -36,7 +36,9 @@ function resolve(id) {
 // SHAPE of the capture, not a different kind of record. And a reminder with no
 // due date lands on Today: TodayView reads remind_at as the day when there is
 // no due date, so nothing here needs to set one.
-export default function ThrowSheet({ open, onClose, onThrow, onThrowNote, onMoreOptions, onScanSchedule }) {
+// skin="now": the phone shell's new look (src/kept/now/now.css). Same sheet,
+// same behaviour; the desktop dialog leaves it off.
+export default function ThrowSheet({ open, onClose, onThrow, onThrowNote, onMoreOptions, onScanSchedule, skin }) {
   const [title, setTitle] = useState('')
   const [dateId, setDateId] = useState('none')
   const [mode, setMode] = useState('task')
@@ -165,9 +167,9 @@ export default function ThrowSheet({ open, onClose, onThrow, onThrowNote, onMore
   const ACTIONS = { task: 'Throw it', reminder: 'Set it', note: 'Leave it' }
 
   return (
-    <div className="bm-sheet-backdrop" onClick={closeAndBlur}>
+    <div className={`bm-sheet-backdrop${skin === 'now' ? ' bn-skin bn-throw-scrim' : ''}`} onClick={closeAndBlur}>
       <div
-        className={`bm-sheet${lifted ? ' is-lifted' : ''}`}
+        className={`bm-sheet${lifted ? ' is-lifted' : ''}${skin === 'now' ? ' bn-throw' : ''}`}
         ref={sheetRef}
         onClick={e => e.stopPropagation()}
       >
@@ -229,6 +231,13 @@ export default function ThrowSheet({ open, onClose, onThrow, onThrowNote, onMore
         <div className="bm-throw-actions">
           <button className="bm-btn bm-btn-fill" onClick={send} disabled={!title.trim()}>
             {ACTIONS[mode]}
+            {skin === 'now' && (
+              <svg width="20" height="20" viewBox="0 0 100 100" fill="none" aria-hidden="true">
+                <path d="M 22 52 C 30 18, 70 18, 78 52" stroke="currentColor" strokeWidth="11" strokeLinecap="round" />
+                <circle cx="78" cy="52" r="8" fill="currentColor" />
+                <path d="M 30 70 C 42 82, 58 82, 70 70" stroke="currentColor" strokeWidth="10" strokeLinecap="round" opacity="0.6" />
+              </svg>
+            )}
           </button>
           {/* A reminder is still a task, so the full editor is just as valid a
               destination for one as it is for a plain capture. */}

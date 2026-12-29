@@ -33,6 +33,7 @@ const html = `<html data-ui="v2" data-theme="kept-light"><head><link rel="icon" 
       onOpenQuokka: went('quokka'), onOpenSettings: went('settings'), onOpenPackages: went('packages'),
       onOpenLists: went('lists'), onOpenNotes: went('notes'), onOpenProjects: went('projects'),
       onOpenAnalytics: went('analytics'), onOpenActivity: went('activity'),
+      onThrow: t => window.__opened.push('threw:' + t.title),
       onRefresh: async () => {},
     })
   }
@@ -88,9 +89,9 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
   }
   const ctx = () => browser.newContext({ viewport: { width: 375, height: 812 }, timezoneId: 'America/Chicago', reducedMotion: 'reduce' })
   const text = (page, sel) => page.locator(sel).innerText()
-  const front = (page) => page.locator('.bn-card[data-pos="0"]:not(.is-done):not(.is-thrown)')
+  const front = (page) => page.locator('.bn-card[data-pos="0"]:not(.is-leaving)')
   const frontIs = (page, title) => page.waitForFunction(
-    (want) => document.querySelector('.bn-card[data-pos="0"]:not(.is-done):not(.is-thrown) h2')?.innerText === want, title)
+    (want) => document.querySelector('.bn-card[data-pos="0"]:not(.is-leaving) h2')?.innerText === want, title)
   const brief = (page, want) => page.waitForFunction((w) => document.querySelector('[data-now="brief"]')?.innerText.includes(w), want)
   const status = (page, id) => page.evaluate((x) => window.__now.find(k => k.id === x).status, id)
   // A card flies off before the thing itself happens, so wait for the change.
@@ -132,7 +133,7 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
 
     // Not now sets the card aside. The task is untouched, and it can come back.
     await front(page).getByRole('button', { name: 'Not now' }).click()
-    await page.waitForFunction(() => document.querySelector('.bn-card[data-pos="0"]:not(.is-thrown) h2')?.innerText !== 'Call the dentist')
+    await page.waitForFunction(() => document.querySelector('.bn-card[data-pos="0"]:not(.is-leaving) h2')?.innerText !== 'Call the dentist')
     assert.equal(await status(page, 'd2'), 'not_started')
     await brief(page, 'Five things need you')
     await page.waitForSelector('[data-tile="thrown"]')
@@ -232,10 +233,29 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
     await page.waitForSelector('[data-now="deck"]')
 
     // The line: capture, and everywhere else.
+    // The Throw sheet wears the home screen's look, and still throws.
     await page.getByRole('button', { name: 'Tell Boomerang anything' }).click()
-    await page.waitForSelector('.bm-sheet')
-    await page.keyboard.press('Escape')
-    await page.locator('.bm-sheet-backdrop').click({ position: { x: 5, y: 5 } }).catch(() => {})
+    await page.waitForSelector('.bm-sheet.bn-throw')
+    const look = await page.evaluate(() => {
+      const css = (sel) => window.getComputedStyle(document.querySelector(sel))
+      return {
+        font: css('.bn-throw .bm-throw-input').fontFamily, inputBorder: css('.bn-throw .bm-throw-input').borderTopWidth,
+        send: css('.bn-throw .bm-btn-fill').backgroundColor, sheet: css('.bn-throw').backgroundColor, card: css('.bn-card').backgroundColor,
+        left: document.querySelector('.bn-throw').getBoundingClientRect().left,
+      }
+    })
+    assert.match(look.font, /Geist/)
+    assert.equal(look.inputBorder, '0px')
+    assert.equal(look.sheet, look.card, 'the sheet is the same surface as a card')
+    assert.ok(look.left >= 8, 'the sheet floats clear of the edge')
+    assert.equal(await page.locator('.bn-throw .bm-btn-fill').isDisabled(), true)
+    await page.locator('.bn-throw .bm-throw-input').fill('Book the boiler service')
+    // The send button lights up once there is something to send.
+    assert.notEqual(look.send, 'rgb(240, 78, 35)')
+    await page.waitForFunction(() => window.getComputedStyle(document.querySelector('.bn-throw .bm-btn-fill')).backgroundColor === 'rgb(240, 78, 35)')
+    await page.locator('.bn-throw .bm-btn-fill').click()
+    assert.equal(await page.evaluate(() => window.__opened.at(-1)), 'threw:Book the boiler service')
+    await page.waitForFunction(() => !document.querySelector('.bm-sheet'))
 
     await page.getByRole('button', { name: 'Go to' }).click()
     const places = await page.locator('.bn-place').allInnerTexts()
@@ -264,6 +284,66 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
     assert.equal(await page.evaluate(() => window.localStorage.getItem('boom_home_screen')), 'now')
 
     if (process.env.NOW_SHOT) await page.screenshot({ path: process.env.NOW_SHOT })
+    assert.deepEqual(errors, [])
+    await context.close()
+  })
+
+  // Motion on. A card that is rebuilt with its end state disappears in one
+  // frame and still passes every check above, which is how that shipped.
+  await t.test('a card leaves in one movement, and the next comes forward with the finger', async () => {
+    const context = await browser.newContext({ viewport: { width: 375, height: 812 }, timezoneId: 'America/Chicago' })
+    const { page, errors } = await open(context)
+    await frontIs(page, 'Renew the car registration')
+    await page.waitForTimeout(700)   // the cards have been dealt
+    // Watch one element, frame by frame, from the tap until it is gone.
+    const watch = () => page.evaluate(() => new Promise(resolve => {
+      const el = document.querySelector('.bn-card[data-pos="0"]')
+      const xs = []
+      const frame = () => {
+        if (!el.isConnected) return resolve(xs)
+        xs.push(Math.round(el.getBoundingClientRect().left))
+        window.requestAnimationFrame(frame)
+      }
+      window.__watching = el
+      window.requestAnimationFrame(frame)
+    }))
+    const steps = (xs) => new Set(xs).size
+
+    const done = watch()
+    await front(page).getByRole('button', { name: 'Done' }).click()
+    const right = await done
+    assert.ok(steps(right) >= 6, `Done moves the card through positions (${steps(right)})`)
+    assert.ok(Math.max(...right) > 200, 'it leaves to the right')
+    assert.ok(right.every((x, i) => i === 0 || x >= right[i - 1] - 1), 'and never jumps back')
+
+    await frontIs(page, 'Call the dentist')
+    await page.waitForTimeout(600)
+    const away = watch()
+    await front(page).getByRole('button', { name: 'Not now' }).click()
+    const left = await away
+    assert.ok(steps(left) >= 8, `Not now throws the card in an arc (${steps(left)})`)
+    assert.ok(Math.min(...left) < -150, 'it leaves to the left')
+
+    // A drag: the card behind grows as the front one moves, and on release
+    // the front one carries on from where the finger left it.
+    await frontIs(page, 'Morning')
+    await page.waitForTimeout(600)
+    const behind = () => page.evaluate(() => document.querySelector('.bn-card[data-pos="1"]').getBoundingClientRect().width)
+    const before = await behind()
+    const box = await front(page).boundingBox()
+    await page.mouse.move(box.x + 80, box.y + 40)
+    await page.mouse.down()
+    await page.mouse.move(box.x + 120, box.y + 42, { steps: 4 })
+    await page.mouse.move(box.x + 200, box.y + 44, { steps: 6 })
+    assert.ok(await behind() > before + 8, 'the next card comes forward during the drag')
+    // Let go short of the line, slowly: it settles back.
+    await page.mouse.move(box.x + 130, box.y + 44, { steps: 12 })
+    await page.waitForTimeout(120)
+    await page.mouse.up()
+    await page.waitForTimeout(700)
+    assert.ok(Math.abs((await front(page).boundingBox()).x - box.x) < 2, 'a short drag settles back')
+    assert.ok(Math.abs(await behind() - before) < 1, 'and so does the card behind')
+    assert.equal(await front(page).locator('h2').innerText(), 'Morning')
     assert.deepEqual(errors, [])
     await context.close()
   })
