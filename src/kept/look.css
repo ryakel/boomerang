@@ -13,6 +13,11 @@
  * The Standard theme is untouched.
  *
  * Tokens: `--bn-*` and `--bm-*` from palette.css. No raw colours here.
+ *
+ * Keep the :is() lists to single class names. :is() takes the weight of its
+ * heaviest entry, so one `.a .b` in a list makes the whole rule outrank the
+ * rules written after it (the editor's title field kept its grey box for
+ * exactly that reason).
  */
 
 /* ── 1. Pages and dialogs (ModalShell) ───────────────────────────────────── */
@@ -178,7 +183,7 @@
 /* ── 3. Fields ───────────────────────────────────────────────────────────── */
 [data-theme^="kept"] :is(
   .v2-form-input, .v2-form-textarea, .v2-edit-duration-input, .v2-edit-checklist-add-input,
-  .v2-edit-comment-input-row input, .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
+  .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
   .v2-labels-name, .v2-snooze-input, .v2-notes-add-input, .v2-notes-edit-input, .v2-growth-add-input,
   .v2-growth-edit-input, .v2-reframe-input, .v2-notif-card-freq-input, .v2-kanban-add-input,
   .login-input, .conn-input, .wb-edit-notes, .wb-edit-sub-input, .wb-edit-date
@@ -194,7 +199,7 @@
 }
 [data-theme^="kept"] :is(
   .v2-form-input, .v2-form-textarea, .v2-edit-duration-input, .v2-edit-checklist-add-input,
-  .v2-edit-comment-input-row input, .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
+  .v2-settings-compact-input, .v2-smart-search-input, .v2-lists-add-input,
   .v2-labels-name, .v2-snooze-input, .v2-notes-add-input, .v2-notes-edit-input, .v2-growth-add-input,
   .v2-growth-edit-input, .v2-reframe-input, .v2-notif-card-freq-input, .login-input, .conn-input,
   .wb-edit-notes, .wb-edit-sub-input, .wb-edit-date
@@ -285,6 +290,8 @@
   border: 0;
   border-radius: 999px;
   background: var(--bn-fill);
+  width: 100%;
+  box-sizing: border-box;
 }
 [data-theme^="kept"] :is(.v2-settings-segment-btn, .v2-analytics-range-btn, .v2-analytics-metric-btn, .v2-analytics-tab, .v2-form-mode-segmented .v2-form-seg) {
   flex: 1 1 0;
@@ -314,7 +321,7 @@
 /* ── 7. Cards, groups and rows ───────────────────────────────────────────── */
 [data-theme^="kept"] :is(
   .v2-form-section:not(.v2-form-section-compact), .v2-form-row, .v2-form-disclosure, .v2-settings-block,
-  .v2-settings-form:has(> .v2-settings-row), .v2-analytics-section, .v2-analytics-summary, .v2-notif-card,
+  .v2-settings-form:has(> .v2-settings-row), .v2-analytics-section, .v2-analytics-summary,
   .v2-settings-logs-stream
 ) {
   background: var(--bm-card);
@@ -356,3 +363,273 @@
 /* ── 10. The autosave pill ───────────────────────────────────────────────── */
 [data-theme^="kept"] .v2-autosave-pill { background: var(--bn-fill); border: 0; color: var(--bn-ink3); font-weight: 570; letter-spacing: -0.005em; }
 [data-theme^="kept"] .v2-autosave-pill-saved { background: var(--bn-teal-tint); color: var(--bn-teal-ink); }
+
+/* ── 11. Search fields: one pill, the input sits bare inside it ─────────── */
+[data-theme^="kept"] .v2-smart-search {
+  background: var(--bn-fill);
+  border: 1px solid transparent;
+  border-radius: 999px;
+  padding: 0 14px;
+  min-height: 46px;
+  box-shadow: none;
+}
+[data-theme^="kept"] .v2-smart-search:focus-within { background: var(--bm-card); border-color: var(--bm-hairline-strong); box-shadow: 0 0 0 3px var(--bn-fill); }
+[data-theme^="kept"] .v2-smart-search .v2-smart-search-input,
+[data-theme^="kept"] .v2-smart-search .v2-smart-search-input:focus { background: transparent; border: 0; box-shadow: none; border-radius: 0; padding: 0; font-size: 16px; }
+[data-theme^="kept"] .v2-smart-search-icon { color: var(--bn-ink3); }
+
+/* ── 12. Rows that are a thing in themselves become cards ────────────────── */
+[data-theme^="kept"] :is(.v2-notes-row, .v2-growth-row, .v2-pv-card, .v2-package-row, .v2-package-add-form, .v2-lists-group, .v2-adviser-plan, .v2-adviser-chat-item, .v2-activity-pending) {
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: 20px;
+  box-shadow: var(--bm-shadow);
+}
+[data-theme^="kept"] :is(.v2-notes-row, .v2-growth-row) { padding: 14px 14px 12px 16px; }
+[data-theme^="kept"] :is(.v2-notes-list, .v2-growth-list, .v2-projects-list, .v2-package-list) { display: flex; flex-direction: column; gap: 10px; }
+[data-theme^="kept"] .v2-notes-row-pinned,
+[data-theme^="kept"] .v2-pv-card-pinned { border-color: var(--bm-hairline); box-shadow: var(--bm-shadow), inset 3px 0 0 var(--bn-coral); }
+[data-theme^="kept"] :is(.v2-notes-body, .v2-growth-title) { font-size: 15.5px; line-height: 1.35; letter-spacing: -0.012em; color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-notes-meta, .v2-notes-hint, .v2-growth-hint, .v2-notebook-sec-sub) { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-notebook-sec { font: 620 17px/1.2 var(--v2-font-display); letter-spacing: -0.02em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-growth-row-inactive { opacity: .6; }
+
+/* Projects */
+[data-theme^="kept"] .v2-pv-card { padding: 14px 14px 14px 12px; }
+[data-theme^="kept"] .v2-pv-title { font: 620 17px/1.25 var(--v2-font-display); letter-spacing: -0.02em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-pv-meta { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-pv-pinned-chip { font-size: 11px; padding: 3px 8px; background: var(--bn-coral-tint); color: var(--bn-coral-ink); }
+[data-theme^="kept"] :is(.v2-pv-action, .v2-pv-visibility-toggle) { border-radius: 999px; height: 34px; padding: 0 13px; font-size: 13px; }
+[data-theme^="kept"] .v2-pv-create { border-radius: 999px; height: 38px; padding: 0 15px; font-size: 13.5px; }
+[data-theme^="kept"] .v2-pv-children-label { color: var(--bn-ink3); text-transform: none; letter-spacing: 0; font: 600 13px/1.2 var(--v2-font-body); }
+[data-theme^="kept"] .v2-pv-child-row { border-color: var(--bn-line); }
+[data-theme^="kept"] .v2-pv-child-card { background: transparent; border: 0; }
+[data-theme^="kept"] .v2-pv-children { border-color: var(--bn-line); }
+[data-theme^="kept"] .v2-pv-visibility-toggle { height: 28px; font-size: 12px; background: transparent; color: var(--bn-ink3); }
+
+/* Packages */
+[data-theme^="kept"] .v2-packages-toolbar { border-bottom: 0; padding-bottom: 6px; }
+[data-theme^="kept"] :is(.v2-package-toolbar-btn, .v2-routine-new-btn) { border-radius: 999px; height: 38px; padding: 0 15px; font-size: 13.5px; }
+[data-theme^="kept"] .v2-package-row { overflow: hidden; list-style: none; }
+[data-theme^="kept"] :is(.v2-package-swipe-body, .v2-package-row-expanded .v2-package-swipe-body) { background: var(--bm-card); }
+[data-theme^="kept"] .v2-package-row-expanded .v2-package-summary { background: transparent; }
+[data-theme^="kept"] .v2-package-swipe-del { background: var(--bm-danger); color: #fff; }
+[data-theme^="kept"] .v2-package-detail { padding: 12px 14px 14px; }
+[data-theme^="kept"] .v2-package-add-form { padding: 14px; margin-bottom: 12px; }
+[data-theme^="kept"] .v2-package-label { font: 600 16px/1.25 var(--v2-font-body); letter-spacing: -0.015em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-package-tracking { font-family: var(--v2-font-body); font-variant-numeric: tabular-nums; letter-spacing: 0; color: var(--bn-ink3); }
+[data-theme^="kept"] :is(.v2-package-meta, .v2-package-detail-meta, .v2-package-event-meta) { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-package-status {
+  border: 0;
+  border-radius: 999px;
+  padding: 5px 10px;
+  font: 600 11.5px/1 var(--v2-font-body);
+  letter-spacing: 0;
+  text-transform: lowercase;
+  background: var(--bn-fill);
+  color: var(--bn-ink2);
+}
+[data-theme^="kept"] .v2-package-status::first-letter { text-transform: uppercase; }
+[data-theme^="kept"] :is(.v2-package-status-in-transit, .v2-package-status-out-for-delivery) { background: var(--bn-blue-tint); color: var(--bn-blue-ink); }
+[data-theme^="kept"] .v2-package-status-delivered { background: var(--bn-teal-tint); color: var(--bn-teal-ink); }
+[data-theme^="kept"] .v2-package-status-exception { background: color-mix(in srgb, var(--bm-danger) 12%, transparent); color: var(--bm-danger); }
+[data-theme^="kept"] .v2-package-detail { background: transparent; border-top: 1px solid var(--bn-line); }
+[data-theme^="kept"] .v2-package-event-latest .v2-package-event-dot { background: var(--bn-coral); }
+[data-theme^="kept"] .v2-package-action { border-radius: 14px; height: 42px; }
+
+/* Lists */
+[data-theme^="kept"] .v2-lists-sort { display: flex; gap: 2px; padding: 3px; border: 0; border-radius: 999px; background: var(--bn-fill); }
+[data-theme^="kept"] .v2-lists-sort-btn { flex: 1 1 0; background: transparent; padding: 9px 10px; font-size: 13.5px; }
+[data-theme^="kept"] .v2-lists-sort-btn-active { background: var(--bm-card) !important; color: var(--bm-text) !important; box-shadow: 0 1px 2px rgba(0, 0, 0, .12), 0 0 0 1px var(--bn-line); }
+[data-theme^="kept"] :is(.v2-lists-index-rows, .v2-lists-card-rows, .v2-lists-source-rows, .v2-lists-items) {
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: 20px;
+  box-shadow: var(--bm-shadow);
+  overflow: hidden;
+}
+[data-theme^="kept"] :is(.v2-lists-index-row, .v2-lists-card-row, .v2-lists-source-row, .v2-lists-item) { border-color: var(--bn-line); padding-left: 14px; padding-right: 12px; }
+[data-theme^="kept"] :is(.v2-lists-index-row, .v2-lists-item):last-child { border-bottom: 0; }
+[data-theme^="kept"] .v2-lists-index-main > :first-child,
+[data-theme^="kept"] .v2-lists-item-name { font-size: 16px; letter-spacing: -0.015em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-lists-item-done .v2-lists-item-name { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-lists-box { border-radius: 50%; border: 1.6px solid var(--bm-hairline-strong); background: transparent; }
+[data-theme^="kept"] .v2-lists-box-checked { background: var(--bn-inv); border-color: var(--bn-inv); color: var(--bn-inv-ink); }
+[data-theme^="kept"] :is(.v2-lists-link, .v2-lists-sources-toggle) { background: var(--bn-fill); border: 0; border-radius: var(--bn-r-ctl); color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-lists-detail-title, .v2-lists-group-name) { font: 620 20px/1.2 var(--v2-font-display); letter-spacing: -0.03em; color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-lists-done-head, .v2-lists-group-head) { color: var(--bn-ink3); text-transform: none; letter-spacing: 0; font: 600 13px/1.2 var(--v2-font-body); }
+[data-theme^="kept"] :is(.v2-lists-default, .v2-lists-link-note, .v2-lists-link-intro, .v2-lists-group-note) { color: var(--bn-ink3); }
+[data-theme^="kept"] :is(.v2-lists-link-warn, .v2-lists-index-warn, .v2-lists-detail-warn, .v2-lists-group-head-warn) { color: var(--bm-gold); }
+[data-theme^="kept"] .v2-lists-add-btn { width: 46px; height: 46px; border-radius: 50%; }
+
+/* Caught and Activity */
+[data-theme^="kept"] :is(.v2-activity-day, .v2-done-day, .v2-done-group-head) { color: var(--bn-ink3); text-transform: none; letter-spacing: 0; font: 600 13px/1.2 var(--v2-font-body); }
+[data-theme^="kept"] :is(.v2-done-row, .v2-activity-row, .v2-notif-row) { border-color: var(--bn-line); }
+[data-theme^="kept"] :is(.v2-done-row-title, .v2-activity-title) { font-size: 15.5px; letter-spacing: -0.012em; color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-done-row-meta, .v2-activity-time, .v2-activity-meta-row, .v2-notif-body) { color: var(--bn-ink3); }
+[data-theme^="kept"] :is(.v2-done-reopen, .v2-activity-restore, .v2-done-load-more, .v2-notif-markall, .v2-activity-clear) { border-radius: 999px; height: 34px; padding: 0 13px; font-size: 13px; }
+[data-theme^="kept"] .v2-activity-toolbar { border-bottom: 0; }
+[data-theme^="kept"] .v2-activity-icon { background: var(--bn-fill); border: 0; color: var(--bn-ink2); border-radius: 50%; }
+[data-theme^="kept"] .v2-activity-pending { background: color-mix(in srgb, var(--bm-gold) 10%, var(--bm-card)); padding: 14px 16px; }
+[data-theme^="kept"] .v2-activity-pending-clear { background: var(--bn-inv); color: var(--bn-inv-ink); border-radius: 999px; }
+[data-theme^="kept"] .v2-notif-dot { background: var(--bn-coral); }
+
+/* ── 13. Quokka ──────────────────────────────────────────────────────────── */
+[data-theme^="kept"] :is(.v2-adviser-toolbar, .v2-adviser-history-bar) { border-bottom: 0; }
+[data-theme^="kept"] .v2-adviser-empty-icon { background: var(--bn-coral-tint); color: var(--bn-coral-ink); border: 0; }
+[data-theme^="kept"] .v2-adviser-empty-title { font: 650 26px/1.15 var(--v2-font-display); letter-spacing: -0.035em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-adviser-empty-body { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-adviser-empty :is(.v2-typing-suggestion, .v2-suggestion-chip, button) {
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: 18px;
+  box-shadow: var(--bm-shadow);
+  color: var(--bm-text);
+  font: 520 14.5px/1.35 var(--v2-font-body);
+  letter-spacing: -0.01em;
+  padding: 14px 16px;
+  text-align: left;
+}
+[data-theme^="kept"] .v2-adviser-msg-user { background: var(--bn-inv); color: var(--bn-inv-ink); border: 0; border-radius: 20px 20px 6px 20px; }
+[data-theme^="kept"] .v2-adviser-msg-assistant { background: var(--bm-card); color: var(--bm-text); border: 1px solid var(--bm-hairline); border-radius: 20px 20px 20px 6px; box-shadow: var(--bm-shadow); }
+[data-theme^="kept"] .v2-adviser-footer { background: transparent; border-top: 0; margin: 8px 0 0; padding: 0 0 4px; }
+[data-theme^="kept"] .v2-adviser-composer {
+  background: var(--bn-glass);
+  -webkit-backdrop-filter: blur(22px) saturate(1.4); backdrop-filter: blur(22px) saturate(1.4);
+  border: 1px solid var(--bn-line);
+  border-radius: 999px;
+  box-shadow: var(--bn-shadow);
+  padding: 7px 7px 7px 18px;
+  align-items: center;
+  flex: 1 1 auto;
+  min-width: 0;
+}
+[data-theme^="kept"] .v2-adviser-composer:focus-within { border-color: var(--bm-hairline-strong); }
+[data-theme^="kept"] .v2-adviser-input,
+[data-theme^="kept"] .v2-adviser-input:focus { background: transparent; border: 0; box-shadow: none; outline: none; font-size: 16px; color: var(--bm-text); }
+[data-theme^="kept"] .v2-adviser-send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bn-coral); color: #fff; box-shadow: 0 8px 16px -8px var(--bn-coral); }
+[data-theme^="kept"] .v2-adviser-send:disabled { background: var(--bn-fill2); color: var(--bn-ink3); box-shadow: none; opacity: 1; }
+[data-theme^="kept"] :is(.v2-adviser-tool-step, .v2-adviser-tool-log, .v2-adviser-confirm-bar, .v2-adviser-committed-bar, .v2-execution-status, .v2-adviser-archive, .v2-adviser-error) {
+  background: var(--bn-fill);
+  border: 0;
+  border-radius: var(--bn-r-ctl);
+  color: var(--bm-text);
+}
+[data-theme^="kept"] .v2-adviser-error { background: color-mix(in srgb, var(--bm-danger) 10%, transparent); color: var(--bm-danger); }
+[data-theme^="kept"] .v2-adviser-plan { padding: 14px 16px; }
+[data-theme^="kept"] .v2-adviser-plan-title { font: 620 16px/1.25 var(--v2-font-display); letter-spacing: -0.02em; }
+[data-theme^="kept"] :is(.v2-adviser-btn, .v2-adviser-tool-btn, .v2-adviser-history-btn) { border-radius: 999px; height: 40px; padding: 0 16px; font-size: 14px; }
+[data-theme^="kept"] .v2-adviser-chat-item { padding: 12px 14px; }
+[data-theme^="kept"] .v2-adviser-chat-item-active { box-shadow: var(--bm-shadow), inset 3px 0 0 var(--bn-coral); }
+[data-theme^="kept"] .v2-adviser-chat-title { font-size: 15.5px; letter-spacing: -0.012em; color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-adviser-chat-meta, .v2-adviser-archive-note, .v2-adviser-expiry) { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-adviser-history-search { border-radius: 999px; }
+
+/* ── 14. Section labels (Caught, Activity, the older lists) ──────────────── */
+[data-theme^="kept"] .v2-section-label {
+  border: 0;
+  font: 600 13.5px/1.2 var(--v2-font-body);
+  letter-spacing: -0.008em;
+  text-transform: none;
+  color: var(--bn-ink2);
+}
+[data-theme^="kept"] .v2-section-label-bullet { color: var(--bn-ink3); font-size: 0; width: 6px; height: 6px; border-radius: 50%; background: var(--bn-ink3); display: inline-block; }
+[data-theme^="kept"] .v2-section-label-count { color: var(--bn-ink3); font-variant-numeric: tabular-nums; }
+
+/* ── 15. The task editors ────────────────────────────────────────────────── */
+[data-theme^="kept"] .v2-edit-comment-input-row input {
+  background: var(--bn-fill); border: 1px solid transparent; border-radius: var(--bn-r-ctl); color: var(--bm-text);
+}
+[data-theme^="kept"] .wb-edit-picker {
+  background: var(--bm-card);
+  border: 1px solid var(--bm-hairline);
+  border-radius: 20px;
+  box-shadow: var(--bm-shadow);
+}
+[data-theme^="kept"] :is(.wb-edit-sub, .v2-edit-checklist-item) { border-color: var(--bn-line); }
+[data-theme^="kept"] .wb-edit-sub-check { width: 22px; height: 22px; border-radius: 50%; border: 1.6px solid var(--bm-hairline-strong); }
+[data-theme^="kept"] .wb-edit-sub-check.is-done { background: var(--bn-inv); border-color: var(--bn-inv); color: var(--bn-inv-ink); }
+[data-theme^="kept"] .wb-edit-sub-text { font-size: 15px; letter-spacing: -0.01em; color: var(--bm-text); }
+[data-theme^="kept"] .wb-edit-sub-text.is-done { color: var(--bn-ink3); }
+[data-theme^="kept"] .wb-edit-tag {
+  display: inline-flex; align-items: center; gap: 6px;
+  padding: 8px 13px;
+  border: 0;
+  border-radius: 999px;
+  background: var(--bn-fill);
+  color: var(--bn-ink2);
+  font: 570 13.5px/1 var(--v2-font-body);
+  letter-spacing: -0.01em;
+}
+[data-theme^="kept"] .wb-edit-tag::before { content: ''; width: 7px; height: 7px; border-radius: 50%; background: var(--tag, var(--bn-ink3)); }
+[data-theme^="kept"] .wb-edit-tag.is-active { background: var(--bn-inv); color: var(--bn-inv-ink); }
+[data-theme^="kept"] .wb-edit-opt { padding: 9px 14px; font-size: 13.5px; }
+[data-theme^="kept"] .wb-edit-opt-auto { color: var(--bn-violet-ink); background: var(--bn-violet-tint); }
+[data-theme^="kept"] .wb-edit-footer { border-top: 0; }
+[data-theme^="kept"] .wb-edit-more { height: 48px; padding: 0 18px; font-size: 15px; }
+[data-theme^="kept"] .wb-edit-delete { height: 48px; padding: 0 18px; border-radius: var(--bn-r-ctl); font-weight: 600; }
+[data-theme^="kept"] .wb-edit-notes { font-size: 15.5px; line-height: 1.45; }
+[data-theme^="kept"] .wb-edit-empty { color: var(--bn-ink3); }
+
+/* The full editor */
+[data-theme^="kept"] .v2-edit-manage-label { text-transform: none; letter-spacing: 0; font: 600 13px/1.2 var(--v2-font-body); color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-edit-checklist-progress { background: var(--bn-fill); }
+[data-theme^="kept"] .v2-edit-checklist-progress-fill { background: var(--bm-text); }
+[data-theme^="kept"] .v2-edit-checklist-name { background: transparent; border: 0; font: 620 16px/1.25 var(--v2-font-body); letter-spacing: -0.015em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-edit-checklist-new { background: transparent; border: 1px dashed var(--bm-hairline-strong); border-radius: 999px; color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-form-disclosure-head { font: 620 15.5px/1.2 var(--v2-font-body); letter-spacing: -0.015em; color: var(--bm-text); min-height: 52px; }
+[data-theme^="kept"] .v2-form-disclosure-sum { color: var(--bn-ink3); font-weight: 500; }
+[data-theme^="kept"] .v2-form-disclosure-chev { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-form-section-hint { color: var(--bn-ink3); }
+
+/* ── 16. Ticks drawn by the browser ──────────────────────────────────────── */
+/* One tick for every plain checkbox. The switch in Settings hides its input
+ * and draws a track instead, so it is left out. */
+[data-theme^="kept"] input[type="checkbox"]:not(.v2-settings-toggle input) {
+  -webkit-appearance: none; appearance: none;
+  flex: 0 0 auto;
+  width: 22px; height: 22px;
+  margin: 0;
+  border: 1.6px solid var(--bm-hairline-strong);
+  border-radius: 50%;
+  background: transparent center / 12px 12px no-repeat;
+  cursor: pointer;
+  vertical-align: middle;
+  transition: background-color .18s, border-color .18s, transform .25s var(--bn-spring);
+}
+[data-theme^="kept"] input[type="checkbox"]:not(.v2-settings-toggle input):active { transform: scale(.9); }
+[data-theme^="kept"] input[type="checkbox"]:not(.v2-settings-toggle input):checked {
+  background-color: var(--bn-inv);
+  border-color: var(--bn-inv);
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%23fff' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5'/%3E%3C/svg%3E");
+}
+[data-theme="kept-dark"] input[type="checkbox"]:not(.v2-settings-toggle input):checked {
+  background-image: url("data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 12 12' fill='none' stroke='%230A0A0B' stroke-width='2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M2.5 6.3l2.3 2.3 4.7-5'/%3E%3C/svg%3E");
+}
+[data-theme^="kept"] input[type="checkbox"]:not(.v2-settings-toggle input):disabled { opacity: .45; cursor: default; }
+[data-theme^="kept"] input[type="checkbox"]:focus-visible { outline: 2px solid var(--bn-coral); outline-offset: 2px; }
+
+/* ── 17. Odds and ends inside the forms ──────────────────────────────────── */
+/* A section inside a fold is already in a card. */
+[data-theme^="kept"] .v2-form-disclosure-body :is(.v2-form-section, .v2-form-row) {
+  background: transparent; border: 0; border-radius: 0; box-shadow: none; padding: 0;
+}
+[data-theme^="kept"] .v2-form-disclosure-body > :is(.v2-form-section, .v2-form-row):first-child { margin-top: 0; }
+[data-theme^="kept"] .v2-edit-checklist-add { border-top: 0; padding-top: 2px; }
+[data-theme^="kept"] .v2-edit-checklist-add-input { border-style: solid; padding: 11px 14px; font-size: 15px; }
+[data-theme^="kept"] :is(.v2-form-date-input, .v2-form-date-text) {
+  background: var(--bn-fill);
+  border: 1px solid transparent;
+  border-radius: var(--bn-r-ctl);
+  color: var(--bm-text);
+  font-family: var(--v2-font-body);
+}
+[data-theme^="kept"] .v2-form-date-cal { background: var(--bn-fill); border: 0; border-radius: var(--bn-r-ctl); color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-form-date-clear { width: auto; height: auto; border-radius: 999px; padding: 4px 9px; font-size: 12px; color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-form-date-preview { color: var(--bn-ink3); }
+[data-theme^="kept"] :is(.v2-edit-toggle-label, .v2-form-check) { color: var(--bm-text); font-size: 15px; letter-spacing: -0.01em; }
+[data-theme^="kept"] .v2-edit-toggle-meta { color: var(--bn-ink3); }
+
+/* ── 18. Links and inline code in the older pages ────────────────────────── */
+[data-theme^="kept"] .v2-modal a:not([class]) { color: var(--bn-coral-ink); text-underline-offset: 3px; }
+[data-theme^="kept"] .v2-modal code { background: var(--bn-fill); border-radius: 6px; padding: 1px 5px; color: var(--bn-ink2); }
