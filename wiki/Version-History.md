@@ -6,6 +6,12 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-29
 
+- feat(look): the rest of the app in the new look [XL]
+  - BOOM-84. The owner: "let's get the rest of the app into the new look ... buttons and modals and edit modals and stuff ... do it right."
+  - **At the root.** The colour and type tokens every screen reads (`src/kept/palette.css`, `type.css`) now carry the home screen's look: a cool neutral canvas, white cards, near-black ink, Geist throughout, the brand coral as the one hot accent. The `--bn-*` tokens are set app-wide.
+  - **One look per control.** `src/kept/look.css` lists every older button, field, chip, tab, switch and dialog class under the kind of control it is, so a primary button is the same black button in Settings as in the task editor.
+  - **One chrome.** Every phone screen has the home screen's top bar and bottom line. The tab bar and the More screen are gone; Go to holds Home and Reminders.
+
 - fix(home): cards move in one piece, and the Throw sheet gets the new look [M]
   - BOOM-83. The owner, after trying the home screen: "The card animation is not fluid and the throw modal got no love at all."
   - **Cards.** A leaving card was drawn from a second list, so React rebuilt it already in its end state: **Done** made it vanish, and a swiped card jumped home first. A card is now one element from arrival to exit. It leaves by a script animation that starts from wherever it is, so a swipe carries on from the finger. While a card is dragged the cards behind come forward with it (`--bn-p`), a quick flick counts, a short drag settles back, new cards are dealt in from the back, a checklist tick shows before its item goes, and each swipe stamp sits on the side still on screen.

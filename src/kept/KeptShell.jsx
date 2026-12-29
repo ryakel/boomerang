@@ -1,7 +1,6 @@
 import { useEffect, useState } from 'react'
 import { ChevronLeft } from 'lucide-react'
 import KeptHeader from './KeptHeader'
-import KeptNav from './KeptNav'
 import PullToRefresh from './PullToRefresh'
 import TodayView from './TodayView'
 import TodayKept2 from './TodayKept2'
@@ -13,7 +12,6 @@ import { classicTodayOn } from './classicToday'
 import { loadSettings, safeSetItem } from '../store'
 import LoopsView from './LoopsView'
 import TasksViewKept from './TasksViewKept'
-import MoreView from './MoreView'
 import ThrowSheet from './ThrowSheet'
 import { SheetHostContext } from './sheetHost'
 import './shell.css'
@@ -63,6 +61,10 @@ export default function KeptShell({
   // Sheets opened inside a surface portal to the shell root (SheetPortal.jsx).
   const [sheetHost, setSheetHost] = useState(null)
 
+  const go = (t) => { setTab(t); if (t !== 'today') setOldToday(false) }
+  // Home is the one-thing-at-a-time screen, whichever screen this phone opens on.
+  const goHome = () => { setOldToday(false); setHome('now'); setTab('today') }
+
   let surface
   if (tab === 'loops') {
     surface = <LoopsView routines={routines} tasks={tasks} onEditLoop={onEditLoop} onAddLoop={onAddLoop} onSpawnNow={onSpawnNow} onSkipCycle={onSkipCycle} onMarkLoopDay={onMarkLoopDay} onUnmarkLoopDay={onUnmarkLoopDay} onSkipLoopDay={onSkipLoopDay} onPushLoopOut={onPushLoopOut} onOpenSuggestions={onOpenSuggestions} onSetAutopilot={onSetLoopAutopilot} onTogglePause={onToggleLoopPause} onDeleteLoop={onDeleteLoop} onTurnOffLoopReminder={onTurnOffLoopReminder} onUpdateLoop={onUpdateLoop} onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onToggleHabit={onToggleHabit} />
@@ -74,17 +76,6 @@ export default function KeptShell({
         onToggleComplete={onCompleteTask} onToggleItem={onToggleItem} onOpenTask={onOpenTask}
         onDelete={onDeleteTask} onReschedule={onRescheduleTask} onUnsnooze={onUnsnooze}
         onCycleImpact={onCycleImpact} onStatusChange={onStatusChange} onRestoreStatus={onRestoreStatus} onSetKeepToday={onSetKeepToday}
-      />
-    )
-  } else if (tab === 'more') {
-    surface = (
-      <MoreView
-        onOpenProjects={onOpenProjects}
-        onOpenPackages={onOpenPackages}
-        onOpenSettings={onOpenSettings}
-        onOpenNotes={onOpenNotes}
-        onOpenLists={onOpenLists}
-        onOpenReminders={onOpenReminders}
       />
     )
   } else if (onNow) {
@@ -146,26 +137,26 @@ export default function KeptShell({
     <SheetHostContext.Provider value={sheetHost}>
     <div className={`bm-shell${onNow ? ' bn-on' : ''}`} data-bn-mood={onNow ? mood : undefined} ref={setSheetHost}>
       {!onNow && <KeptHeader
+        onHome={goHome}
         onQuokka={onOpenQuokka}
         onBell={onOpenNotifications || onOpenActivity}
-        onAvatar={onOpenAnalytics}
         syncStatus={syncStatus}
         queueLength={queueLength}
       />}
       <PullToRefresh onRefresh={onRefresh}>{surface}</PullToRefresh>
-      {onNow ? (
-        <NowLine
-          onThrow={() => setThrowOpen(true)}
-          places={nowPlaces({
-            tasks: () => setTab('tasks'), loops: () => setTab('loops'), more: () => setTab('more'),
-            lists: onOpenLists, notes: onOpenNotes, projects: onOpenProjects, packages: onOpenPackages,
-            quokka: onOpenQuokka, analytics: onOpenAnalytics, activity: onOpenActivity, settings: onOpenSettings,
-            board: () => setHome('board'),
-          })}
-        />
-      ) : (
-        <KeptNav active={tab} home={home} onChange={(t) => { setTab(t); if (t !== 'today') setOldToday(false) }} onThrow={() => setThrowOpen(true)} />
-      )}
+      {/* One bottom line on every screen (BOOM-84). The tab bar it replaces
+          gave the app two different bottoms depending on where you stood. */}
+      <NowLine
+        onThrow={() => setThrowOpen(true)}
+        here={onNow ? 'home' : tab === 'today' ? (oldToday ? null : 'board') : tab}
+        places={nowPlaces({
+          home: goHome,
+          tasks: () => go('tasks'), loops: () => go('loops'), reminders: onOpenReminders,
+          lists: onOpenLists, notes: onOpenNotes, projects: onOpenProjects, packages: onOpenPackages,
+          quokka: onOpenQuokka, analytics: onOpenAnalytics, activity: onOpenActivity, settings: onOpenSettings,
+          board: () => { setHome('board'); go('today') },
+        })}
+      />
       <ThrowSheet
         skin="now"
         open={throwOpen}

@@ -1,37 +1,12 @@
 /* The home screen (BOOM-82). Every class here starts `bn-`: the app loads all
  * its stylesheets at once, and a shared class name laid the board out
- * sideways once already (see wiki/Board.md). Tokens are `--bn-*` and live on
- * the shell while this screen is up (`.bm-shell.bn-on`) and on anything that
- * wears the skin (`.bn-skin`, the Throw sheet), so nothing leaks into the
- * screens that still wear the Kept look. */
-.bm-shell.bn-on, .bn-skin {
-  --bn-bg: #F3F3F0; --bn-card: #FFFFFF; --bn-ink: #121212; --bn-ink2: #55554F; --bn-ink3: #8E8E87;
-  --bn-line: rgba(18, 18, 14, .08); --bn-fill: rgba(18, 18, 14, .05); --bn-fill2: rgba(18, 18, 14, .09);
-  --bn-shadow: 0 1px 1px rgba(18, 18, 14, .03), 0 18px 40px -22px rgba(18, 18, 14, .28);
-  --bn-glass: rgba(255, 255, 255, .8); --bn-inv: #121212; --bn-inv-ink: #fff;
-  --bn-coral: #F04E23; --bn-coral-ink: #C23A12; --bn-coral-tint: rgba(240, 78, 35, .12);
-  --bn-violet: #6B4DFF; --bn-violet-ink: #4F33D6; --bn-violet-tint: rgba(107, 77, 255, .11);
-  --bn-blue: #1F74F2; --bn-blue-ink: #1257C4; --bn-blue-tint: rgba(31, 116, 242, .11);
-  --bn-teal: #0AA587; --bn-teal-ink: #087A64; --bn-teal-tint: rgba(10, 165, 135, .12);
-  --bn-b1: #FFB199; --bn-b2: #FFD7A8; --bn-b3: #FFC2D4; --bn-c1: #A9E8D6; --bn-c2: #B9DCFF; --bn-c3: #D9F3C0; --bn-bloom: .85;
-  --bn-ease: cubic-bezier(.22, 1, .36, 1); --bn-spring: cubic-bezier(.34, 1.56, .64, 1);
-}
+ * sideways once already (see wiki/Board.md). Tokens are `--bn-*` and are set
+ * app-wide in src/kept/palette.css (BOOM-84). */
 .bm-shell.bn-on {
   --bm-header-h: 0px;
   background: var(--bn-bg);
   color: var(--bn-ink);
   font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
-}
-:root[data-theme="kept-dark"] .bn-skin, :root[data-theme="kept-dark"] .bm-shell.bn-on {
-  --bn-bg: #0A0A0B; --bn-card: #151517; --bn-ink: #F4F4F2; --bn-ink2: #A9A9A3; --bn-ink3: #72726C;
-  --bn-line: rgba(255, 255, 255, .09); --bn-fill: rgba(255, 255, 255, .06); --bn-fill2: rgba(255, 255, 255, .11);
-  --bn-shadow: inset 0 1px 0 rgba(255, 255, 255, .05), 0 24px 50px -24px #000;
-  --bn-glass: rgba(26, 26, 28, .8); --bn-inv: #F4F4F2; --bn-inv-ink: #121212;
-  --bn-coral-ink: #FF8762; --bn-coral-tint: rgba(240, 78, 35, .2);
-  --bn-violet: #8F78FF; --bn-violet-ink: #B3A3FF; --bn-violet-tint: rgba(143, 120, 255, .18);
-  --bn-blue: #4C93FF; --bn-blue-ink: #8AB8FF; --bn-blue-tint: rgba(76, 147, 255, .17);
-  --bn-teal: #2CC6A6; --bn-teal-ink: #6FE0C7; --bn-teal-tint: rgba(44, 198, 166, .16);
-  --bn-b1: #F04E23; --bn-b2: #C2410C; --bn-b3: #B8336A; --bn-c1: #0AA587; --bn-c2: #1F74F2; --bn-c3: #3F8F4E; --bn-bloom: .4;
 }
 .bn-l-yours { --c: var(--bn-coral); --ci: var(--bn-coral-ink); --ct: var(--bn-coral-tint); }
 .bn-l-review { --c: var(--bn-violet); --ci: var(--bn-violet-ink); --ct: var(--bn-violet-tint); }
@@ -62,10 +37,12 @@
 
 .bn-top { display: flex; align-items: center; gap: 8px; height: 60px; }
 .bn-brand { flex: 1; min-width: 0; display: flex; align-items: center; gap: 8px; }
+.bn-brand-btn { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; text-align: left; -webkit-tap-highlight-color: transparent; }
 .bn-brand .bm-header-mark { font-size: 20px; color: var(--bn-ink); }
 .bn-brand .bm-header-mark.v2-header-wordmark[data-sync-state="idle"] .v2-header-wordmark-letter { color: var(--bn-ink); }
 .bn-brand .bm-header-mark.v2-header-wordmark[data-sync-state] .v2-header-wordmark-letter:last-child { color: var(--bn-coral); }
 .bn-pill {
+  font-family: inherit; color: var(--bn-ink); cursor: pointer;
   height: 36px; padding: 0 13px 0 11px !important; border-radius: 999px; display: flex; align-items: center; gap: 6px; flex: none;
   background: var(--bn-glass) !important; border: 1px solid var(--bn-line) !important; backdrop-filter: blur(14px); -webkit-backdrop-filter: blur(14px);
   font-size: 13.5px; font-weight: 570; transition: transform .25s var(--bn-spring);
@@ -195,8 +172,8 @@
 .bn-scrim { position: absolute; inset: 0; z-index: 90; background: rgba(10, 10, 10, .34); backdrop-filter: blur(6px); -webkit-backdrop-filter: blur(6px); display: flex; align-items: flex-end; animation: bn-fade .3s ease both; }
 @keyframes bn-fade { from { opacity: 0; } }
 .bn-sheet {
-  width: 100%; max-height: 82%; overflow-y: auto; background: var(--bn-bg); color: var(--bn-ink); border-radius: 30px 30px 0 0; border: 1px solid var(--bn-line); border-bottom: 0;
-  padding: 10px 16px calc(24px + env(safe-area-inset-bottom)); animation: bn-rise .5s var(--bn-ease) both; font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
+  width: calc(100% - 20px); max-height: 82%; overflow-y: auto; margin: 0 10px calc(10px + env(safe-area-inset-bottom)); background: var(--bn-bg); color: var(--bn-ink); border-radius: 30px; border: 1px solid var(--bn-line);
+  box-shadow: var(--bm-shadow-pop); padding: 10px 14px 16px; animation: bn-rise .5s var(--bn-ease) both; font-family: 'Geist Variable', -apple-system, system-ui, sans-serif;
 }
 @keyframes bn-rise { from { transform: translateY(100%); } }
 .bn-sheet button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
@@ -205,7 +182,10 @@
 .bn-sheet-sub { margin: 0 4px 12px; font-size: 13.5px; color: var(--bn-ink3); }
 .bn-places { display: grid; grid-template-columns: repeat(4, 1fr); gap: 8px; margin-top: 12px; }
 .bn-place { display: flex; flex-direction: column; align-items: center; gap: 7px; padding: 14px 0 11px !important; border-radius: 20px; background: var(--bn-card) !important; border: 1px solid var(--bn-line) !important; font-size: 12px; font-weight: 570; transition: transform .25s var(--bn-spring); }
+.bn-sheet .bn-place { font-size: 12.5px; font-weight: 570; letter-spacing: -0.01em; }
 .bn-place svg { color: var(--bn-ink2); }
+.bn-place.is-here { background: var(--bn-inv) !important; border-color: transparent !important; color: var(--bn-inv-ink) !important; }
+.bn-place.is-here svg { color: inherit; }
 .bn-srow { display: flex; align-items: center; gap: 10px; padding: 12px 14px; border-radius: 18px; background: var(--bn-card); border: 1px solid var(--bn-line); margin-top: 8px; }
 .bn-srow-body { flex: 1; min-width: 0; text-align: left; }
 .bn-srow-body b { display: block; font-size: 15px; font-weight: 570; letter-spacing: -.015em; }
