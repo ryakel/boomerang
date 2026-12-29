@@ -686,8 +686,9 @@ Navigation is split by theme family (`isKept` in `AppV2.jsx`) and by mobile vs. 
 - Click outside or Escape dismisses any open popover/sheet
 
 **Kept theme, mobile:**
-- Header: Boomerang wordmark + Quokka sparkle
-- 4-tab + center-Throw bottom nav: Today | Loops | ⌁ Throw (capture) | Tasks | More. Today leads with the Day Arc hero; Loops replaces Routines; More houses Settings/Analytics/Suggestions/Knowledge/Growth areas
+- Top bar on every screen: the Boomerang wordmark (tap for Home), Quokka, and the bell.
+- One bottom line on every screen (BOOM-84): **Go to**, "Tell Boomerang anything" and the coral **Throw** button. There is no tab bar and no More screen. Go to holds Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board and Settings.
+- One look everywhere: a neutral canvas, white cards, the Geist typeface, black primary buttons, grey secondary ones, and coral as the single accent. Sheets float clear of the screen edges.
 - Naming is metaphor-flavored where it fits ("Caught it.", "↩ returns Tue") and plain everywhere else (Loops = routines, Arcs = projects, Flight log = profile)
 
 **Desktop (both themes, ≥769px):** bottom nav is hidden; navigation lives in a persistent sidebar (Kept) or side drawer + header icons (Standard).

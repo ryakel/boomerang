@@ -469,6 +469,19 @@
 [data-theme^="kept"] :is(.v2-done-row-meta, .v2-activity-time, .v2-activity-meta-row, .v2-notif-body) { color: var(--bn-ink3); }
 [data-theme^="kept"] :is(.v2-done-reopen, .v2-activity-restore, .v2-done-load-more, .v2-notif-markall, .v2-activity-clear) { border-radius: 999px; height: 34px; padding: 0 13px; font-size: 13px; }
 [data-theme^="kept"] .v2-activity-toolbar { border-bottom: 0; }
+/* One card per day; the day is the card's heading. */
+[data-theme^="kept"] .v2-activity-group {
+  background: var(--bm-card); border: 1px solid var(--bm-hairline);
+  border-radius: var(--bn-r-card); box-shadow: var(--bm-shadow);
+  padding: 4px 14px 2px; margin-bottom: 12px;
+}
+[data-theme^="kept"] .v2-activity-day { position: static; background: none; padding: 12px 2px 6px; }
+[data-theme^="kept"] .v2-activity-group > :last-child { border-bottom: 0; }
+[data-theme^="kept"] .v2-activity-action { font: 570 12.5px/1 var(--v2-font-body); letter-spacing: 0; text-transform: none; }
+[data-theme^="kept"] .v2-activity-action::first-letter { text-transform: uppercase; }
+[data-theme^="kept"] .v2-activity-meta-row { gap: 8px; align-items: baseline; }
+[data-theme^="kept"] .v2-notif-row { background: none; }
+[data-theme^="kept"] .v2-notif-row.is-unread .v2-activity-title { font-weight: 620; }
 [data-theme^="kept"] .v2-activity-icon { background: var(--bn-fill); border: 0; color: var(--bn-ink2); border-radius: 50%; }
 [data-theme^="kept"] .v2-activity-pending { background: color-mix(in srgb, var(--bm-gold) 10%, var(--bm-card)); padding: 14px 16px; }
 [data-theme^="kept"] .v2-activity-pending-clear { background: var(--bn-inv); color: var(--bn-inv-ink); border-radius: 999px; }
@@ -490,8 +503,10 @@
   padding: 14px 16px;
   text-align: left;
 }
-[data-theme^="kept"] .v2-adviser-msg-user { background: var(--bn-inv); color: var(--bn-inv-ink); border: 0; border-radius: 20px 20px 6px 20px; }
-[data-theme^="kept"] .v2-adviser-msg-assistant { background: var(--bm-card); color: var(--bm-text); border: 1px solid var(--bm-hairline); border-radius: 20px 20px 20px 6px; box-shadow: var(--bm-shadow); }
+/* The bubble is the content, not the row it sits in. */
+[data-theme^="kept"] .v2-adviser-msg-user .v2-adviser-msg-content { background: var(--bn-inv); color: var(--bn-inv-ink); border-radius: 20px 20px 6px 20px; padding: 11px 15px; font: 500 15px/1.45 var(--v2-font-body); letter-spacing: -0.008em; }
+[data-theme^="kept"] .v2-adviser-msg-assistant .v2-adviser-msg-content { background: var(--bm-card); color: var(--bm-text); border: 1px solid var(--bm-hairline); border-radius: 6px 20px 20px 20px; box-shadow: var(--bm-shadow); padding: 13px 15px; font: 400 15px/1.5 var(--v2-font-body); letter-spacing: -0.008em; }
+[data-theme^="kept"] .v2-adviser-msg-markdown code { background: var(--bn-fill); }
 [data-theme^="kept"] .v2-adviser-footer { background: transparent; border-top: 0; margin: 8px 0 0; padding: 0 0 4px; }
 [data-theme^="kept"] .v2-adviser-composer {
   background: var(--bn-glass);
@@ -509,15 +524,23 @@
 [data-theme^="kept"] .v2-adviser-input:focus { background: transparent; border: 0; box-shadow: none; outline: none; font-size: 16px; color: var(--bm-text); }
 [data-theme^="kept"] .v2-adviser-send { width: 44px; height: 44px; border-radius: 50%; border: 0; background: var(--bn-coral); color: #fff; box-shadow: 0 8px 16px -8px var(--bn-coral); }
 [data-theme^="kept"] .v2-adviser-send:disabled { background: var(--bn-fill2); color: var(--bn-ink3); box-shadow: none; opacity: 1; }
-[data-theme^="kept"] :is(.v2-adviser-tool-step, .v2-adviser-tool-log, .v2-adviser-confirm-bar, .v2-adviser-committed-bar, .v2-execution-status, .v2-adviser-archive, .v2-adviser-error) {
+[data-theme^="kept"] :is(.v2-adviser-tool-log, .v2-adviser-confirm-bar, .v2-adviser-committed-bar, .v2-execution-status, .v2-adviser-archive, .v2-adviser-error) {
   background: var(--bn-fill);
   border: 0;
   border-radius: var(--bn-r-ctl);
   color: var(--bm-text);
 }
 [data-theme^="kept"] .v2-adviser-error { background: color-mix(in srgb, var(--bm-danger) 10%, transparent); color: var(--bm-danger); }
-[data-theme^="kept"] .v2-adviser-plan { padding: 14px 16px; }
-[data-theme^="kept"] .v2-adviser-plan-title { font: 620 16px/1.25 var(--v2-font-display); letter-spacing: -0.02em; }
+[data-theme^="kept"] .v2-adviser-plan { padding: 14px 16px; align-self: stretch; }
+[data-theme^="kept"] .v2-adviser-plan-title { display: flex; align-items: center; gap: 6px; font: 620 16px/1.25 var(--v2-font-display); letter-spacing: -0.02em; text-transform: none; color: var(--bm-text); }
+[data-theme^="kept"] .v2-adviser-plan-committed .v2-adviser-plan-title { color: var(--bn-teal-ink); }
+[data-theme^="kept"] .v2-adviser-plan-step { font-size: 14px; line-height: 1.45; color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-adviser-plan-bullet { color: var(--bn-coral); }
+[data-theme^="kept"] .v2-adviser-tool-log { padding: 10px 13px; gap: 6px; }
+[data-theme^="kept"] .v2-adviser-tool-step { font: 500 12.5px/1.35 var(--v2-font-body); color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-adviser-tool-staged { color: var(--bn-coral); }
+[data-theme^="kept"] :is(.v2-adviser-tool-error, .v2-adviser-tool-error-msg) { color: var(--bm-danger); }
+[data-theme^="kept"] .v2-adviser-chat-star { color: var(--bn-amber-ink, var(--bm-gold)); }
 [data-theme^="kept"] :is(.v2-adviser-btn, .v2-adviser-tool-btn, .v2-adviser-history-btn) { border-radius: 999px; height: 40px; padding: 0 16px; font-size: 14px; }
 [data-theme^="kept"] .v2-adviser-chat-item { padding: 12px 14px; }
 [data-theme^="kept"] .v2-adviser-chat-item-active { box-shadow: var(--bm-shadow), inset 3px 0 0 var(--bn-coral); }
@@ -824,3 +847,24 @@
   padding: 12px 14px; font-size: 13.5px; line-height: 1.45; color: var(--bn-ink2);
 }
 [data-theme^="kept"] .v2-form-parent-banner strong { color: var(--bm-text); }
+
+/* Caught: each day's finished tasks sit in one card. */
+[data-theme^="kept"] .v2-done-list {
+  background: var(--bm-card); border: 1px solid var(--bm-hairline);
+  border-radius: var(--bn-r-card); box-shadow: var(--bm-shadow);
+  padding: 2px 14px; margin: 0 0 14px;
+}
+[data-theme^="kept"] .v2-done-list > :last-child { border-bottom: 0; }
+
+/* 23. No capital-letter captions anywhere. These are the legacy labels the
+ * sections above did not already reach. */
+[data-theme^="kept"] :is(
+  .v2-more-row-tag, .v2-routine-suggestion-cadence, .v2-suggestion-cadence, .v2-edit-subs-label,
+  .v2-edit-sub-backstage, .v2-edit-blockers-label, .v2-edit-comment-time, .v2-edit-knowledge-result-type,
+  .v2-kanban-col-title, .v2-lists-group-name, .v2-md-import-group, .v2-package-status, .v2-package-eta-label,
+  .v2-section-label-toggle, .v2-settings-subhead, .v2-notif-stage-cell-label, .v2-notif-history-meta,
+  .weather-day-name, .v2-week-strip-label, .v2-whatnow-stretch-label, .v2-toast-undo
+) { text-transform: none; letter-spacing: 0; }
+[data-theme^="kept"] :is(.v2-edit-subs-label, .v2-edit-blockers-label, .v2-settings-subhead, .v2-md-import-group, .v2-lists-group-name, .v2-whatnow-stretch-label) {
+  font-size: 13px; font-weight: 600; color: var(--bn-ink2);
+}

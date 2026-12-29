@@ -30,7 +30,7 @@ const chromium = pw.chromium || pw.default?.chromium
 
 const BASE = process.env.BASE || 'http://localhost:3060'
 const OUT = new URL('../wiki/images/', import.meta.url).pathname
-const EXEC = process.env.CHROME || '/opt/pw-browsers/chromium-1194/chrome-linux/chrome'
+const EXEC = process.env.CHROME || '/opt/pw-browsers/chromium'
 mkdirSync(OUT, { recursive: true })
 
 const done = []
@@ -44,6 +44,12 @@ const pause = (page, ms = 500) => page.waitForTimeout(ms)
 // shot loudly than to lose the other twenty.
 const softly = async (label, fn) => {
   try { await fn() } catch (e) { console.warn(`  skipped ${label}: ${e.message.split('\n')[0]}`) }
+}
+
+// Every place is one tap from the bottom line's Go to button.
+async function goTo(page, place) {
+  await page.click('[aria-label="Go to"]')
+  await page.click(`.bn-place:has-text("${place}")`)
 }
 
 async function prepare(page, { mode = 'light' } = {}) {
@@ -60,7 +66,7 @@ async function prepare(page, { mode = 'light' } = {}) {
   await pause(page, 3200)
 }
 
-const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy-server'] })
+const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy-server', '--no-sandbox'] })
 
 // ── Mobile: the PWA / installed-app shape ─────────────────────────────────
 {
@@ -77,37 +83,34 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   await shot(page, 'kept-mobile-home')
   await page.click('[aria-label="Go to"]'); await page.click('.bn-place:has-text("Board")'); await pause(page, 900)
 
-  await page.click('.bm-nav-tab:has-text("Tasks")'); await pause(page, 900)
+  await goTo(page, 'Tasks'); await pause(page, 900)
   await shot(page, 'kept-mobile-tasks')
 
-  // The row action sheet opens on LONG PRESS — the rows have no kebab; their
-  // only other affordance is a swipe, which does not hold still for a shot.
+  // A tap on a row opens its sheet: the quick dates, Done, Keep on Today, Edit.
   await softly('tasks action sheet', async () => {
-    const target = page.locator('.bm-row-body').first()
-    const box = await target.boundingBox()
-    await page.mouse.move(box.x + box.width / 2, box.y + box.height / 2)
-    await page.mouse.down()
-    await pause(page, 900)
-    await page.mouse.up()
+    await page.locator('.t2-row-title').first().click({ position: { x: 20, y: 8 }, timeout: 4000 })
     await pause(page, 800)
     await shot(page, 'kept-mobile-tasks-sheet')
     await page.keyboard.press('Escape'); await pause(page, 500)
+    const close = page.locator('.bm-sheet-row', { hasText: 'Close' })
+    if (await close.count()) { await close.first().click(); await pause(page, 400) }
   })
 
-  await page.click('.bm-nav-tab:has-text("Loops")'); await pause(page, 900)
+  await goTo(page, 'Loops'); await pause(page, 900)
   await shot(page, 'kept-mobile-loops')
 
   await softly('loop detail', async () => {
-    await page.locator('.bm-loop-card-viz, .bm-card').first().click({ timeout: 4000 })
+    await page.locator('.t2-clock-title, .t2-row-title').first().click({ timeout: 4000 })
     await pause(page, 900)
     await shot(page, 'kept-mobile-loop-detail')
-    await page.keyboard.press('Escape'); await pause(page, 500)
+    await page.click('[aria-label="Back to loops"]', { timeout: 3000 }).catch(() => {})
+    await pause(page, 500)
   })
 
-  await page.click('.bm-nav-tab:has-text("More")'); await pause(page, 700)
-  await shot(page, 'kept-mobile-more')
-
-  await page.click('.bm-more-row:has-text("Reminders")'); await pause(page, 900)
+  // There is no More screen and no tab bar: every place is in Go to.
+  await page.click('[aria-label="Go to"]'); await pause(page, 700)
+  await shot(page, 'kept-mobile-goto')
+  await page.click('.bn-place:has-text("Reminders")'); await pause(page, 900)
   await shot(page, 'kept-mobile-reminders')
   await page.keyboard.press('Escape'); await pause(page, 600)
 
@@ -118,15 +121,21 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   await page.keyboard.press('Escape'); await pause(page, 600)
 
   // Quick editor: the task with a checklist, tags, size and energy set.
-  await page.click('.bm-nav-tab:has-text("Board")'); await pause(page, 900)
-  const row = page.locator('.bm-row-title', { hasText: 'Draft the Q3 summary' }).first()
+  await goTo(page, 'Tasks'); await pause(page, 900)
+  const row = page.locator('.t2-row-title, .bm-row-title', { hasText: 'Draft the Q3 summary' }).first()
   await row.scrollIntoViewIfNeeded()
-  await row.click({ force: true })
+  await row.click({ position: { x: 20, y: 8 } })
+  await pause(page, 700)
+  const edit = page.locator('.bm-sheet-row', { hasText: 'Edit task' })
+  if (await edit.count()) await edit.first().click()
   await pause(page, 1400)
   await shot(page, 'kept-mobile-edit-task')
   await page.keyboard.press('Escape'); await pause(page, 600)
 
   await softly('what now', async () => {
+    // What now? lives on the older Today screen, one tap from the board.
+    await goTo(page, 'Board'); await pause(page, 700)
+    await page.click('button:has-text("Old Today screen")', { timeout: 4000 }); await pause(page, 700)
     await page.click('button:has-text("What now?")', { timeout: 4000 })
     await pause(page, 2500)
     await shot(page, 'kept-mobile-whatnow')
@@ -145,7 +154,7 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   const page = await ctx.newPage()
   await prepare(page, { mode: 'dark' })
   await shot(page, 'kept-mobile-today-dark')
-  await page.click('.bm-nav-tab:has-text("Loops")'); await pause(page, 900)
+  await goTo(page, 'Loops'); await pause(page, 900)
   await shot(page, 'kept-mobile-loops-dark')
   await ctx.close()
 }

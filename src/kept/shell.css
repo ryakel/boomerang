@@ -485,9 +485,9 @@
   flex: 1 1 auto; min-width: 0;
   background: none; border: none; padding: 0;
   text-align: left; cursor: pointer;
-  font-size: 12.5px; font-weight: 700;
-  letter-spacing: 0.04em; text-transform: uppercase;
-  color: var(--bm-text-meta);
+  font-size: 13.5px; font-weight: 620;
+  letter-spacing: -0.01em;
+  color: var(--bn-ink2);
   overflow: hidden; text-overflow: ellipsis; white-space: nowrap;
 }
 .bm-stack-progress { flex: 0 0 auto; font-size: 12px; font-weight: 650; color: var(--bm-text-meta); }
@@ -518,7 +518,7 @@
 }
 .bm-arc-log { padding: 8px 13px; font-size: 12.5px; flex: 0 0 auto; }
 .bm-chk.is-hi { box-shadow: 0 0 0 3px var(--bm-ember-soft); }
-.bm-tag-hi { font-size: 11px; font-weight: 750; color: var(--bm-ember); text-transform: uppercase; letter-spacing: 0.04em; }
+.bm-tag-hi { font-size: 12px; font-weight: 650; color: var(--bm-ember); letter-spacing: 0; }
 .bm-tag-status { display: inline-flex; align-items: center; gap: 4px; font-size: 12px; font-weight: 600; color: var(--bm-gold); }
 /* The Reminders page: each group of rows is one card. */
 .bm-reminders { padding-left: 0; padding-right: 0; }
@@ -680,7 +680,7 @@
   text-align: center;
 }
 .bm-stat-num { font: 700 19px/1.1 var(--v2-font-display); color: var(--loop, var(--bm-ember)); }
-.bm-stat-cap { margin-top: 3px; font-size: 10.5px; font-weight: 700; letter-spacing: 0.08em; text-transform: uppercase; color: var(--bm-text-meta); }
+.bm-stat-cap { margin-top: 3px; font-size: 12px; font-weight: 570; letter-spacing: 0; color: var(--bn-ink3); }
 .bm-month-head { display: flex; align-items: center; gap: 8px; }
 
 /* Loop detail quick-action row (plan item 1) — Spawn now + Skip cycle. */
@@ -716,7 +716,7 @@
 .bm-loop-fix-row:first-child { border-top: none; }
 .bm-loop-fix-day { flex: 1 1 auto; min-width: 0; display: flex; flex-direction: column; gap: 2px; }
 .bm-loop-fix-date { font-size: 13px; font-weight: 600; color: var(--bm-text); }
-.bm-loop-fix-tag { font-size: 10px; font-weight: 700; letter-spacing: 0.03em; text-transform: uppercase; }
+.bm-loop-fix-tag { font-size: 11.5px; font-weight: 620; letter-spacing: 0; }
 .bm-loop-fix-tag-unrecorded { color: var(--bm-gold); }
 .bm-loop-fix-tag-missed { color: var(--bm-text-meta); }
 .bm-loop-fix-acts { flex: 0 0 auto; display: flex; gap: 6px; }
@@ -852,8 +852,8 @@
 }
 .bm-chk.is-crisis { border-color: var(--bm-danger); }
 .bm-tag-crisis {
-  font-size: 11px; font-weight: 750; color: var(--bm-danger);
-  text-transform: uppercase; letter-spacing: 0.04em;
+  font-size: 12px; font-weight: 650; color: var(--bm-danger);
+  letter-spacing: 0;
 }
 .bm-tag-crisis-stale {
   font-size: 11px; font-weight: 650; color: var(--bm-gold);

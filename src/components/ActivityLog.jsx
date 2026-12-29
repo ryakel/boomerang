@@ -7,6 +7,7 @@ import { loadActivityLog, fetchActivityLog, clearActivityLogEverywhere, uuid, lo
 import { aiSearchActivity } from '../api'
 import ModalShell from './ModalShell'
 import EmptyState from './EmptyState'
+import ConfirmDialog from './ConfirmDialog'
 import './ActivityLog.css'
 
 const ACTION_LABELS = {
@@ -75,6 +76,8 @@ function dayLabel(ymd) {
 export default function ActivityLog({ open, onRestore, onClose, queueLength = 0, onClearQueue }) {
   const [log, setLog] = useState(loadActivityLog)
   const [filter, setFilter] = useState('all')
+  // Which question is on screen: 'clear' the history, or 'discard' unsent changes.
+  const [asking, setAsking] = useState(null)
   const [searchQuery, setSearchQuery] = useState('')
   const [aiMatchedIds, setAiMatchedIds] = useState(null)
   const [isSearching, setIsSearching] = useState(false)
@@ -164,12 +167,11 @@ export default function ActivityLog({ open, onRestore, onClose, queueLength = 0,
   }
 
   const handleClearLog = () => {
-    if (window.confirm('Clear all activity history?')) {
-      // Clears both copies — clearing only the local one would look like it
-      // worked and then repopulate from the server on the next open.
-      clearActivityLogEverywhere()
-      setLog([])
-    }
+    // Clears both copies — clearing only the local one would look like it
+    // worked and then repopulate from the server on the next open.
+    clearActivityLogEverywhere()
+    setLog([])
+    setAsking(null)
   }
 
   return (
@@ -190,11 +192,7 @@ export default function ActivityLog({ open, onRestore, onClose, queueLength = 0,
           {onClearQueue && (
             <button
               className="v2-activity-pending-clear"
-              onClick={() => {
-                if (window.confirm(`Discard ${queueLength} pending change${queueLength === 1 ? '' : 's'}? Anything that never reached the server is lost.`)) {
-                  onClearQueue()
-                }
-              }}
+              onClick={() => setAsking('discard')}
             >
               Discard
             </button>
@@ -246,7 +244,7 @@ export default function ActivityLog({ open, onRestore, onClose, queueLength = 0,
           </button>
         </div>
         {log.length > 0 && (
-          <button className="v2-activity-clear" onClick={handleClearLog}>
+          <button className="v2-activity-clear" onClick={() => setAsking('clear')}>
             Clear history
           </button>
         )}
@@ -316,6 +314,22 @@ export default function ActivityLog({ open, onRestore, onClose, queueLength = 0,
           })()}
         </ul>
       )}
+      <ConfirmDialog
+        open={asking === 'clear'}
+        title="Clear the activity history?"
+        body="Every entry is removed, on this device and on the server."
+        confirmLabel="Clear"
+        onConfirm={handleClearLog}
+        onCancel={() => setAsking(null)}
+      />
+      <ConfirmDialog
+        open={asking === 'discard'}
+        title={`Discard ${queueLength} pending change${queueLength === 1 ? '' : 's'}?`}
+        body="Anything that never reached the server is lost."
+        confirmLabel="Discard"
+        onConfirm={() => { setAsking(null); onClearQueue?.() }}
+        onCancel={() => setAsking(null)}
+      />
     </ModalShell>
   )
 }

@@ -32,7 +32,7 @@ const html = `<html data-ui="v2" data-theme="kept-light"><head><link rel="icon" 
       onGmailDismiss: t => update(t.id, { status: 'cancelled' }),
       onOpenQuokka: went('quokka'), onOpenSettings: went('settings'), onOpenPackages: went('packages'),
       onOpenLists: went('lists'), onOpenNotes: went('notes'), onOpenProjects: went('projects'),
-      onOpenAnalytics: went('analytics'), onOpenActivity: went('activity'),
+      onOpenAnalytics: went('analytics'), onOpenActivity: went('activity'), onOpenReminders: went('reminders'),
       onThrow: t => window.__opened.push('threw:' + t.title),
       onRefresh: async () => {},
     })
@@ -101,7 +101,7 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
     const context = await ctx()
     const { page, errors } = await open(context)
 
-    // The home screen has no header bar and no tab bar; the line stands in.
+    // The home screen has its own top, and the one bottom line every screen has.
     assert.equal(await page.locator('.bm-nav').count(), 0)
     assert.equal(await page.locator('.bm-header').count(), 0)
     assert.equal(await page.locator('[data-now="line"]').count(), 1)
@@ -259,25 +259,29 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
 
     await page.getByRole('button', { name: 'Go to' }).click()
     const places = await page.locator('.bn-place').allInnerTexts()
-    assert.deepEqual(places, ['Tasks', 'Loops', 'Lists', 'Notebook', 'Projects', 'Packages', 'Quokka', 'Flight log', 'Activity', 'Board', 'More', 'Settings'])
+    assert.deepEqual(places, ['Home', 'Tasks', 'Loops', 'Lists', 'Notebook', 'Projects', 'Packages', 'Reminders', 'Flight log', 'Activity', 'Board', 'Settings'])
     await page.locator('.bn-place', { hasText: 'Settings' }).click()
     assert.equal(await page.evaluate(() => window.__opened.at(-1)), 'settings')
     assert.equal(await page.locator('.bn-sheet').count(), 0, 'picking a place closes the sheet')
 
-    // Tasks brings the tab bar back, and its first tab returns home.
+    // Tasks keeps the same bottom line (there is no tab bar anywhere), gains
+    // the top bar, and Go to leads back home.
     await page.getByRole('button', { name: 'Go to' }).click()
     await page.locator('.bn-place', { hasText: 'Tasks' }).click()
-    await page.waitForSelector('.bm-nav')
+    await page.waitForSelector('.bm-header')
     assert.equal(await page.locator('.bn-home').count(), 0)
-    assert.match(await text(page, '.bm-nav-tab >> nth=0'), /Home/)
-    await page.locator('.bm-nav-tab >> nth=0').click()
+    assert.equal(await page.locator('.bm-nav').count(), 0)
+    assert.equal(await page.locator('[data-now="line"]').count(), 1)
+    await page.getByRole('button', { name: 'Go to' }).click()
+    assert.match(await text(page, '.bn-place.is-here'), /Tasks/)
+    await page.locator('.bn-place', { hasText: 'Home' }).click()
     await page.waitForSelector('.bn-home')
 
     // The board is one tap away, the phone stays on it, and one tap comes back.
     await page.getByRole('button', { name: 'Go to' }).click()
     await page.locator('.bn-place', { hasText: 'Board' }).click()
     await page.waitForSelector('.bm-mainboard')
-    assert.match(await text(page, '.bm-nav-tab >> nth=0'), /Board/)
+    assert.equal(await page.locator('[data-now="line"]').count(), 1)
     assert.equal(await page.evaluate(() => window.localStorage.getItem('boom_home_screen')), 'board')
     await page.getByRole('button', { name: 'New home screen' }).click()
     await page.waitForSelector('.bn-home')

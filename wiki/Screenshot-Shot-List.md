@@ -72,9 +72,10 @@ for context; no action needed.
 | `kept-mobile-tasks-sheet.png` | Tasks tab, tap a task row to open its action sheet | Shows the bottom sheet with reschedule chips (Today/Tomorrow/Next week/No date) + Edit/Delete/Close rows. |
 | `kept-mobile-loops.png` | Loops tab | Shows loop cards with the cycle-chip trail visualization, rally streak badges. |
 | `kept-mobile-loop-detail.png` | Loops tab → tap into one loop | Shows the stat row (rally/best/lifetime), cycle-chip trail, month calendar. |
-| `kept-mobile-throw.png` | Tap the center Throw button (bottom nav) | Shows the quick-capture bottom sheet — title input + smart date chips (Today/Tomorrow/Weekend/No date). |
-| `kept-mobile-more.png` | More tab | Shows the row list (What now?, Arcs, Analytics, Caught, Packages, Growth areas, Activity log, Settings). |
-| `kept-mobile-whatnow.png` | Tap "What now?" (bottom nav or Today hero button) | Shows the step 1 screen (how much time do you have). If it's multi-step, one screenshot of the first step is enough. |
+| `kept-mobile-throw.png` | Tap the coral Throw button on the bottom line | Shows the quick-capture bottom sheet — title input + smart date chips (Today/Tomorrow/Weekend/No date). |
+| `kept-mobile-goto.png` | Tap Go to on the bottom line | Shows the twelve places (Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board, Settings). There is no More tab and no tab bar. |
+| `kept-mobile-home.png` | The home screen | One card in front, the rail of what is moving, the bottom line. |
+| `kept-mobile-whatnow.png` | Board → Old Today screen → "What now?" | Shows the step 1 screen (how much time do you have). If it's multi-step, one screenshot of the first step is enough. |
 | `kept-mobile-edit-task.png` | Tap "Edit" on any task from its action sheet, or long-press → full edit | Shows the quick task editor. |
 
 ### Desktop (Kept command center: sidebar + work surface + Today rail)

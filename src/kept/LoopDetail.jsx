@@ -3,6 +3,8 @@ import { ArrowLeft, Pencil, ChevronLeft, ChevronRight, ChevronDown, Check, Plane
 import MonthDots from './MonthDots'
 import AlarmCard from './AlarmCard'
 import LoopModeSheet from './LoopModeSheet'
+import SheetPortal from './SheetPortal'
+import ConfirmDialog from '../components/ConfirmDialog'
 import { cycleUnitLabel, loopGaps } from './cycles'
 import { historyByDay } from './heatmapUtils'
 import { formatScheduleAnchor, getNextDueDate, computeHabitStats, loadSettings } from '../store'
@@ -38,6 +40,7 @@ export default function LoopDetail({
   const [monthRef, setMonthRef] = useState(() => new Date())
   const [logDay, setLogDay] = useState(() => localYMD(new Date()))
   const [fixOpen, setFixOpen] = useState(false)
+  const [askSkipAll, setAskSkipAll] = useState(false)
   const [flash, setFlash] = useState(null)   // 'spawned' | 'blocked' | 'skipped'
   const [confirmDelete, setConfirmDelete] = useState(false)
   const [modeSheet, setModeSheet] = useState(null) // 'practice' | 'checklist' | 'reminder'
@@ -172,6 +175,22 @@ export default function LoopDetail({
           <LoopModeSheet kind={modeSheet} routine={routine} onClose={() => setModeSheet(null)}
             onSave={(patch) => { onUpdateLoop?.(routine.id, patch); setModeSheet(null) }} />
         )}
+        {askSkipAll && (
+          <SheetPortal>
+            <ConfirmDialog
+              open
+              title={`Skip all ${missedCount} days with no record?`}
+              body="They’ll stop asking. Nothing gets marked done."
+              confirmLabel="Skip them"
+              tone="primary"
+              onConfirm={() => {
+                setAskSkipAll(false)
+                for (const g of fixItems) if (g.kind === 'missed') onSkipLoopDay?.(routine.id, g.day)
+              }}
+              onCancel={() => setAskSkipAll(false)}
+            />
+          </SheetPortal>
+        )}
 
         <section className="t2-card">
           <div className="t2-head"><h2 className="t2-head-title">How it comes back</h2></div>
@@ -234,10 +253,7 @@ export default function LoopDetail({
                   </div>
                 ))}
                 {missedCount > 1 && (
-                  <button className="t2-more" onClick={() => {
-                    if (!window.confirm(`Skip all ${missedCount} days with no record? They’ll stop asking; nothing gets marked done.`)) return
-                    for (const g of fixItems) if (g.kind === 'missed') onSkipLoopDay?.(routine.id, g.day)
-                  }}>Skip all {missedCount} with no record</button>
+                  <button className="t2-more" onClick={() => setAskSkipAll(true)}>Skip all {missedCount} with no record</button>
                 )}
               </>
             )}

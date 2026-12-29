@@ -8,7 +8,9 @@
 
 **Fixed after the owner's first try (BOOM-83, 2026-12-29):** cards now leave in one movement and follow the finger, and the Throw sheet wears the new look. On `dev`.
 
-**Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence, the new look on the other screens.
+**The rest of the app in the new look (BOOM-84, 2026-12-29):** every phone screen, sheet, editor, Settings page and dialog, and the desktop layout. One top bar and one bottom line everywhere; the tab bar and the More screen are gone. Checked by opening and photographing 140 phone surfaces in light and dark and 17 desktop ones. On `dev`. **Not verified:** on an iPhone. **Not approved:** a production release.
+
+**Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence. Desktop still opens on Today, not the home screen. The Standard theme still shows the older app.
 
 ## New direction: one front door (2026-12-27)
 
