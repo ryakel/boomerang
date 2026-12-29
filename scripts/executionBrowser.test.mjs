@@ -91,7 +91,7 @@ test('E1 browser recovery with synthetic HTTP server and no live application int
   await vite.listen()
   const base = `http://127.0.0.1:${vite.httpServer.address().port}`
   const driver = spawn(process.execPath, [new URL('./helpers/executionBrowserDriver.mjs', import.meta.url).pathname, base], {
-    env: { PATH: process.env.PATH, PLAYWRIGHT_MODULE: process.env.PLAYWRIGHT_MODULE }, stdio: ['ignore', 'pipe', 'pipe'],
+    env: { PATH: process.env.PATH, PLAYWRIGHT_MODULE: process.env.PLAYWRIGHT_MODULE, ...(process.env.CHROMIUM_PATH ? { CHROMIUM_PATH: process.env.CHROMIUM_PATH } : {}) }, stdio: ['ignore', 'pipe', 'pipe'],
   })
   let output = ''
   driver.stdout.on('data', data => { output += data })

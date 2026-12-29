@@ -450,7 +450,7 @@ export default function CalendarRulesEditor() {
             <button type="button" className="v2-settings-btn" disabled={busy} onClick={handleTest}>
               {busy ? 'Working…' : 'Test'}
             </button>
-            <button type="button" className="v2-settings-btn" disabled={busy} onClick={handleSave}>Save</button>
+            <button type="button" className="v2-settings-btn v2-settings-btn-primary" disabled={busy} onClick={handleSave}>Save</button>
             <button type="button" className="v2-settings-btn" onClick={closeDraft}>Cancel</button>
           </div>
         </div>

@@ -40,7 +40,7 @@ A project shows **one** step. The row is the step; **Plan** opens the whole proj
 - **"I'm working on"**: nothing runs in the background yet, so there is no such section.
 - **A page per thing** with its own conversation. A row still opens the task editor.
 - The assistant preparing work, its messages, the new loops, and the outside feeds. Each gets its own ticket.
-- The tabs are unchanged apart from the first one reading **Board**. Its id is still `today`, which the widget's tap and the shell's default use.
+- The board is a place in **Go to** (BOOM-84 removed the tab bar). Its surface id is still `today`, which the widget's tap and the shell's default use.
 
 ## Files and tests
 

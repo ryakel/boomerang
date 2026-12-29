@@ -49,9 +49,10 @@ EOF
 | ![Quick edit](images/kept-mobile-edit-task.png) | ![Reminders](images/kept-mobile-reminders.png) | ![Loop detail](images/kept-mobile-loop-detail.png) |
 | Subtasks inline; the rest behind chips | Passed / later today / upcoming | Cadence, trail and history for one loop |
 
-| More | What now? |
-|:--:|:--:|
-| ![More](images/kept-mobile-more.png) | ![What now](images/kept-mobile-whatnow.png) |
+| Home | Go to | What now? |
+|:--:|:--:|:--:|
+| ![Home](images/kept-mobile-home.png) | ![Go to](images/kept-mobile-goto.png) | ![What now](images/kept-mobile-whatnow.png) |
+| One card at a time, the rest moving behind it | Every place, one tap from the bottom line | Pick how long you have |
 
 ### Dark
 

@@ -41,9 +41,9 @@ for the reproduction steps and why the distinction matters.
 |---|---|---|
 | ![Loop detail](images/kept-mobile-loop-detail.png) | ![Throw](images/kept-mobile-throw.png) | ![Action sheet](images/kept-mobile-tasks-sheet.png) |
 
-| More | What now? | Quick edit |
+| Go to | What now? | Quick edit |
 |---|---|---|
-| ![More](images/kept-mobile-more.png) | ![What now](images/kept-mobile-whatnow.png) | ![Quick edit](images/kept-mobile-edit-task.png) |
+| ![Go to](images/kept-mobile-goto.png) | ![What now](images/kept-mobile-whatnow.png) | ![Quick edit](images/kept-mobile-edit-task.png) |
 
 **Desktop (1440×900):**
 

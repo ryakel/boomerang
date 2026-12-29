@@ -20,7 +20,7 @@ import './mainBoard.css'
 const HOME_KEY = 'boom_home_screen'   // 'now' | 'board', per phone
 
 // Kept shell — the Boomerang IA on mobile (spec §6): KeptHeader · active
-// surface · 4-tab nav with the center Throw button. Owns navigation + sheet
+// surface · the one bottom line (Go to, tell it anything, Throw). Owns navigation + sheet
 // state; data and mutation handlers come from AppV2 (shared hooks). Quokka
 // lives in the header, not the nav.
 export default function KeptShell({

@@ -109,3 +109,24 @@
   color: var(--bm-danger);
 }
 [data-theme^="kept"] .v2-set-danger-note { font-size: 13.5px; color: var(--bn-ink2); }
+
+/* Calendar event rules: each rule is a tile, and the editor's dropdowns get
+ * room to show what they say. */
+[data-theme^="kept"] .v2-integrations-rule {
+  border: 0; background: var(--bn-fill); border-radius: 18px;
+  padding: 14px; margin: 8px 0; gap: 8px;
+}
+[data-theme^="kept"] .v2-integrations-rule :is(.v2-form-input, select.v2-form-input, textarea.v2-form-input) { background: var(--bm-card); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn { background: var(--bm-card); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn-primary { background: var(--bn-inv); color: var(--bn-inv-ink); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn-danger { background: color-mix(in srgb, var(--bm-danger) 11%, var(--bm-card)); }
+[data-theme^="kept"] .v2-rule-group {
+  border: 1px dashed var(--bm-hairline-strong); border-radius: 16px;
+  padding: 10px; gap: 6px;
+}
+[data-theme^="kept"] .v2-rule-join { font: 600 12.5px/1 var(--v2-font-body); letter-spacing: 0; text-transform: none; color: var(--bn-ink3); padding: 6px 4px; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact { gap: 8px; padding: 0; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > select.v2-form-input { flex: 1 1 118px; width: auto; min-width: 0; text-align: left; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > input.v2-form-input:not(.v2-settings-compact-input) { flex: 1 1 100%; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > input.v2-settings-compact-input { flex: 0 0 76px; }
+[data-theme^="kept"] .v2-integrations-sub-settings { border-left: 0; padding-left: 0; }

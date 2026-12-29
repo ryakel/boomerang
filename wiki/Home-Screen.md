@@ -65,13 +65,13 @@ Opened from the phone app, the Throw sheet wears this screen's look: a card that
 
 ## Getting to everything else
 
-The home screen has no header bar and no tab bar. The grid button on the bottom line opens **Go to**: Tasks, Loops, Lists, Notebook, Projects, Packages, Quokka, Flight log, Activity, Board, More, Settings. Tasks, Loops and More bring the tab bar back; its first tab reads **Home** and returns here.
+The bottom line is on every phone screen (BOOM-84); the tab bar and the More screen are gone. Its grid button opens **Go to**: Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board, Settings (`src/kept/now/places.js`). The place you are on is marked. Every other screen also has the top bar, whose wordmark returns here; Quokka and the bell live there.
 
 **Board** switches this phone to the board, and it stays there (`boom_home_screen` in `localStorage`). **New home screen** at the bottom of the board switches back.
 
 ## How it looks
 
-The home screen has its own look: a neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. Every class starts `bn-` and every token `--bn-`. The tokens are set on the shell while this screen is up and on anything marked `bn-skin` (the Throw sheet), so nothing leaks into the other screens. The other screens still wear the Kept look.
+A neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. This started as the home screen's own look and is now the whole app's (BOOM-84): the `--bn-` tokens are set app-wide in `src/kept/palette.css`, and `src/kept/look.css` gives every older control the same treatment. This screen's own classes still start `bn-`.
 
 ## Not built yet
 
