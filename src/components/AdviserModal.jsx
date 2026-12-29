@@ -133,7 +133,7 @@ function ChatRow({ chat: c, active, onSwitch, onDelete, onStar, onUnstar, onArch
         </div>
         <div className="v2-adviser-chat-meta">
           {new Date(c.updatedAt).toLocaleString()} · {c.messageCount} msg{c.messageCount !== 1 ? 's' : ''}
-          {c.starred && <span className="v2-adviser-chat-star"> · ⭐ starred</span>}
+          {c.starred && <span className="v2-adviser-chat-star"> · starred</span>}
           {c.archived && c.archivedAt && <span> · filed {relativeDay(c.archivedAt)}</span>}
           {expiring && (
             <span className="v2-adviser-chat-expiring">

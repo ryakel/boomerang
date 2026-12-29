@@ -1,5 +1,5 @@
 import { useState, useMemo } from 'react'
-import { FolderKanban, Pin, PinOff, Plus, ChevronDown, ChevronRight } from 'lucide-react'
+import { FolderKanban, Pin, PinOff, Plus, ChevronDown, ChevronRight, Eye, EyeOff, Pause } from 'lucide-react'
 import { sortTasks, isActiveTask } from '../store'
 import { PROJECT_SESSION_CAP } from '../scoring'
 import ModalShell from './ModalShell'
@@ -15,6 +15,9 @@ import './ProjectsView.css'
 // "+ New project" lives in the modal header so the user can spin up a
 // project from this surface — no more "create a task, then move it"
 // roundabout.
+
+// A finished or parked step says so in words, not in a status id.
+const STATUS_WORDS = { done: 'Done', cancelled: 'Let go', backlog: 'Backlog', project: 'Project', waiting: 'Waiting', doing: 'Doing', not_started: 'Open', in_progress: 'Doing' }
 
 export default function ProjectsView({
   open, tasks, onClose, onComplete, onEdit, onSnooze, weatherByDate, 
@@ -183,7 +186,9 @@ export default function ProjectsView({
                                         onClick={() => onSetChildVisibility(child.id, child.child_visibility === 'active' ? 'backstage' : 'active')}
                                         title={child.child_visibility === 'active' ? 'Hide from main list' : 'Show in main list'}
                                       >
-                                        {child.child_visibility === 'active' ? '✓ in main list' : '○ backstage'}
+                                        {child.child_visibility === 'active'
+                                          ? <><Eye size={12} strokeWidth={2} /> In the main list</>
+                                          : <><EyeOff size={12} strokeWidth={2} /> Backstage</>}
                                       </button>
                                     </div>
                                   )}
@@ -201,7 +206,7 @@ export default function ProjectsView({
                                   .map(b => b.title)
                                 return (
                                   <div key={child.id} className="v2-pv-child-row v2-pv-child-row-blocked">
-                                    <span className="v2-pv-child-blocked-icon" aria-hidden="true">⏸</span>
+                                    <span className="v2-pv-child-blocked-icon" aria-hidden="true"><Pause size={13} strokeWidth={2} /></span>
                                     <div className="v2-pv-child-blocked-text">
                                       <div className="v2-pv-child-title">{child.title}</div>
                                       <div className="v2-pv-child-blocked-meta">
@@ -225,7 +230,7 @@ export default function ProjectsView({
                               <div className="v2-pv-children-label">Other</div>
                               {otherChildren.map(child => (
                                 <div key={child.id} className="v2-pv-child-row">
-                                  <span className="v2-pv-child-status">{child.status}</span>
+                                  <span className="v2-pv-child-status">{STATUS_WORDS[child.status] || child.status}</span>
                                   <span className="v2-pv-child-title">{child.title}</span>
                                   <button
                                     type="button"

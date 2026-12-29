@@ -1,5 +1,5 @@
 import { useMemo, useState } from 'react'
-import { AlertCircle, Sun, CalendarDays, History, CalendarClock, PlayCircle, Inbox, Hourglass, Check } from 'lucide-react'
+import { AlertCircle, Sun, CalendarDays, History, CalendarClock, PlayCircle, Inbox, Hourglass, Check, Wrench } from 'lucide-react'
 import '@fontsource-variable/fraunces/full.css'
 import '@fontsource-variable/dm-sans/opsz.css'
 import { loadSettings, isCrisisTask } from '../store'
@@ -102,7 +102,7 @@ export default function TasksUpcoming({
     meta = [remindToday, since, ...meta, t.high_priority && !meta.includes('high priority') ? 'high priority' : null]
     const subItems = (Array.isArray(t.checklists) ? t.checklists : []).flatMap(cl => (cl.items || []).map(it => ({ ...it, clId: cl.id })))
     const text = meta.filter(m => typeof m === 'string').join(' · ')
-    const metaNodes = [...meta.filter(m => m && typeof m !== 'string'), text || null, weather(t, due), t.diy_verdict === 'hire' ? <span key="hire" className="bm-tag-hire">🛠 hire it out</span> : null, ...tagDots(t)].filter(Boolean)
+    const metaNodes = [...meta.filter(m => m && typeof m !== 'string'), text || null, weather(t, due), t.diy_verdict === 'hire' ? <span key="hire" className="bm-tag-hire"><Wrench size={11} strokeWidth={2.2} /> hire it out</span> : null, ...tagDots(t)].filter(Boolean)
     return (
       <RowSwipe key={t.id} onCatch={() => onToggleComplete?.(t)} onDelete={() => onDelete?.(t)}>
         <div className={`t2-row${i === 0 ? ' is-first' : ''}`} data-task-id={t.id}>

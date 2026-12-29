@@ -46,7 +46,7 @@
   --bn-bg: var(--bm-bg); --bn-card: var(--bm-card); --bn-ink: var(--bm-text); --bn-ink2: #A9A9A3; --bn-ink3: #72726C;
   --bn-line: var(--bm-hairline); --bn-fill: rgba(255, 255, 255, .06); --bn-fill2: rgba(255, 255, 255, .11);
   --bn-shadow: var(--bm-shadow);
-  --bn-glass: rgba(26, 26, 28, .8); --bn-inv: #F4F4F2; --bn-inv-ink: #121212;
+  --bn-glass: rgba(26, 26, 28, .9); --bn-inv: #F4F4F2; --bn-inv-ink: #121212;
   --bn-coral: #F04E23; --bn-coral-ink: #FF8762; --bn-coral-tint: rgba(240, 78, 35, .2);
   --bn-violet: #8F78FF; --bn-violet-ink: #B3A3FF; --bn-violet-tint: rgba(143, 120, 255, .18);
   --bn-blue: #4C93FF; --bn-blue-ink: #8AB8FF; --bn-blue-tint: rgba(76, 147, 255, .17);
@@ -115,7 +115,7 @@
 :root[data-ui="v2"][data-theme="kept-light"] {
   --bn-ink2: #55554F; --bn-ink3: #8E8E87;
   --bn-fill: rgba(18, 18, 14, .05); --bn-fill2: rgba(18, 18, 14, .09);
-  --bn-glass: rgba(255, 255, 255, .8); --bn-inv: #121212; --bn-inv-ink: #fff;
+  --bn-glass: rgba(255, 255, 255, .9); --bn-inv: #121212; --bn-inv-ink: #fff;
   --bn-coral-ink: #C23A12; --bn-coral-tint: rgba(240, 78, 35, .12);
   --bn-violet: #6B4DFF; --bn-violet-ink: #4F33D6; --bn-violet-tint: rgba(107, 77, 255, .11);
   --bn-blue: #1F74F2; --bn-blue-ink: #1257C4; --bn-blue-tint: rgba(31, 116, 242, .11);

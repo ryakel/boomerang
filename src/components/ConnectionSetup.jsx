@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Logo from './Logo'
 import { getApiBase, getApiToken, setApiConfig } from '../apiConfig'
 import { clearDeviceTokens } from '../apiConfig'
 import './ConnectionSetup.css'
@@ -78,7 +79,7 @@ export default function ConnectionSetup({ onDone, onCancel }) {
   return (
     <div className="conn-screen">
       <form className="conn-card" onSubmit={testAndSave}>
-        <div className="conn-mark">boomerang.</div>
+        <div className="conn-mark"><Logo size={30} /><span className="brand-word">boomerang<i>.</i></span></div>
         <p className="conn-sub">Connect to your server</p>
 
         <label className="conn-label" htmlFor="conn-base">Server URL</label>

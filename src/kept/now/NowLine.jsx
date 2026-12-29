@@ -11,6 +11,7 @@ export default function NowLine({ onThrow, places = [], here = null }) {
   const go = (run) => { setOpen(false); run?.() }
   return (
     <>
+      <div className="bn-line-fade" aria-hidden="true" />
       <div className="bn-line" data-now="line">
         <button className="bn-rb" onClick={() => setOpen(true)} aria-label="Go to"><LayoutGrid size={19} strokeWidth={2} /></button>
         <button className="bn-ph" onClick={onThrow}>Tell Boomerang anything</button>

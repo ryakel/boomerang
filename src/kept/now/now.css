@@ -163,6 +163,8 @@
   background: var(--bn-glass); border: 1px solid var(--bn-line); backdrop-filter: blur(22px) saturate(1.6); -webkit-backdrop-filter: blur(22px) saturate(1.6);
   box-shadow: 0 18px 40px -18px rgba(0, 0, 0, .4), inset 0 1px 0 rgba(255, 255, 255, .12);
 }
+/* What scrolls under the line fades out, so the line never has text showing through it. */
+.bn-line-fade { position: absolute; left: 0; right: 0; bottom: 0; height: calc(104px + env(safe-area-inset-bottom)); z-index: 44; pointer-events: none; background: linear-gradient(to bottom, transparent, var(--bm-bg) 62%); }
 .bn-line button { font: inherit; color: inherit; background: none; border: 0; padding: 0; cursor: pointer; }
 .bn-rb { width: 42px; height: 42px; border-radius: 50%; display: grid; place-items: center; background: var(--bn-fill) !important; color: var(--bn-ink2) !important; flex: none; transition: transform .25s var(--bn-spring); }
 .bn-rb.is-hot { background: var(--bn-coral) !important; color: #fff !important; box-shadow: 0 10px 18px -8px rgba(240, 78, 35, .8); }

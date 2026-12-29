@@ -5,8 +5,8 @@
 export const THEME_COLORS = {
   light: '#FFFFFF',
   dark: '#0B0B0F',
-  'kept-dark': '#16140F',
-  'kept-light': '#F8F4ED',
+  'kept-dark': '#0A0A0B',
+  'kept-light': '#F3F3F0',
 }
 
 // "-system" sentinels (stored verbatim in settings.theme) mean "follow the
