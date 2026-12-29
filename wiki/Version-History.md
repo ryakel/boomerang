@@ -6,6 +6,14 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-29
 
+- feat(desktop): desktop opens on the home screen and uses the phone's names; old theme behind a switch [M]
+  - BOOM-85. The owner, after BOOM-84: "Change it all over. Use phone branding for desktop. Put old theme behind a settings toggle."
+  - **Desktop opens on the home screen.** `KeptDesktop.jsx` mounts `NowHome` in a centred column with the same backdrop; the board and the older Today screen are one click away. A browser switched to the board stays on it (`boom_home_screen`, the key the phone uses).
+  - **One name per place.** The desktop sidebar is built from `src/kept/now/places.js`, the phone's Go to list, so labels and icons cannot drift. The pages themselves were still titled "Arcs" and "Analytics" on both layouts; they are **Projects** and **Flight log** now, as is the Projects section on the older Today screen. "What now?" left the sidebar; it is on the right-hand rail and the older Today screen.
+  - **Old theme is a switch.** Settings → General loses the Standard | Kept picker and gains **Old theme**, off unless turned on. It writes the same `theme` value as before, so a device already on the older theme stays on it with the switch on. No new setting.
+  - **Fixed along the way.** Every screen shares one scroller, so the older Today screen (opened from the foot of the board) arrived scrolled past its own **Back to the board** button, on the phone as well. A new screen now starts at its top.
+  - `scripts/placeNames.test.mjs` pins the list of places, that the desktop reads it, and that the old names and the two-way theme picker are gone. Desktop photographed in light and dark (24 surfaces each); the switch turned on and off at phone and desktop sizes. Wiki desktop images re-shot from the demo data. Not seen on an iPhone.
+
 - feat(look): the rest of the app in the new look [XL]
   - BOOM-84. The owner: "let's get the rest of the app into the new look ... buttons and modals and edit modals and stuff ... do it right."
   - **At the root.** The colour and type tokens every screen reads (`src/kept/palette.css`, `type.css`) now carry the home screen's look: a cool neutral canvas, white cards, near-black ink, Geist throughout, the brand coral as the one hot accent. The `--bn-*` tokens are set app-wide.

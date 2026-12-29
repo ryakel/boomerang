@@ -165,7 +165,11 @@ const browser = await chromium.launch({ executablePath: EXEC, args: ['--no-proxy
   const page = await ctx.newPage()
   await prepare(page)
 
-  await shot(page, 'kept-desktop-today')
+  // Desktop opens on the home screen too (BOOM-85); the board is one click away.
+  await page.click('.bm-side-item:has-text("Home")'); await pause(page, 1000)
+  await shot(page, 'kept-desktop-home')
+  await page.click('.bm-side-item:has-text("Board")'); await pause(page, 1000)
+  await shot(page, 'kept-desktop-board')
 
   await page.click('.bm-side-item:has-text("Tasks")'); await pause(page, 1000)
   await shot(page, 'kept-desktop-tasks-list')

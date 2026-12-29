@@ -689,7 +689,7 @@ Navigation is split by theme family (`isKept` in `AppV2.jsx`) and by mobile vs. 
 - Top bar on every screen: the Boomerang wordmark (tap for Home), Quokka, and the bell.
 - One bottom line on every screen (BOOM-84): **Go to**, "Tell Boomerang anything" and the coral **Throw** button. There is no tab bar and no More screen. Go to holds Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board and Settings.
 - One look everywhere: a neutral canvas, white cards, the Geist typeface, black primary buttons, grey secondary ones, and coral as the single accent. Sheets float clear of the screen edges.
-- Naming is metaphor-flavored where it fits ("Caught it.", "↩ returns Tue") and plain everywhere else (Loops = routines, Arcs = projects, Flight log = profile)
+- Naming is metaphor-flavored where it fits ("Caught it.", "↩ returns Tue") and plain everywhere else (Loops = routines, Projects, Flight log = the completion history)
 
 **Desktop (both themes, ≥769px):** bottom nav is hidden; navigation lives in a persistent sidebar (Kept) or side drawer + header icons (Standard).
 
@@ -708,7 +708,7 @@ Navigation is split by theme family (`isKept` in `AppV2.jsx`) and by mobile vs. 
 - **Sheet modals** — Settings, Routines, Analytics, and Edit Task use centered sheet-overlay modals with X close button
 - **Compact header** — "What now?" button in header instead of bottom bar
 
-**Kept theme — command center** (`src/kept/KeptDesktop.jsx`): a persistent sidebar (Today / Loops / Tasks / Arcs / Flight log / More) + a work surface + a Today rail, with **⌘K Throw** for fast capture from anywhere. Kanban survives as a **Board** view-mode option within Tasks rather than the default view. This is the newer, more actively developed of the two desktop layouts — see `wiki/Kept-Design-Language.md` for what's shipped vs. still in progress.
+**Desktop** (`src/kept/KeptDesktop.jsx`): opens on the home screen, as the phone does (BOOM-85). A persistent sidebar lists the same places as the phone's Go to, with the same names and icons (Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board), then Quokka, Notifications and Settings at its foot. Tasks and Loops keep a right-hand rail of what is due, and **⌘K Throw** captures from anywhere. The board and the older Today screen are one click away. Kanban survives as a **Board** view-mode option within Tasks rather than the default view. This is the newer, more actively developed of the two desktop layouts — see `wiki/Kept-Design-Language.md` for what's shipped vs. still in progress.
 
 ## Cross-Client Sync
 

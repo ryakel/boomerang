@@ -164,12 +164,12 @@ export default function AnalyticsModal({ open, onClose, tasks = [], routines = [
   }, [history])
 
   return (
-    <ModalShell open={open} onClose={onClose} title="Analytics" width="wide">
+    <ModalShell open={open} onClose={onClose} title="Flight log" width="wide">
       {/* Section tabs — the modal's primary navigation, so they come FIRST
           and are styled as underline tabs (2026-07-17: they used to render
           below two identical-looking segmented controls and read as a third
           picker — the AI tab was invisible in practice). */}
-      <div className="v2-analytics-tabs" role="tablist" aria-label="Analytics sections">
+      <div className="v2-analytics-tabs" role="tablist" aria-label="Flight log sections">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'tasks', label: 'Tasks' },

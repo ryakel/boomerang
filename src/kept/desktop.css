@@ -152,3 +152,15 @@
   text-align: center;
   font-size: 11.5px; color: var(--bm-text-faint);
 }
+
+/* The home screen on desktop (BOOM-85): the same deck, rail and shelves, in a
+ * centred column. The sidebar already carries the wordmark, Quokka and the
+ * bell, so the screen's own top bar keeps only its way back from Everything. */
+.bm-main.bn-on { position: relative; overflow-x: hidden; }
+.bm-main.bn-on > .bn-home { z-index: 1; }
+.bm-desktop .bn-home { max-width: 720px; margin: 0 auto; padding: 14px 28px 64px; min-height: 0; }
+.bm-desktop .bn-top .bn-brand, .bm-desktop .bn-top .bn-pill.is-quokka, .bm-desktop .bn-top .bn-pill.is-round { display: none; }
+.bm-desktop .bn-home[data-view="now"] .bn-top { display: none; }
+.bm-desktop .bn-home[data-view="now"] .bn-date { margin-top: 22px; }
+.bm-side-places { display: flex; flex-direction: column; min-height: 0; overflow-y: auto; scrollbar-width: none; }
+.bm-desktop .bm-mainboard-back { display: inline-flex; margin: 18px 0 0 max(28px, calc(50% - 352px)); }

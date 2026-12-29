@@ -82,7 +82,8 @@ for context; no action needed.
 
 | Filename | Screen / state | Notes |
 |---|---|---|
-| `kept-desktop-today.png` | Today tab (main pane fills with TodayView, no rail) | Full window screenshot. |
+| `kept-desktop-home.png` | Home (the sidebar's first place) | The deck, the rail of what is moving, no right rail. Full window screenshot. |
+| `kept-desktop-board.png` | Board, from the sidebar | Full window screenshot. |
 | `kept-desktop-tasks-list.png` | Tasks tab, List view mode | Shows the sidebar, the Tasks list in the main pane, and the Today rail on the right showing "Due today" + "Anytime" sections. |
 | `kept-desktop-tasks-board.png` | Tasks tab, Board view mode (toggle top-right of the Tasks pane) | Shows the Kanban-style columns (Up next / Doing / Waiting / Done). |
 | `kept-desktop-loops.png` | Loops tab | Sidebar + loop cards in main pane + Today rail. |
@@ -144,7 +145,7 @@ Suggested placements (a wiki rewrite is happening in parallel in this repo — c
 section headings may have shifted):
 
 - `wiki/Home.md` — one hero shot near the top (`kept-mobile-today.png` or
-  `kept-desktop-today.png`).
+  `kept-desktop-home.png`).
 - `wiki/Features.md` — `kept-mobile-today.png`/`kept-mobile-tasks.png`/
   `kept-mobile-loops.png` near the top "Themes"/intro section (which is being
   rewritten to describe Kept as the current UI); `kept-desktop-tasks-board.png`

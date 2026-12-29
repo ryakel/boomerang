@@ -52,4 +52,6 @@ A project shows **one** step. The row is the step; **Plan** opens the whole proj
 | `scripts/boardModel.test.mjs` | The rules (in `npm test`). |
 | `scripts/boardBrowser.test.mjs` | The real shell in a browser: the board opens on a production-shaped server and with no server at all, plus sorting, ticking, keeping, folding, layout (`npm run test:board:browser`). |
 
+On desktop the board is a place in the sidebar and **Old Today screen** works the same way (BOOM-85).
+
 `src/kept/BoardView.jsx` and the `.bm-board` styles are a different thing: the desktop Tasks screen's status columns. The main board is `MainBoard` / `.bm-mainboard` so the two never collide. The app loads every stylesheet at once, so a shared class name lays the phone screen out sideways.

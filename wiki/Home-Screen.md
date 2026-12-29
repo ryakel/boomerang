@@ -69,6 +69,10 @@ The bottom line is on every phone screen (BOOM-84); the tab bar and the More scr
 
 **Board** switches this phone to the board, and it stays there (`boom_home_screen` in `localStorage`). **New home screen** at the bottom of the board switches back.
 
+## On desktop
+
+The desktop layout opens on this screen too (BOOM-85): the same deck, rail and Everything in a centred column. The sidebar carries the wordmark, Quokka and the bell, so the screen's own top bar keeps only its way back from Everything. The sidebar is the same list of places as Go to (`src/kept/now/places.js`), so a place has one name everywhere. A browser switched to the board opens on the board next time, under the same `boom_home_screen` key.
+
 ## How it looks
 
 A neutral background, white cards, the Geist typeface, the app's real mark and wordmark, and its own icon set. This started as the home screen's own look and is now the whole app's (BOOM-84): the `--bn-` tokens are set app-wide in `src/kept/palette.css`, and `src/kept/look.css` gives every older control the same treatment. This screen's own classes still start `bn-`.

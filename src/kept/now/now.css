@@ -2,7 +2,7 @@
  * its stylesheets at once, and a shared class name laid the board out
  * sideways once already (see wiki/Board.md). Tokens are `--bn-*` and are set
  * app-wide in src/kept/palette.css (BOOM-84). */
-.bm-shell.bn-on {
+.bm-shell.bn-on, .bm-main.bn-on {
   --bm-header-h: 0px;
   background: var(--bn-bg);
   color: var(--bn-ink);
@@ -16,18 +16,19 @@
 
 /* The glow behind the top of the screen says how the day stands: warm while
  * something needs you, cool when nothing does. Two layers so it can fade. */
-.bm-shell.bn-on::before, .bm-shell.bn-on::after {
+.bm-shell.bn-on::before, .bm-shell.bn-on::after, .bm-main.bn-on::before, .bm-main.bn-on::after {
   content: ""; position: absolute; inset: -80px -60px auto; height: 460px; pointer-events: none;
   opacity: var(--bn-bloom); transition: opacity .9s var(--bn-ease);
   -webkit-mask-image: linear-gradient(#000 35%, transparent); mask-image: linear-gradient(#000 35%, transparent);
 }
-.bm-shell.bn-on::before {
+.bm-shell.bn-on::before, .bm-main.bn-on::before {
   background: radial-gradient(52% 62% at 16% 12%, var(--bn-b1), transparent 70%), radial-gradient(46% 56% at 88% 4%, var(--bn-b3), transparent 70%), radial-gradient(60% 50% at 55% 30%, var(--bn-b2), transparent 72%);
 }
-.bm-shell.bn-on::after {
+.bm-shell.bn-on::after, .bm-main.bn-on::after {
   background: radial-gradient(52% 62% at 16% 12%, var(--bn-c1), transparent 70%), radial-gradient(46% 56% at 88% 4%, var(--bn-c2), transparent 70%), radial-gradient(60% 50% at 55% 30%, var(--bn-c3), transparent 72%);
 }
-.bm-shell.bn-on[data-bn-mood="yours"]::after, .bm-shell.bn-on:not([data-bn-mood])::after, .bm-shell.bn-on[data-bn-mood="clear"]::before { opacity: 0; }
+.bm-shell.bn-on[data-bn-mood="yours"]::after, .bm-shell.bn-on:not([data-bn-mood])::after, .bm-shell.bn-on[data-bn-mood="clear"]::before,
+.bm-main.bn-on[data-bn-mood="yours"]::after, .bm-main.bn-on:not([data-bn-mood])::after, .bm-main.bn-on[data-bn-mood="clear"]::before { opacity: 0; }
 .bm-shell.bn-on .bm-shell-surface { z-index: 1; }
 
 .bn-home { position: relative; min-height: 100%; padding: 0 16px calc(108px + env(safe-area-inset-bottom)); font-feature-settings: "ss01", "tnum"; -webkit-font-smoothing: antialiased; }
