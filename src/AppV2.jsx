@@ -1785,6 +1785,8 @@ export default function AppV2() {
       {isKept && isDesktop && (
         <KeptDesktop
           tasks={tasks}
+          packages={packages}
+          onOpenActivity={() => setShowActivityLog(true)}
           routines={routines}
           labels={labels}
           weatherByDate={weather.enabled ? weather.byDate : null}
@@ -1928,7 +1930,7 @@ export default function AppV2() {
       />
       <ProjectsView
         open={showProjects}
-        title={isKept ? 'Arcs' : 'Projects'}
+        title="Projects"
         tasks={tasks}
         onClose={() => setShowProjects(false)}
         onComplete={handleComplete}

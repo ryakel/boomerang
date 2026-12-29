@@ -47,9 +47,9 @@ for the reproduction steps and why the distinction matters.
 
 **Desktop (1440×900):**
 
-| Today | Tasks (List + rail) |
+| Home | Tasks (List + rail) |
 |---|---|
-| ![Desktop Today](images/kept-desktop-today.png) | ![Desktop Tasks list](images/kept-desktop-tasks-list.png) |
+| ![Desktop Home](images/kept-desktop-home.png) | ![Desktop Tasks list](images/kept-desktop-tasks-list.png) |
 
 | Tasks (Board) | Loops |
 |---|---|

@@ -3458,8 +3458,8 @@ export default function SettingsModal({
 
   const summaries = useMemo(() => {
     if (!open) return {}
-    const theme = settings.theme || 'light'
-    const family = theme.startsWith('kept') ? 'Kept' : 'Standard'
+    const theme = settings.theme || 'kept-system'
+    const oldTheme = !theme.startsWith('kept')
     const mode = theme.endsWith('system') ? 'System' : theme.endsWith('dark') ? 'Dark' : 'Light'
 
     const labelCount = loadLabels().length
@@ -3486,7 +3486,7 @@ export default function SettingsModal({
 
     const DOT = '\u00b7'
     return {
-      General: `${family} ${DOT} ${mode}`,
+      General: oldTheme ? `${mode} ${DOT} Old theme` : mode,
       Tasks: `Due +${settings.default_due_days ?? 7}d ${DOT} Stale ${settings.staleness_days ?? 7}d`,
       Labels: labelCount ? `${labelCount} label${labelCount === 1 ? '' : 's'}` : 'None yet',
       // Empty ONLY while the status fetch is in flight (or it failed). Once
@@ -3538,7 +3538,7 @@ export default function SettingsModal({
           <div className="v2-settings-form">
             <SettingsGroup caption="Appearance">
             {(() => {
-              const currentTheme = settings.theme || 'light'
+              const currentTheme = settings.theme || 'kept-system'
               const family = currentTheme.startsWith('kept') ? 'kept' : 'standard'
               const mode = currentTheme.endsWith('system') ? 'system' : currentTheme.endsWith('dark') ? 'dark' : 'light'
               const setTheme = (nextFamily, nextMode) => {
@@ -3550,25 +3550,6 @@ export default function SettingsModal({
               }
               return (
                 <>
-                  {/* The marketing copy that used to sit under this label
-                      ("warm Smoke/Linen canvases with ember + gold, arcs not
-                      grids") is deleted rather than folded: you can see both
-                      themes by tapping them, so prose describing them is
-                      pure cost. */}
-                  {/* Stacked for the same reason Mode is: the segment is
-                      width:100% up to 320px, which leaves nothing for a label
-                      beside it at phone width — §2.3's "when the options can't
-                      fit beside the label". Inline, it overlapped. */}
-                  <SegmentRow
-                    label="Theme"
-                    value={family}
-                    options={[
-                      { value: 'standard', label: 'Standard' },
-                      { value: 'kept', label: 'Kept' },
-                    ]}
-                    onChange={v => setTheme(v, mode)}
-                    stacked
-                  />
                   <SegmentRow
                     label="Mode"
                     value={mode}
@@ -3579,6 +3560,16 @@ export default function SettingsModal({
                     ]}
                     onChange={v => setTheme(family, v)}
                     stacked
+                  />
+                  {/* The older theme is kept, not offered as an equal: off
+                      unless someone turns it on (owner, BOOM-85). It is the
+                      same `theme` value as before, so a device already on it
+                      stays on it with this switch shown on. */}
+                  <ToggleRow
+                    label="Old theme"
+                    checked={family === 'standard'}
+                    onChange={e => setTheme(e.target.checked ? 'standard' : 'kept', mode)}
+                    info="Shows the app as it looked before the redesign, on this device. Your tasks, loops and settings are the same either way."
                   />
                 </>
               )

@@ -456,7 +456,7 @@ export default function TodayView({
       )}
 
       {pinnedArcs.length > 0 && (
-        <Section id="arcs" label="Arcs" count={pinnedArcs.length} collapsed={!!collapsed.arcs} onToggle={toggleSection}>
+        <Section id="arcs" label="Projects" count={pinnedArcs.length} collapsed={!!collapsed.arcs} onToggle={toggleSection}>
           <div className="bm-rows">
             {pinnedArcs.map(p2 => (
               <div key={p2.id} className="bm-arc">

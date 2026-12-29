@@ -60,6 +60,13 @@ export default function KeptShell({
   const [throwOpen, setThrowOpen] = useState(false)
   // Sheets opened inside a surface portal to the shell root (SheetPortal.jsx).
   const [sheetHost, setSheetHost] = useState(null)
+  // A new screen starts at its top. Every screen shares one scroller, so the
+  // older Today screen (opened from the foot of the board) used to arrive
+  // scrolled past its own way back.
+  useEffect(() => {
+    const el = sheetHost?.querySelector('.bm-shell-surface')
+    if (el) el.scrollTop = 0
+  }, [sheetHost, tab, home, oldToday])
 
   const go = (t) => { setTab(t); if (t !== 'today') setOldToday(false) }
   // Home is the one-thing-at-a-time screen, whichever screen this phone opens on.

@@ -272,7 +272,7 @@ export default function TodayKept2({
 
     arcs: () => m.pinnedArcs.length > 0 && (
       <section key="arcs" className="t2-card">
-        <Head icon={FolderKanban} color="var(--bm-gold)" title="Arcs" count={m.pinnedArcs.length} />
+        <Head icon={FolderKanban} color="var(--bm-gold)" title="Projects" count={m.pinnedArcs.length} />
         {m.pinnedArcs.map(({ arc, children }, i) => (
           <div key={arc.id}>
             <div className={`t2-row t2-row-actions${i === 0 ? ' is-first' : ''}`}>

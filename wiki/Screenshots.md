@@ -65,9 +65,13 @@ EOF
 The phone layout expands into three columns rather than turning into a
 different product: the same surfaces, more of them visible at once.
 
-| Today | Tasks · list |
+| Home | Board |
 |:--:|:--:|
-| ![Desktop Today](images/kept-desktop-today.png) | ![Desktop Tasks list](images/kept-desktop-tasks-list.png) |
+| ![Desktop Home](images/kept-desktop-home.png) | ![Desktop Board](images/kept-desktop-board.png) |
+
+| Tasks · list | |
+|:--:|:--:|
+| ![Desktop Tasks list](images/kept-desktop-tasks-list.png) | |
 
 | Tasks · board | Loops |
 |:--:|:--:|
