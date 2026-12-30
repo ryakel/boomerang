@@ -34,7 +34,13 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **A tap that came back (BOOM-92, 2026-12-30):** the owner answered a checklist in production and the card returned. Three ways a server copy could overwrite an unsent change were reproduced and closed (see Version History). In production since v2.73.1. Which of the three hit his phone is not proven.
 
-**Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. On `dev`; production needs his approval. Not verified against his mailbox.
+**Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. In production since v2.74.0. Not verified against his mailbox.
+
+## Production release v2.74.0 (2026-12-30)
+
+The owner said "Run it to prod" to release #1136, after being told what the change does and that it had not been checked against his mailbox. It ships one change: a shipping email's tracking number becomes a tracked package without a review tap, and shipping notices under Gmail's Updates tab are read for tracking numbers (BOOM-94). Server change in the email scan; no database migration and no iOS change.
+
+**Verified:** the release check passed; the production run finished with the image delivered and the deploy verified on v2.74.0; relink #1137 keeps `dev..main` at 0. **Not verified:** that the owner's example email was picked up. That depends on which mailbox production is connected to and on auto-scan being on, and can only be seen on his side.
 
 ## Production release v2.73.1 (2026-12-30)
 
