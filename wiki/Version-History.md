@@ -6,6 +6,10 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- chore(deps): move tar past a new moderate advisory [XS]
+  - BOOM-87. The audit before the BOOM-86 pull request reported GHSA-4fq2-59rh-c7cw on tar 8.0.0 to 8.1.8. tar reaches the repo only through the Capacitor command-line tool, never the app or the server.
+  - `npm audit fix`: lock file only, tar 8.1.8 to 8.2.3. Audit reports nothing; `npx cap --version` still runs; tests pass.
+
 - fix(ui): one header per screen in Settings, Lists and Quokka [S]
   - BOOM-86. The owner sent a photo of Settings → Tasks: a back arrow, the title "Settings", a second back pill reading "Settings", then the page's real name. Every Settings sub-page did this, on desktop too. It was in the photos taken for BOOM-84 and BOOM-85 and was not flagged.
   - `ModalShell` now takes the current page's `title` and an `onBack`. On a phone the corner arrow goes up one level and closes only from the top. Where the corner control closes (desktop, the old theme), one small control above the title goes up a level.
