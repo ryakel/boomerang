@@ -6,6 +6,10 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- chore(deps): move minimatch past a new moderate advisory [XS]
+  - BOOM-90. The audit before the BOOM-89 pull request reported GHSA-p9q2-3w37-w9wr on minimatch 11.0.0 to 11.0.24. It reaches the repo only through the linter and the build's file globbing, never the app or the server.
+  - `npm audit fix`: lock file only, minimatch 11.0.13 to 11.0.31 with brace-expansion and its glob helper. Audit reports nothing; lint, tests and the build run.
+
 - feat(home): a checklist asks "did you remember?" instead of walking through steps [M]
   - BOOM-89. The owner sent a photo of the home screen in production showing a daily checklist as a card reading "2 left of 5" with "Open the list", and said: "I thought we weren't keeping step by step task flows and instead doing something more aligned with a list of 'did you remember'". The direction recorded on 2026-12-27 agrees with him; what happens to the existing daily checklists was left undecided, and the new home screen drew them the old way.
   - On the home screen a checklist's card is now tagged **Did you remember?**, lists what is still open in the order the loop lists it, and has no count of what is left. **Yes, all of it** answers the whole list in one tap; a single item can still be ticked on its own. Five or more open items sit in two columns so all of it is in view before it is answered.
