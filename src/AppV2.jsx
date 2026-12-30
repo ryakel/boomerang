@@ -1785,6 +1785,8 @@ export default function AppV2() {
       {isKept && isDesktop && (
         <KeptDesktop
           tasks={tasks}
+          packages={packages}
+          onOpenActivity={() => setShowActivityLog(true)}
           routines={routines}
           labels={labels}
           weatherByDate={weather.enabled ? weather.byDate : null}
@@ -1867,97 +1869,6 @@ export default function AppV2() {
           setShowAdviser(true)
         }}
       />
-      {snoozeTarget && (
-        <SnoozeModal
-          task={snoozeTarget}
-          onSnooze={snoozeTask}
-          onUnsnooze={unsnoozeTask}
-          onClose={() => setSnoozeTarget(null)}
-        />
-      )}
-
-      <AddTaskModal
-        key={addModalKey}
-        open={showAdd}
-        onAdd={handleAddTask}
-        onClose={() => { setShowAdd(false); setAddChildOfProject(null); setCreateAsProject(false) }}
-        parentProject={addChildOfProject}
-        createAsProject={createAsProject}
-        initialDraft={addInitialDraft}
-        onScanSchedule={() => setShowScanSchedule(true)}
-      />
-
-      <ScanScheduleModal
-        open={showScanSchedule}
-        onClose={() => setShowScanSchedule(false)}
-        onImport={(tasks) => {
-          for (const t of tasks) addTask(t)
-        }}
-      />
-
-      {editTarget && useQuickEditor && (
-        <QuickEditTask
-          task={liveEditTarget}
-          onSave={handleEditModalSave}
-          onClose={() => setEditTarget(null)}
-          onDelete={(id) => { handleDelete(id); setEditTarget(null) }}
-          onStatusChange={handleStatusChange}
-          onOpenFull={() => setEditFull(true)}
-          onConvertToLoop={handleConvertToRoutine}
-          onUpdateTask={updateTask}
-        />
-      )}
-
-      {editTarget && !useQuickEditor && (
-        <EditTaskModal
-          task={liveEditTarget}
-          onSave={handleEditModalSave}
-          onClose={() => setEditTarget(null)}
-          onDelete={(id) => { handleDelete(id); setEditTarget(null) }}
-          onBacklog={handleBacklog}
-          onProject={handleProject}
-          onStatusChange={handleStatusChange}
-          onConvertToRoutine={handleConvertToRoutine}
-          weather={weather}
-          projects={tasks.filter(t => t.status === 'project')}
-          childTasks={tasks.filter(t => t.parent_id === liveEditTarget.id)}
-          siblingSubs={liveEditTarget.parent_id
-            ? tasks.filter(t => t.parent_id === liveEditTarget.parent_id && t.id !== liveEditTarget.id)
-            : []}
-          onLogSession={handleLogSession}
-          onAddChild={(project) => {
-            setEditTarget(null)
-            handleAddChildToProject(project)
-          }}
-          onOpenTask={(otherTask) => setEditTarget(otherTask)}
-          allTasks={tasks}
-          onMerge={async (survivorId, duplicateId) => {
-            const merged = await apiMergeTasks(survivorId, duplicateId)
-            await refetchFromServer()
-            setEditTarget(merged) // stay on the merged result
-            return merged
-          }}
-          onSetEscalationRungs={setEscalationRungs}
-          onLogEscalationAttempt={logEscalationAttempt}
-          onAdvanceEscalationRung={advanceEscalationRung}
-          onDismissEscalationAdvancePrompt={dismissEscalationAdvancePrompt}
-          onResolveEscalation={resolveEscalation}
-          onBrainstormEscalation={(t) => {
-            setEditTarget(null)
-            setAdviserDraftSeed(`I'm out of scripted moves on "${t.title}" — every rung on the escalation ladder has stalled. Can you brainstorm some genuinely new tactics (different contact channels, different people/departments, alternate approaches) and stage them as new rungs?`)
-            setShowAdviser(true)
-          }}
-        />
-      )}
-
-      {reframeTarget && (
-        <ReframeModal
-          task={reframeTarget}
-          onReframe={replaceTask}
-          onClose={() => setReframeTarget(null)}
-        />
-      )}
-
       <WhatNowModal
         open={showWhatNow}
         tasks={tasks}
@@ -2019,7 +1930,7 @@ export default function AppV2() {
       />
       <ProjectsView
         open={showProjects}
-        title={isKept ? 'Arcs' : 'Projects'}
+        title="Projects"
         tasks={tasks}
         onClose={() => setShowProjects(false)}
         onComplete={handleComplete}
@@ -2195,6 +2106,101 @@ export default function AppV2() {
         dailyStats={dailyStats}
         onOpenDone={() => setShowDone(true)}
       />
+
+      {/* Anything that opens ON a task (snooze, add, scan, the editors, reframe)
+          is drawn after the pages above. Every page and dialog shares one
+          stacking level, so order is what decides who is on top: drawn before
+          them, Snooze opened from a project step sat behind the Projects page. */}
+      {snoozeTarget && (
+        <SnoozeModal
+          task={snoozeTarget}
+          onSnooze={snoozeTask}
+          onUnsnooze={unsnoozeTask}
+          onClose={() => setSnoozeTarget(null)}
+        />
+      )}
+
+      <AddTaskModal
+        key={addModalKey}
+        open={showAdd}
+        onAdd={handleAddTask}
+        onClose={() => { setShowAdd(false); setAddChildOfProject(null); setCreateAsProject(false) }}
+        parentProject={addChildOfProject}
+        createAsProject={createAsProject}
+        initialDraft={addInitialDraft}
+        onScanSchedule={() => setShowScanSchedule(true)}
+      />
+
+      <ScanScheduleModal
+        open={showScanSchedule}
+        onClose={() => setShowScanSchedule(false)}
+        onImport={(tasks) => {
+          for (const t of tasks) addTask(t)
+        }}
+      />
+
+      {editTarget && useQuickEditor && (
+        <QuickEditTask
+          task={liveEditTarget}
+          onSave={handleEditModalSave}
+          onClose={() => setEditTarget(null)}
+          onDelete={(id) => { handleDelete(id); setEditTarget(null) }}
+          onStatusChange={handleStatusChange}
+          onOpenFull={() => setEditFull(true)}
+          onConvertToLoop={handleConvertToRoutine}
+          onUpdateTask={updateTask}
+        />
+      )}
+
+      {editTarget && !useQuickEditor && (
+        <EditTaskModal
+          task={liveEditTarget}
+          onSave={handleEditModalSave}
+          onClose={() => setEditTarget(null)}
+          onDelete={(id) => { handleDelete(id); setEditTarget(null) }}
+          onBacklog={handleBacklog}
+          onProject={handleProject}
+          onStatusChange={handleStatusChange}
+          onConvertToRoutine={handleConvertToRoutine}
+          weather={weather}
+          projects={tasks.filter(t => t.status === 'project')}
+          childTasks={tasks.filter(t => t.parent_id === liveEditTarget.id)}
+          siblingSubs={liveEditTarget.parent_id
+            ? tasks.filter(t => t.parent_id === liveEditTarget.parent_id && t.id !== liveEditTarget.id)
+            : []}
+          onLogSession={handleLogSession}
+          onAddChild={(project) => {
+            setEditTarget(null)
+            handleAddChildToProject(project)
+          }}
+          onOpenTask={(otherTask) => setEditTarget(otherTask)}
+          allTasks={tasks}
+          onMerge={async (survivorId, duplicateId) => {
+            const merged = await apiMergeTasks(survivorId, duplicateId)
+            await refetchFromServer()
+            setEditTarget(merged) // stay on the merged result
+            return merged
+          }}
+          onSetEscalationRungs={setEscalationRungs}
+          onLogEscalationAttempt={logEscalationAttempt}
+          onAdvanceEscalationRung={advanceEscalationRung}
+          onDismissEscalationAdvancePrompt={dismissEscalationAdvancePrompt}
+          onResolveEscalation={resolveEscalation}
+          onBrainstormEscalation={(t) => {
+            setEditTarget(null)
+            setAdviserDraftSeed(`I'm out of scripted moves on "${t.title}" — every rung on the escalation ladder has stalled. Can you brainstorm some genuinely new tactics (different contact channels, different people/departments, alternate approaches) and stage them as new rungs?`)
+            setShowAdviser(true)
+          }}
+        />
+      )}
+
+      {reframeTarget && (
+        <ReframeModal
+          task={reframeTarget}
+          onReframe={replaceTask}
+          onClose={() => setReframeTarget(null)}
+        />
+      )}
 
       {isDesktop && !isKept && (
         <FloatingCapture

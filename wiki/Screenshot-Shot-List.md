@@ -72,16 +72,18 @@ for context; no action needed.
 | `kept-mobile-tasks-sheet.png` | Tasks tab, tap a task row to open its action sheet | Shows the bottom sheet with reschedule chips (Today/Tomorrow/Next week/No date) + Edit/Delete/Close rows. |
 | `kept-mobile-loops.png` | Loops tab | Shows loop cards with the cycle-chip trail visualization, rally streak badges. |
 | `kept-mobile-loop-detail.png` | Loops tab → tap into one loop | Shows the stat row (rally/best/lifetime), cycle-chip trail, month calendar. |
-| `kept-mobile-throw.png` | Tap the center Throw button (bottom nav) | Shows the quick-capture bottom sheet — title input + smart date chips (Today/Tomorrow/Weekend/No date). |
-| `kept-mobile-more.png` | More tab | Shows the row list (What now?, Arcs, Analytics, Caught, Packages, Growth areas, Activity log, Settings). |
-| `kept-mobile-whatnow.png` | Tap "What now?" (bottom nav or Today hero button) | Shows the step 1 screen (how much time do you have). If it's multi-step, one screenshot of the first step is enough. |
+| `kept-mobile-throw.png` | Tap the coral Throw button on the bottom line | Shows the quick-capture bottom sheet — title input + smart date chips (Today/Tomorrow/Weekend/No date). |
+| `kept-mobile-goto.png` | Tap Go to on the bottom line | Shows the twelve places (Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board, Settings). There is no More tab and no tab bar. |
+| `kept-mobile-home.png` | The home screen | One card in front, the rail of what is moving, the bottom line. |
+| `kept-mobile-whatnow.png` | Board → Old Today screen → "What now?" | Shows the step 1 screen (how much time do you have). If it's multi-step, one screenshot of the first step is enough. |
 | `kept-mobile-edit-task.png` | Tap "Edit" on any task from its action sheet, or long-press → full edit | Shows the quick task editor. |
 
 ### Desktop (Kept command center: sidebar + work surface + Today rail)
 
 | Filename | Screen / state | Notes |
 |---|---|---|
-| `kept-desktop-today.png` | Today tab (main pane fills with TodayView, no rail) | Full window screenshot. |
+| `kept-desktop-home.png` | Home (the sidebar's first place) | The deck, the rail of what is moving, no right rail. Full window screenshot. |
+| `kept-desktop-board.png` | Board, from the sidebar | Full window screenshot. |
 | `kept-desktop-tasks-list.png` | Tasks tab, List view mode | Shows the sidebar, the Tasks list in the main pane, and the Today rail on the right showing "Due today" + "Anytime" sections. |
 | `kept-desktop-tasks-board.png` | Tasks tab, Board view mode (toggle top-right of the Tasks pane) | Shows the Kanban-style columns (Up next / Doing / Waiting / Done). |
 | `kept-desktop-loops.png` | Loops tab | Sidebar + loop cards in main pane + Today rail. |
@@ -143,7 +145,7 @@ Suggested placements (a wiki rewrite is happening in parallel in this repo — c
 section headings may have shifted):
 
 - `wiki/Home.md` — one hero shot near the top (`kept-mobile-today.png` or
-  `kept-desktop-today.png`).
+  `kept-desktop-home.png`).
 - `wiki/Features.md` — `kept-mobile-today.png`/`kept-mobile-tasks.png`/
   `kept-mobile-loops.png` near the top "Themes"/intro section (which is being
   rewritten to describe Kept as the current UI); `kept-desktop-tasks-board.png`

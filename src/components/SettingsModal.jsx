@@ -1,5 +1,5 @@
 import { useState, useEffect, useRef, useCallback, useMemo, Fragment } from 'react'
-import { Trash2, Download, Upload, RefreshCw, Copy, FileText, ArrowUp, ArrowDown, Plus, ChevronRight, Server } from 'lucide-react'
+import { Trash2, Download, Upload, RefreshCw, Copy, FileText, ArrowUp, ArrowDown, Plus, ChevronRight, Server, Database, MapPin } from 'lucide-react'
 import { isNativeShell, getApiBase, requestConnectionSetup, readJson } from '../apiConfig'
 import { requestRemindersAccess, syncReminders } from '../remindersSync'
 import { requestLocalReminderPermission, refreshLocalReminders, pendingLocalReminders } from '../localReminders'
@@ -1351,7 +1351,7 @@ function IntegrationsPanel({
                 )}
                 {int.inline === 'notion-full' && (
                   <div className="v2-integrations-inline">
-                    {notionConnectError && <div className="v2-integrations-warn" style={{ marginBottom: 8 }}>⚠️ {notionConnectError}</div>}
+                    {notionConnectError && <div className="v2-integrations-warn" style={{ marginBottom: 8 }}>{notionConnectError}</div>}
                     {notionAuthUrl && (
                       <div className="v2-integrations-hint" style={{ marginBottom: 8 }}>
                         Popup blocked — <a href={notionAuthUrl} target="_blank" rel="noreferrer">click here to connect</a>
@@ -1363,7 +1363,7 @@ function IntegrationsPanel({
                       * links, so that's the reliable phone path. */}
                     {!statuses.notion?.mcpHealth?.connected && (
                       <div className="v2-integrations-hint" style={{ marginBottom: 8 }}>
-                        📱 iPhone tip: if connecting bounces you into the Notion app, open this page in a
+                        iPhone tip: if connecting bounces you into the Notion app, open this page in a
                         <strong> private tab</strong> (universal links are disabled there) or connect once
                         from a desktop browser — the connection lives on the server, so every device gets it.
                       </div>
@@ -1375,7 +1375,7 @@ function IntegrationsPanel({
                     )}
                     {statuses.notion?.mcpHealth?.needsReauth && (
                       <>
-                        <div className="v2-integrations-warn" style={{ marginBottom: 8 }}>⚠️ MCP connection expired. Reconnect to restore Quokka + Knowledge Base.</div>
+                        <div className="v2-integrations-warn" style={{ marginBottom: 8 }}>MCP connection expired. Reconnect to restore Quokka + Knowledge Base.</div>
                         <div className="v2-integrations-actions" style={{ marginBottom: 8 }}>
                           <button className="v2-settings-btn" onClick={reconnectNotionMCP} disabled={notionReconnecting}>
                             {notionReconnecting ? 'Reconnecting…' : 'Reconnect'}
@@ -1393,7 +1393,7 @@ function IntegrationsPanel({
                           <>
                             <label className="v2-form-label">Sync parent</label>
                             <div className="v2-integrations-toggle-row">
-                              <span>📄 {settings.notion_sync_parent_title || 'Selected page'}</span>
+                              <span className="v2-inline-icon"><FileText size={13} strokeWidth={2} aria-hidden="true" /> {settings.notion_sync_parent_title || 'Selected page'}</span>
                               <button className="v2-settings-btn" onClick={clearNotionParent}>Change</button>
                             </div>
                             {notionChildCount != null && (
@@ -1478,7 +1478,7 @@ function IntegrationsPanel({
                         {settings.notion_db_id ? (
                           <>
                             <div className="v2-integrations-toggle-row">
-                              <span>📊 {settings.notion_db_title || 'Connected'}</span>
+                              <span className="v2-inline-icon"><Database size={13} strokeWidth={2} aria-hidden="true" /> {settings.notion_db_title || 'Connected'}</span>
                               <button className="v2-settings-btn" onClick={() => { update('notion_db_id', ''); update('notion_db_title', '') }}>Disconnect</button>
                             </div>
                           </>
@@ -1828,7 +1828,7 @@ function IntegrationsPanel({
                     </div>
                     {settings.weather_latitude && settings.weather_location_name ? (
                       <div className="v2-weather-current">
-                        <div className="v2-weather-current-label">📍 {settings.weather_location_name}</div>
+                        <div className="v2-weather-current-label v2-inline-icon"><MapPin size={13} strokeWidth={2} aria-hidden="true" /> {settings.weather_location_name}</div>
                         <div className="v2-integrations-actions">
                           <button className="v2-settings-btn" onClick={clearWeatherLocation}>Change location</button>
                           <button className="v2-settings-btn" onClick={handleWeatherRefresh}>Refresh now</button>
@@ -2381,7 +2381,7 @@ function NotificationsPanel({ settings, update, page, setPage }) {
               </div>
               {apnsStatus?.configured && apnsStatus?.devices > 0 && settings.push_notifications_enabled !== true && (
                 <div className="v2-settings-row-hint" style={{ color: 'var(--v2-danger, #c83a3a)', marginTop: 4 }}>
-                  ⚠ The Push master above is OFF — native banners won't send for real notifications
+                  The Push master above is OFF — native banners won't send for real notifications
                   until it's on. (Send test bypasses it.)
                 </div>
               )}
@@ -3458,8 +3458,8 @@ export default function SettingsModal({
 
   const summaries = useMemo(() => {
     if (!open) return {}
-    const theme = settings.theme || 'light'
-    const family = theme.startsWith('kept') ? 'Kept' : 'Standard'
+    const theme = settings.theme || 'kept-system'
+    const oldTheme = !theme.startsWith('kept')
     const mode = theme.endsWith('system') ? 'System' : theme.endsWith('dark') ? 'Dark' : 'Light'
 
     const labelCount = loadLabels().length
@@ -3486,7 +3486,7 @@ export default function SettingsModal({
 
     const DOT = '\u00b7'
     return {
-      General: `${family} ${DOT} ${mode}`,
+      General: oldTheme ? `${mode} ${DOT} Old theme` : mode,
       Tasks: `Due +${settings.default_due_days ?? 7}d ${DOT} Stale ${settings.staleness_days ?? 7}d`,
       Labels: labelCount ? `${labelCount} label${labelCount === 1 ? '' : 's'}` : 'None yet',
       // Empty ONLY while the status fetch is in flight (or it failed). Once
@@ -3508,7 +3508,9 @@ export default function SettingsModal({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="Settings"
+      title={page === 'index' ? 'Settings' : (PAGE_TITLES[page] || page)}
+      onBack={page === 'index' ? undefined : () => setPage(page.includes('/') ? page.split('/')[0] : 'index')}
+      backLabel={page.includes('/') ? page.split('/')[0] : 'Settings'}
       width="wide"
       headerSlot={<AutosaveIndicator saved={justSaved} />}
     >
@@ -3527,18 +3529,14 @@ export default function SettingsModal({
           </SettingsGroup>
         </SettingsPage>
       ) : (
-      <SettingsPage
-        title={PAGE_TITLES[page] || page}
-        backLabel={page.includes('/') ? page.split('/')[0] : 'Settings'}
-        onBack={() => setPage(page.includes('/') ? page.split('/')[0] : 'index')}
-      >
+      <SettingsPage>
       <div className="v2-settings-content">
 
         {page === 'General' && (
           <div className="v2-settings-form">
             <SettingsGroup caption="Appearance">
             {(() => {
-              const currentTheme = settings.theme || 'light'
+              const currentTheme = settings.theme || 'kept-system'
               const family = currentTheme.startsWith('kept') ? 'kept' : 'standard'
               const mode = currentTheme.endsWith('system') ? 'system' : currentTheme.endsWith('dark') ? 'dark' : 'light'
               const setTheme = (nextFamily, nextMode) => {
@@ -3550,25 +3548,6 @@ export default function SettingsModal({
               }
               return (
                 <>
-                  {/* The marketing copy that used to sit under this label
-                      ("warm Smoke/Linen canvases with ember + gold, arcs not
-                      grids") is deleted rather than folded: you can see both
-                      themes by tapping them, so prose describing them is
-                      pure cost. */}
-                  {/* Stacked for the same reason Mode is: the segment is
-                      width:100% up to 320px, which leaves nothing for a label
-                      beside it at phone width — §2.3's "when the options can't
-                      fit beside the label". Inline, it overlapped. */}
-                  <SegmentRow
-                    label="Theme"
-                    value={family}
-                    options={[
-                      { value: 'standard', label: 'Standard' },
-                      { value: 'kept', label: 'Kept' },
-                    ]}
-                    onChange={v => setTheme(v, mode)}
-                    stacked
-                  />
                   <SegmentRow
                     label="Mode"
                     value={mode}
@@ -3579,6 +3558,16 @@ export default function SettingsModal({
                     ]}
                     onChange={v => setTheme(family, v)}
                     stacked
+                  />
+                  {/* The older theme is kept, not offered as an equal: off
+                      unless someone turns it on (owner, BOOM-85). It is the
+                      same `theme` value as before, so a device already on it
+                      stays on it with this switch shown on. */}
+                  <ToggleRow
+                    label="Old theme"
+                    checked={family === 'standard'}
+                    onChange={e => setTheme(e.target.checked ? 'standard' : 'kept', mode)}
+                    info="Shows the app as it looked before the redesign, on this device. Your tasks, loops and settings are the same either way."
                   />
                 </>
               )

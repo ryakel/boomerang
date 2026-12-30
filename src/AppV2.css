@@ -6,6 +6,7 @@
 @import './kept/analytics.css';
 @import './kept/modals.css';
 @import './kept/forms.css';
+@import './kept/look.css';
 
 /* Match body bg to v2 app bg so any sub-pixel gap between the fixed
  * container and the screen edge is invisible. The v1 body uses --bg

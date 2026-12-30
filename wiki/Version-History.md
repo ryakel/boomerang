@@ -4,8 +4,62 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-30
+
+- chore(deps): move tar past a new moderate advisory [XS]
+  - BOOM-87. The audit before the BOOM-86 pull request reported GHSA-4fq2-59rh-c7cw on tar 8.0.0 to 8.1.8. tar reaches the repo only through the Capacitor command-line tool, never the app or the server.
+  - `npm audit fix`: lock file only, tar 8.1.8 to 8.2.3. Audit reports nothing; `npx cap --version` still runs; tests pass.
+
+- fix(ui): one header per screen in Settings, Lists and Quokka [S]
+  - BOOM-86. The owner sent a photo of Settings → Tasks: a back arrow, the title "Settings", a second back pill reading "Settings", then the page's real name. Every Settings sub-page did this, on desktop too. It was in the photos taken for BOOM-84 and BOOM-85 and was not flagged.
+  - `ModalShell` now takes the current page's `title` and an `onBack`. On a phone the corner arrow goes up one level and closes only from the top. Where the corner control closes (desktop, the old theme), one small control above the title goes up a level.
+  - `SettingsPage` draws no title and no back control. An open list is titled with its name instead of "Lists" plus a second arrow; Quokka's chat history is titled "Chats" instead of "Quokka" plus a Back pill.
+  - The old theme's menu still said "Analytics" in two places; it says Flight log.
+  - `scripts/oneHeader.test.mjs` pins it. Every Settings page photographed on the phone in light and dark, the open list and chat history in light, and the walk in and out two levels checked on phone, desktop and the old theme.
+
+## 2026-12-29
+
+- feat(desktop): desktop opens on the home screen and uses the phone's names; old theme behind a switch [M]
+  - BOOM-85. The owner, after BOOM-84: "Change it all over. Use phone branding for desktop. Put old theme behind a settings toggle."
+  - **Desktop opens on the home screen.** `KeptDesktop.jsx` mounts `NowHome` in a centred column with the same backdrop; the board and the older Today screen are one click away. A browser switched to the board stays on it (`boom_home_screen`, the key the phone uses).
+  - **One name per place.** The desktop sidebar is built from `src/kept/now/places.js`, the phone's Go to list, so labels and icons cannot drift. The pages themselves were still titled "Arcs" and "Analytics" on both layouts; they are **Projects** and **Flight log** now, as is the Projects section on the older Today screen. "What now?" left the sidebar; it is on the right-hand rail and the older Today screen.
+  - **Old theme is a switch.** Settings → General loses the Standard | Kept picker and gains **Old theme**, off unless turned on. It writes the same `theme` value as before, so a device already on the older theme stays on it with the switch on. No new setting.
+  - **Fixed along the way.** Every screen shares one scroller, so the older Today screen (opened from the foot of the board) arrived scrolled past its own **Back to the board** button, on the phone as well. A new screen now starts at its top.
+  - `scripts/placeNames.test.mjs` pins the list of places, that the desktop reads it, and that the old names and the two-way theme picker are gone. Desktop photographed in light and dark (24 surfaces each); the switch turned on and off at phone and desktop sizes. Wiki desktop images re-shot from the demo data. Not seen on an iPhone.
+
+- feat(look): the rest of the app in the new look [XL]
+  - BOOM-84. The owner: "let's get the rest of the app into the new look ... buttons and modals and edit modals and stuff ... do it right."
+  - **At the root.** The colour and type tokens every screen reads (`src/kept/palette.css`, `type.css`) now carry the home screen's look: a cool neutral canvas, white cards, near-black ink, Geist throughout, the brand coral as the one hot accent. The `--bn-*` tokens are set app-wide.
+  - **One look per control.** `src/kept/look.css` lists every older button, field, chip, tab, switch and dialog class under the kind of control it is, so a primary button is the same black button in Settings as in the task editor.
+  - **One chrome.** Every phone screen has the home screen's top bar and bottom line. The tab bar and the More screen are gone; Go to holds Home and Reminders.
+  - **Every surface, photographed.** A scripted tour opened 140 phone surfaces in light and again in dark, plus 17 desktop ones: screens, sheets, every task and loop editor with its pickers, every Settings page, Quokka with a real conversation, the activity log, notifications, login, connect, the crash screen, toasts and dialogs. Each was looked at, and what was still in the old look was fixed: Quokka's bubbles and plan cards, the activity and notification rows, the calendar rule editor, the week picker's ticks, the desktop sidebar and board columns, and private notes (`src/private/private.css`, styles only).
+  - **No capitals-only captions, no emoji.** Every label is sentence case. Weather, attachments and menus use drawn icons (`src/components/WeatherIcon.jsx`).
+  - **The app's own dialog instead of the browser's.** Clearing the activity history, discarding held changes and skipping all unrecorded days on a loop ask through `ConfirmDialog`. The crash screen keeps the browser's box on purpose: it has to work when the app is broken.
+  - **Fixed along the way.** Task dialogs (Snooze, Move, Break the chain) rendered under whichever page was open, because every page shares one layer and the later element wins; they now render after the pages. The first paint no longer flashes the older theme on a new device.
+  - **Tests and docs.** The home screen and board browser suites follow the new navigation. `scripts/capture-screenshots.mjs` goes through Go to, and every image in `wiki/images/` is re-shot from the demo dataset (the More screenshot is replaced by Go to and Home).
+  - Checked in a desktop browser at phone and desktop sizes, light and dark. Not seen on an iPhone. The Apple Reminders page and the alarm screens that need the phone were checked with a stand-in.
+  - Landed as four commits, in order: `feat(look): new look at the root, one chrome, shared controls [XL]` (tokens, the top bar and bottom line, the tab bar and More screen removed); `feat(look): screens, editors and settings in the new look [XL]`; `feat(look): first-launch screens, dialogs, toasts and drawn icons [L]`; `feat(look): finish the new look on every surface, and follow it in tests and docs [L]`.
+
+- fix(home): cards move in one piece, and the Throw sheet gets the new look [M]
+  - BOOM-83. The owner, after trying the home screen: "The card animation is not fluid and the throw modal got no love at all."
+  - **Cards.** A leaving card was drawn from a second list, so React rebuilt it already in its end state: **Done** made it vanish, and a swiped card jumped home first. A card is now one element from arrival to exit. It leaves by a script animation that starts from wherever it is, so a swipe carries on from the finger. While a card is dragged the cards behind come forward with it (`--bn-p`), a quick flick counts, a short drag settles back, new cards are dealt in from the back, a checklist tick shows before its item goes, and each swipe stamp sits on the side still on screen.
+  - **Throw sheet.** Opened from the phone app it wears the home screen's look (`skin="now"`): a floating card, the text as the main thing, one Task | Reminder | Note control, and a coral send button with the Throw mark. What it does is unchanged. The `--bn-` tokens are now also set on `.bn-skin` so the sheet has them on the tabs that still wear Kept. The desktop dialog is untouched.
+  - The browser suite gains a check with motion ON that watches one card frame by frame. Every earlier check ran with reduced motion, which is how a card that disappears in one frame passed. Not seen on an iPhone.
+
+## 2026-12-28
+
+- feat(home): a new home screen, one thing at a time [L]
+  - BOOM-82. The phone app opens on a deck: one card for the thing that most needs you, the rest behind it, and a headline that says how many. Under it, what is moving without you; one tap out, **Everything** as shelves by whose move it is. The owner turned down a restyle of the board as "same walls and a new coat of paint" and said of this structure "Nah that looks better. Use the actual logos and stuff though".
+  - `src/nowModel.js` (pure, 12 tests) builds the deck, the rail and the shelves from the board, which is built from the Today model. A wait becomes a card only once it is worth a check-in. **Not now** sets a card aside on this phone until tomorrow and never touches the task.
+  - The home screen has no header or tab bar. A line at the bottom opens **Go to** (every place the tabs and header reached) and the Throw sheet. Tasks, Loops and More bring the tab bar back with **Home** as its first tab. The board stays one tap away and a phone switched to it stays on it.
+  - Its look is its own: neutral background, Geist, the real mark and wordmark, the app's icon set. Classes are `bn-`, tokens `--bn-`, set on the shell only while the screen is up. Adds `@fontsource-variable/geist`.
+  - A tap on the next card while the last one was still leaving was dropped; each card now leaves on its own. Found by the browser suite.
+  - `scripts/nowBrowser.test.mjs` runs it in the real shell with every stylesheet loaded. The board's browser suite now starts on a phone set to the board. Not seen on an iPhone. See [The home screen](Home-Screen.md).
+
 ## 2026-12-27
 
+- docs(wiki): record the v2.71.0 production release [XS]
+  - BOOM-81. Release #1115 is live and confirmed on v2.71.0; relink #1116 keeps `dev..main` at 0. BOOM-79 stays open for the owner's read on the board.
 - feat(board): the board is the main screen in every app [S]
   - BOOM-81. The dev-only gate (`src/kept/boardGate.js`) is removed: the first tab is **Board** on any server. The owner, on a plan to stage it behind a Settings switch: "Why are you protecting an app I'm basically not using?" The dev app holds sample data, so the board could only be judged in production.
   - **Old Today screen** and **Back to the board** are unchanged. The tab's id stays `today` (the widget's tap and the shell's default use it).

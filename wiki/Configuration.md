@@ -41,7 +41,7 @@ All settings are accessible via the gear icon in the header, organized into six 
 
 ![Settings → General](images/settings-general.png)
 
-*Settings → General: theme family, light/dark/system mode, and Home screen options. Pure appearance — task-behavior fields moved to Tasks below.*
+*Settings → General: light/dark/system mode, an **Old theme** switch (off unless turned on; shows the app as it looked before the redesign, on that device), and Home screen options. Pure appearance — task-behavior fields moved to Tasks below.*
 
 ### Tasks
 

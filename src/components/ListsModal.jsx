@@ -1,6 +1,6 @@
 import { useState, useEffect, useCallback, useMemo } from 'react'
 import {
-  ShoppingCart, Plus, Trash2, ChevronRight, ArrowLeft, RefreshCw,
+  ShoppingCart, Plus, Trash2, ChevronRight, RefreshCw,
   Link2, AlertTriangle, Check, X, GripVertical,
 } from 'lucide-react'
 import ModalShell from './ModalShell'
@@ -204,7 +204,7 @@ function TrelloLinkPanel({ list, onLink, onUnlink, busy }) {
 // ---------------------------------------------------------------
 // One list: its items, plus the add field
 // ---------------------------------------------------------------
-function ListDetail({ list: indexList, onBack, onEditList, onDeleteList }) {
+function ListDetail({ list: indexList, onEditList, onDeleteList }) {
   const { list: fetchedList, items, loading, error, addItems, toggleItem, removeItem, moveItem, syncNow, reload } = useListItems(indexList.id)
   // The index copy is only as fresh as the last hydrate; the items fetch
   // returns the list alongside them and reload() runs after every sync, so
@@ -272,11 +272,7 @@ function ListDetail({ list: indexList, onBack, onEditList, onDeleteList }) {
   return (
     <div className="v2-lists-detail">
       <div className="v2-lists-detail-bar">
-        <button className="v2-lists-icon-btn" onClick={onBack} title="All lists">
-          <ArrowLeft size={16} strokeWidth={2} />
-        </button>
         <div className="v2-lists-detail-title">
-          <strong>{list.name}</strong>
           <span>{remaining.length} to get{done.length ? ` · ${done.length} done` : ''}</span>
         </div>
         {list.trello_card_id && (
@@ -693,14 +689,15 @@ export default function ListsModal({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="Lists"
+      title={current ? current.name : 'Lists'}
+      onBack={current ? () => setOpenId(null) : undefined}
+      backLabel="Lists"
       subtitle={current ? undefined : 'Shared lists, synced with Trello'}
       width="narrow"
     >
       {current ? (
         <ListDetail
           list={current}
-          onBack={() => setOpenId(null)}
           onEditList={onEdit}
           onDeleteList={async (id) => { await onDelete(id); setOpenId(null) }}
         />

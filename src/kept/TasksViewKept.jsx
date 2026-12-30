@@ -1,5 +1,5 @@
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Check, Search, Pencil, Trash2, X, Undo2, ArrowUpDown, Pin, PinOff } from 'lucide-react'
+import { Check, Search, Pencil, Trash2, X, Undo2, ArrowUpDown, Pin, PinOff, Wrench } from 'lucide-react'
 import { localYMD, parseLocalDate, addDays } from '../dates'
 import { isSnoozed, formatSnoozeLabel, loadSettings, isCrisisTask } from '../store'
 import { impactRank } from '../scoring'
@@ -88,7 +88,7 @@ export default function TasksViewKept({ tasks = [], labels = [], routines = [], 
           const rest = grouped
             .map(sec => ({ ...sec, items: sec.items.filter(t => !crisisIds.has(t.id)) }))
             .filter(sec => sec.items.length > 0)
-          return [{ key: 'crisis', label: '🚨 Critical', items: crisis }, ...rest]
+          return [{ key: 'crisis', label: 'Critical', items: crisis }, ...rest]
         }
       }
       return grouped
@@ -187,7 +187,7 @@ export default function TasksViewKept({ tasks = [], labels = [], routines = [], 
       )}
       {!kept2Upcoming && (!boardable || view === 'list') && sections.length === 0 && <p className="bm-empty">Nothing here.</p>}
       {!kept2Upcoming && (!boardable || view === 'list') && sections.map(sec => (
-        <div key={sec.key}>
+        <div key={sec.key} className="bm-tasks-sec">
           <Section id={`tasks-${sec.key}`} label={sec.label} count={sec.items.length} collapsed={!!collapsed[`tasks-${sec.key}`]} onToggle={toggleSection}>
           <div className="bm-rows">
             {sec.items.map(t => {
@@ -218,11 +218,11 @@ export default function TasksViewKept({ tasks = [], labels = [], routines = [], 
                         <span className={`bm-row-title${done ? ' is-done' : ''}`}>{t.title}</span>
                         {!done && (
                           <span className="bm-row-meta">
-                            {tab === 'snoozed' && <span className="bm-return-chip">↩ returns {formatSnoozeLabel(t.snoozed_until)}</span>}
+                            {tab === 'snoozed' && <span className="bm-return-chip"><Undo2 size={11} strokeWidth={2.2} /> returns {formatSnoozeLabel(t.snoozed_until)}</span>}
                             {due && <span className={due.tone === 'over' ? 'bm-due-over' : due.tone === 'hot' ? 'bm-due-hot' : undefined}>{due.label}</span>}
                             {weatherDay && <WeatherBadge day={weatherDay} />}
                             {tab !== 'snoozed' && <ImpactDots task={t} onCycle={onCycleImpact} />}
-                            {t.diy_verdict === 'hire' && <span className="bm-tag-hire">🛠 hire it out</span>}
+                            {t.diy_verdict === 'hire' && <span className="bm-tag-hire"><Wrench size={11} strokeWidth={2.2} /> hire it out</span>}
                             {chips.slice(0, 3).map(l => (
                               <span key={l.id} className="bm-tagdot" style={{ '--tag': l.color }}><i />{l.name}</span>
                             ))}
@@ -271,7 +271,7 @@ export default function TasksViewKept({ tasks = [], labels = [], routines = [], 
                 { label: 'Today', ymd: localYMD() },
                 { label: 'Tomorrow', ymd: localYMD(addDays(new Date(), 1)) },
                 { label: 'Next week', ymd: localYMD(addDays(new Date(), 7)) },
-                { label: '↩ No date', ymd: null },
+                { label: 'No date', ymd: null },
               ].map(o => (
                 <button key={o.label} className="bm-pick" onClick={() => { onReschedule?.(sheetTask, o.ymd); setSheetTask(null) }}>{o.label}</button>
               ))}

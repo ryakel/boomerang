@@ -1,15 +1,15 @@
-import { useEffect, useState } from 'react'
-import {
-  Home, ListTodo, Repeat2, FolderKanban, BarChart3, Package, Settings,
-  Sparkles, Plus, Compass, Bell, StickyNote, ShoppingCart,
-} from 'lucide-react'
+import { useEffect, useRef, useState } from 'react'
+import { Sparkles, Plus, Bell, ChevronLeft } from 'lucide-react'
 import Logo from '../components/Logo'
 import { SheetHostContext } from './sheetHost'
 import { useSyncBounce } from '../hooks/useSyncBounce'
 import TodayView from './TodayView'
 import TodayKept2 from './TodayKept2'
 import { classicTodayOn } from './classicToday'
-import { loadSettings } from '../store'
+import { loadSettings, safeSetItem } from '../store'
+import MainBoard from './MainBoard'
+import NowHome from './now/NowHome'
+import { nowPlaces } from './now/places'
 import TasksViewKept from './TasksViewKept'
 import LoopsView from './LoopsView'
 import ThrowSheet from './ThrowSheet'
@@ -17,11 +17,14 @@ import TodayRail from './TodayRail'
 import './shell.css'
 import './desktop.css'
 
-// Kept desktop command center (spec §7) — v1: persistent sidebar nav over the
-// shared Kept surfaces, ⌘K Throw. The Today rail + Board/Timeline view modes
-// are the K5 continuation; Kanban remains available via the standard themes.
+const HOME_KEY = 'boom_home_screen'   // 'now' | 'board', per device; the phone shell reads the same key
+
+// The desktop layout: a sidebar over the same screens the phone has, ⌘K Throw.
+// It opens on the home screen and its sidebar is the phone's Go to list
+// (src/kept/now/places.js), so a place has one name and one icon everywhere
+// (BOOM-85).
 export default function KeptDesktop({
-  tasks = [], routines = [], labels = [], weatherByDate = null,
+  tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
   dailyStats = {},
   onCompleteTask, onOpenTask, onToggleHabit, onRescheduleTask, onDeleteTask,
   onLogSession, onGmailKeep, onGmailDismiss, onReconcileYesterday, onReconcileKeep, onWhatNow, onToggleItem, onUnsnooze, onUpdateTask,
@@ -29,14 +32,28 @@ export default function KeptDesktop({
   onThrow, onThrowNote, onOpenFullAdd, onScanSchedule, onEditLoop, onAddLoop, onSpawnNow, onSkipCycle, onMarkLoopDay, onUnmarkLoopDay, onSkipLoopDay, onPushLoopOut, onSetLoopAutopilot, onToggleLoopPause, onDeleteLoop, onTurnOffLoopReminder, onSetKeepToday, onUpdateLoop,
   onOpenQuokka, onOpenSettings, onOpenPackages, onOpenAnalytics,
   onOpenProjects, onOpenSuggestions,
-  onOpenNotes, onOpenLists, pinnedNotes = [], onUnpinNote,
+  onOpenNotes, onOpenLists, onOpenReminders, onOpenActivity, pinnedNotes = [], onUnpinNote,
   onOpenNotifications, onStatusChange, onRestoreStatus,
   syncStatus = 'synced', queueLength = 0,
 }) {
-  const [tab, setTab] = useState('today')
-  // The Today widget's tap (BOOM-61) lands on Today whatever tab was open.
+  // 'home' | 'board' | 'today' (the older Today screen) | 'tasks' | 'loops'.
+  // A device switched to the board opens on it next time, as on the phone.
+  const [tab, setTabState] = useState(() => {
+    try { return localStorage.getItem(HOME_KEY) === 'board' ? 'board' : 'home' } catch { return 'home' }
+  })
+  const setTab = (t) => {
+    setTabState(t)
+    if (t === 'home' || t === 'board') safeSetItem(HOME_KEY, t === 'board' ? 'board' : 'now')
+  }
+  const [mood, setMood] = useState('yours')
+  // A new screen starts at its top. The column is one scroller for every
+  // screen, so without this the older Today screen opened scrolled past its
+  // own way back.
+  const mainRef = useRef(null)
+  useEffect(() => { if (mainRef.current) mainRef.current.scrollTop = 0 }, [tab])
+  // The Today widget's tap (BOOM-61) lands on the first screen whatever was open.
   useEffect(() => {
-    const open = () => setTab('today')
+    const open = () => setTabState(t => (t === 'board' || t === 'today') ? 'board' : 'home')
     window.addEventListener('boom-open-today', open)
     return () => window.removeEventListener('boom-open-today', open)
   }, [])
@@ -55,23 +72,17 @@ export default function KeptDesktop({
     return () => window.removeEventListener('keydown', onKey)
   }, [])
 
-  const navMain = [
-    { id: 'today', label: 'Today', icon: Home },
-    { id: 'tasks', label: 'Tasks', icon: ListTodo },
-    { id: 'loops', label: 'Loops', icon: Repeat2 },
-  ]
-  // Pruned with the 2026-07-19 More consolidation: Caught lives inside
-  // Analytics (Overview → Caught), Activity log inside Settings → Data,
-  // Growth areas inside the Notebook, Loop suggestions on the Loops surface
-  // (Sparkles button — same home as mobile since 2026-06-11).
-  const navReview = [
-    { label: 'Notifications', icon: Bell, onClick: onOpenNotifications },
-    { label: 'Notebook', icon: StickyNote, onClick: onOpenNotes },
-    { label: 'Lists', icon: ShoppingCart, onClick: onOpenLists },
-    { label: 'Arcs', icon: FolderKanban, onClick: onOpenProjects },
-    { label: 'Analytics', icon: BarChart3, onClick: onOpenAnalytics },
-    { label: 'Packages', icon: Package, onClick: onOpenPackages },
-  ]
+  // One list of places for both layouts. Settings sits at the foot of the
+  // sidebar with Quokka and the bell, which the phone keeps in its top bar.
+  const places = nowPlaces({
+    home: () => setTab('home'),
+    tasks: () => setTab('tasks'), loops: () => setTab('loops'), reminders: onOpenReminders,
+    lists: onOpenLists, notes: onOpenNotes, projects: onOpenProjects, packages: onOpenPackages,
+    analytics: onOpenAnalytics, activity: onOpenActivity, settings: onOpenSettings,
+    board: () => setTab('board'),
+  }).filter(p => p.run)
+  const here = tab === 'today' ? 'board' : tab
+  const settingsPlace = places.find(p => p.label === 'Settings')
 
   let surface
   if (tab === 'tasks') {
@@ -87,9 +98,42 @@ export default function KeptDesktop({
     )
   } else if (tab === 'loops') {
     surface = <LoopsView routines={routines} tasks={tasks} onEditLoop={onEditLoop} onAddLoop={onAddLoop} onSpawnNow={onSpawnNow} onSkipCycle={onSkipCycle} onMarkLoopDay={onMarkLoopDay} onUnmarkLoopDay={onUnmarkLoopDay} onSkipLoopDay={onSkipLoopDay} onPushLoopOut={onPushLoopOut} onOpenSuggestions={onOpenSuggestions} onSetAutopilot={onSetLoopAutopilot} onTogglePause={onToggleLoopPause} onDeleteLoop={onDeleteLoop} onTurnOffLoopReminder={onTurnOffLoopReminder} onUpdateLoop={onUpdateLoop} onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onToggleHabit={onToggleHabit} />
+  } else if (tab === 'home') {
+    surface = (
+      <NowHome
+        tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
+        onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onEditLoop={onEditLoop}
+        onGmailKeep={onGmailKeep} onGmailDismiss={onGmailDismiss}
+        onReconcileYesterday={onReconcileYesterday} onReconcileKeep={onReconcileKeep}
+        pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes}
+        onShowTasks={() => setTab('tasks')} onOpenPackages={onOpenPackages}
+        onOpenQuokka={onOpenQuokka} onOpenNotifications={onOpenNotifications || onOpenActivity}
+        onUpdateTask={onUpdateTask}
+        onShowBoard={() => setTab('board')} onMood={setMood}
+        syncStatus={syncStatus} queueLength={queueLength}
+      />
+    )
+  } else if (tab === 'board') {
+    surface = (
+      <MainBoard
+        tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
+        onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onDeleteTask={onDeleteTask} onEditLoop={onEditLoop}
+        onGmailKeep={onGmailKeep} onGmailDismiss={onGmailDismiss}
+        onReconcileYesterday={onReconcileYesterday} onReconcileKeep={onReconcileKeep}
+        pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes} onUnpinNote={onUnpinNote}
+        onShowTasks={() => setTab('tasks')} onOpenPackages={onOpenPackages}
+        onUpdateTask={onUpdateTask}
+        onShowToday={() => setTabState('today')}
+        onShowNow={() => setTab('home')}
+      />
+    )
   } else {
     const Today = classicTodayOn(loadSettings()) ? TodayView : TodayKept2
     surface = (
+      <>
+      <button className="bm-mainboard-back" onClick={() => setTabState('board')}>
+        <ChevronLeft size={15} strokeWidth={2.2} /> Back to the board
+      </button>
       <Today
         tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate}
         dailyStats={dailyStats}
@@ -103,6 +147,7 @@ export default function KeptDesktop({
         pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes} onUnpinNote={onUnpinNote}
         onShowTasks={() => setTab('tasks')}
       />
+      </>
     )
   }
 
@@ -121,37 +166,33 @@ export default function KeptDesktop({
         <button className="bm-side-throw" onClick={() => setThrowOpen(true)}>
           <Plus size={15} strokeWidth={2.4} /> Throw a task <kbd>⌘K</kbd>
         </button>
-        <button className="bm-side-item" onClick={onWhatNow}>
-          <Compass size={17} strokeWidth={2} /> What now?
-        </button>
-        {navMain.map(t => {
-          const Icon = t.icon
-          return (
-            <button key={t.id} className={`bm-side-item${tab === t.id ? ' is-active' : ''}`} onClick={() => setTab(t.id)}>
-              <Icon size={17} strokeWidth={2} /> {t.label}
-            </button>
-          )
-        })}
-        <div className="bm-side-sec">Review</div>
-        {navReview.map(t => {
-          const Icon = t.icon
-          return (
-            <button key={t.label} className="bm-side-item" onClick={t.onClick}>
-              <Icon size={17} strokeWidth={2} /> {t.label}
-            </button>
-          )
-        })}
+        <nav className="bm-side-places" aria-label="Go to">
+          {places.filter(p => p !== settingsPlace).map(p => {
+            const Icon = p.icon
+            const on = p.id && p.id === here
+            return (
+              <button key={p.label} className={`bm-side-item${on ? ' is-active' : ''}`} aria-current={on ? 'page' : undefined} onClick={p.run}>
+                <Icon size={17} strokeWidth={2} /> {p.label}
+              </button>
+            )
+          })}
+        </nav>
         <div className="bm-side-spacer" />
         <button className="bm-side-quokka" onClick={onOpenQuokka}>
           <Sparkles size={18} strokeWidth={2} style={{ color: 'var(--bm-ember)', flex: '0 0 auto' }} />
           <span><b>Quokka</b><span>ask anything, change anything</span></span>
         </button>
-        <button className="bm-side-item" onClick={onOpenSettings}>
-          <Settings size={17} strokeWidth={2} /> Settings
+        <button className="bm-side-item" onClick={onOpenNotifications || onOpenActivity}>
+          <Bell size={17} strokeWidth={2} /> Notifications
         </button>
+        {settingsPlace && (
+          <button className="bm-side-item" onClick={settingsPlace.run}>
+            <settingsPlace.icon size={17} strokeWidth={2} /> {settingsPlace.label}
+          </button>
+        )}
       </aside>
-      <main className="bm-main">{surface}</main>
-      {tab !== 'today' && (
+      <main ref={mainRef} className={`bm-main${tab === 'home' ? ' bn-on' : ''}`} data-bn-mood={tab === 'home' ? mood : undefined}>{surface}</main>
+      {(tab === 'tasks' || tab === 'loops') && (
         <TodayRail
           tasks={tasks} routines={routines}
           dailyStats={dailyStats}

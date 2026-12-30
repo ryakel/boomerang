@@ -1,76 +1,57 @@
-/* ════════════════════════════════════════════════════════════════════════
- * Wallaby Analytics reskin — visual only, gated on [data-theme^="kept"].
- * Cards Boomerang's existing analytics sections + greens the accents, without
- * touching the markup or the rich charts (daily bars / DOW / breakdown / heatmap).
- * ════════════════════════════════════════════════════════════════════════ */
+/* The flight log (AnalyticsModal) in the new look, gated on
+ * [data-theme^="kept"]. Cards, tabs and range controls come from look.css;
+ * this file holds what is particular to the charts. One ink colour for a
+ * single series, coral for the heatmap, no purple. */
 
-/* Sections → grouped navy cards */
-[data-theme^="kept"] .v2-analytics-section {
-  background: var(--wb-card);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--wb-shadow);
+[data-theme^="kept"] .v2-analytics-toolbar { border-bottom: 0; padding-bottom: 0; margin-bottom: 14px; gap: 10px; }
+[data-theme^="kept"] .v2-analytics-section { margin-bottom: 12px; }
+[data-theme^="kept"] .v2-analytics-summary { margin: 4px 0 12px; display: flex; align-items: baseline; gap: 10px; }
+[data-theme^="kept"] .v2-analytics-summary-num {
+  font: 650 44px/1 var(--v2-font-display);
+  letter-spacing: -0.045em;
+  color: var(--bm-text);
 }
+[data-theme^="kept"] .v2-analytics-summary-label { font-size: 14px; color: var(--bn-ink3); }
 
-/* Summary "big number" band → its own card + green hero number */
-[data-theme^="kept"] .v2-analytics-summary {
-  background: var(--wb-card);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 16px;
-  padding: 16px;
-  margin: 4px 0 12px;
-  box-shadow: var(--wb-shadow);
+/* Section headings: sentence case, like every other card head. */
+[data-theme^="kept"] :is(.v2-analytics-heading, .v2-analytics-section-head) {
+  font: 620 15px/1.2 var(--v2-font-body);
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--bm-text);
 }
-[data-theme^="kept"] .v2-analytics-summary-num { color: var(--wb-action-complete); }
+[data-theme^="kept"] .v2-analytics-heading::first-letter { text-transform: uppercase; }
+[data-theme^="kept"] .v2-analytics-section-sub { color: var(--bn-ink3); font-size: 13px; line-height: 1.4; }
 
-/* Range / metric toggles → full-width segmented controls, matching the Tasks
- * header (`.wb-tasks .wb-seg`): contained pill track, subtle card-3 active fill.
- * (User: selectors looked awkward as small left-floating pills → "use the way
- * tasks does this for analytics.") */
-[data-theme^="kept"] .v2-analytics-range,
-[data-theme^="kept"] .v2-analytics-metric {
-  display: flex;
-  width: 100%;
-  gap: 2px;
-  background: var(--wb-card-2);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 10px;
-  padding: 3px;
-  margin: 0 0 10px;
-}
-[data-theme^="kept"] .v2-analytics-range-btn,
-[data-theme^="kept"] .v2-analytics-metric-btn {
-  flex: 1 1 0;
-  border: none;
-  background: transparent;
-  border-radius: 10px;
-  padding: 9px 8px;
-  color: var(--wb-text-meta);
-  font: 600 13px/1 var(--v2-font-body);
-  cursor: pointer;
-}
-[data-theme^="kept"] .v2-analytics-range-btn-active,
-[data-theme^="kept"] .v2-analytics-metric-btn-active {
-  background: var(--wb-card-3);
-  color: var(--wb-text);
-  box-shadow: var(--wb-shadow-press);
-}
+/* Bars */
+[data-theme^="kept"] .v2-analytics-daily-bar { background: var(--bm-text); border-radius: 5px 5px 2px 2px; opacity: .9; }
+[data-theme^="kept"] .v2-analytics-daily-col:last-child .v2-analytics-daily-bar { background: var(--bn-coral); opacity: 1; }
+[data-theme^="kept"] :is(.v2-analytics-bd-fill, .v2-analytics-dow-fill) { background: var(--bm-text); border-radius: 999px; }
+[data-theme^="kept"] :is(.v2-analytics-bd-track, .v2-analytics-dow-track) { background: var(--bn-fill); border-radius: 999px; }
+[data-theme^="kept"] :is(.v2-analytics-bd-label, .v2-analytics-dow-label) { color: var(--bn-ink2); font-size: 13.5px; }
+[data-theme^="kept"] :is(.v2-analytics-bd-value, .v2-analytics-dow-value) { color: var(--bn-ink3); font-variant-numeric: tabular-nums; }
 
-/* Section tabs are underline navigation now (2026-07-17) — base styles in
- * AnalyticsModal.css apply in Kept too; only the accent maps to ember. */
-[data-theme^="kept"] .v2-analytics-tab-active {
-  border-bottom-color: var(--bm-ember, #F04E23);
-}
+/* The year grid */
+[data-theme^="kept"] .v2-analytics-heatmap-cell { background: var(--bn-fill); border-radius: 3px; }
+[data-theme^="kept"] .v2-analytics-heatmap-cell-future { background: transparent; }
+[data-theme^="kept"] .v2-analytics-heatmap-month { color: var(--bn-ink3); letter-spacing: 0; text-transform: none; font-weight: 550; }
 
-/* Chart fills pick up the Wallaby accent (purple) over the v2 orange */
-[data-theme^="kept"] .v2-analytics-daily-bar,
-[data-theme^="kept"] .v2-analytics-bd-fill,
-[data-theme^="kept"] .v2-analytics-dow-fill {
-  background: var(--wb-cat-purple);
+/* AI usage tiles */
+[data-theme^="kept"] .v2-analytics-ai-card { background: var(--bn-fill); border: 0; border-radius: var(--bn-r-ctl); }
+[data-theme^="kept"] .v2-analytics-ai-num { font-family: var(--v2-font-display); letter-spacing: -0.03em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-analytics-ai-label { color: var(--bn-ink3); text-transform: none; letter-spacing: 0; }
+[data-theme^="kept"] .v2-analytics-ai-table :is(th, td) { border-color: var(--bn-line); }
+[data-theme^="kept"] .v2-analytics-ai-table th { color: var(--bn-ink3); text-transform: none; letter-spacing: 0; font-weight: 570; }
+
+/* The way through to the Caught list */
+[data-theme^="kept"] .v2-analytics-handoff {
+  background: var(--bn-fill);
+  border: 0;
+  border-radius: var(--bn-r-ctl);
+  color: var(--bm-text);
+  transition: transform .25s var(--bn-spring), background .2s;
 }
-[data-theme^="kept"] .v2-analytics-bd-track,
-[data-theme^="kept"] .v2-analytics-dow-track {
-  background: var(--wb-card-2);
-}
+[data-theme^="kept"] .v2-analytics-handoff:active { transform: scale(.98); }
+[data-theme^="kept"] .v2-analytics-handoff-sub { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-analytics-empty { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-analytics-throttle-item { border-color: var(--bn-line); }

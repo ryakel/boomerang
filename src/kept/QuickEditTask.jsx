@@ -370,7 +370,7 @@ export default function WallabyEditTask({ task, onSave, onClose, onDelete, onSta
         {chip('remind', 'Remind', remindLabel)}
         {onConvertToLoop && chip('repeats', 'Repeats', alreadyLoop ? 'Loop' : 'No')}
         {chip('priority', 'Priority', priorityLabel, form.highPriority ? 'high' : null)}
-        {chip('energy', 'Energy', energyMeta ? `${energyMeta.label}${form.energyLevel ? ' ' + '⚡'.repeat(form.energyLevel) : ''}` : 'None')}
+        {chip('energy', 'Energy', energyMeta ? `${energyMeta.label}${form.energyLevel ? ' · ' + (['low', 'medium', 'high'][form.energyLevel - 1] || '') : ''}` : 'None')}
         {chip('size', 'Size', form.size || 'Auto')}
         {chip('tags', 'Tags', tagChips.length ? `${tagChips.length} selected` : 'None')}
       </div>

@@ -11,7 +11,7 @@ import './AnalyticsModal.css'
 const DOW_LABELS = ['Sun', 'Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat']
 const MONTH_LABELS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
 const SIZE_ORDER = ['XS', 'S', 'M', 'L', 'XL']
-const SIZE_COLORS = { XS: '#6B8AFD', S: '#5DBC9B', M: '#F2A100', L: '#FF6240', XL: '#E8443A' }
+const SIZE_COLORS = { XS: 'var(--bm-f-billabong)', S: 'var(--bm-f-eucalypt)', M: 'var(--bm-f-ochre)', L: 'var(--bm-f-clay)', XL: 'var(--bm-f-flame)' }
 const RANGE_OPTIONS = [
   { value: 7, label: '7d' },
   { value: 30, label: '30d' },
@@ -164,12 +164,12 @@ export default function AnalyticsModal({ open, onClose, tasks = [], routines = [
   }, [history])
 
   return (
-    <ModalShell open={open} onClose={onClose} title="Analytics" width="wide">
+    <ModalShell open={open} onClose={onClose} title="Flight log" width="wide">
       {/* Section tabs — the modal's primary navigation, so they come FIRST
           and are styled as underline tabs (2026-07-17: they used to render
           below two identical-looking segmented controls and read as a third
           picker — the AI tab was invisible in practice). */}
-      <div className="v2-analytics-tabs" role="tablist" aria-label="Analytics sections">
+      <div className="v2-analytics-tabs" role="tablist" aria-label="Flight log sections">
         {[
           { id: 'overview', label: 'Overview' },
           { id: 'tasks', label: 'Tasks' },
@@ -392,7 +392,7 @@ export default function AnalyticsModal({ open, onClose, tasks = [], routines = [
                   const data = history.byImpact[k]
                   const v = data.tasks
                   const max = Math.max(...Object.values(history.byImpact).map(d => d.tasks))
-                  const color = k === '3' ? '#F26640' : k === '2' ? '#E8B04B' : '#9CA3AF'
+                  const color = k === '3' ? 'var(--bm-f-clay)' : k === '2' ? 'var(--bm-f-ochre)' : 'var(--bm-text-faint)'
                   const label = k === '3' ? '●●● High' : k === '2' ? '●● Med' : '● Low'
                   return (
                     <li key={k} className="v2-analytics-bd-row">
@@ -435,7 +435,7 @@ export default function AnalyticsModal({ open, onClose, tasks = [], routines = [
                             className={`v2-analytics-heatmap-cell${cell.isFuture ? ' v2-analytics-heatmap-cell-future' : ''}`}
                             title={`${cell.key}: ${cell.value} tasks`}
                             style={cell.value > 0 && !cell.isFuture
-                              ? { background: `rgba(255, 98, 64, ${0.15 + intensity * 0.75})` }
+                              ? { background: `color-mix(in srgb, var(--bn-coral) ${Math.round((0.18 + intensity * 0.82) * 100)}%, transparent)` }
                               : undefined}
                           />
                         )

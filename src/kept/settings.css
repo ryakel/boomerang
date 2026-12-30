@@ -1,129 +1,121 @@
-/* ════════════════════════════════════════════════════════════════════════
- * Wallaby Settings reskin — visual only, gated on [data-theme^="kept"].
- * The SettingsModal already consumes --v2-* tokens (so it's navy in Wallaby);
- * this layers the loggd card/toggle/tab aesthetic on top WITHOUT touching the
- * markup. Every Boomerang setting is preserved. Notifications get the loggd
- * "card per type, green toggles" treatment.
- * ════════════════════════════════════════════════════════════════════════ */
+/* Settings in the new look, gated on [data-theme^="kept"]. Buttons, fields,
+ * switches and segmented controls come from look.css; this file lays the
+ * pages out: a group of rows is one white card, with its caption above it. */
 
-/* ── Blocks → grouped navy cards ─────────────────────────────────────────── */
-[data-theme^="kept"] .v2-settings-block {
-  background: var(--wb-card);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 16px;
-  padding: 16px;
-  margin-bottom: 12px;
-  box-shadow: var(--wb-shadow);
-}
-[data-theme^="kept"] .v2-settings-block + .v2-settings-block { padding-top: 16px; }
-[data-theme^="kept"] .v2-settings-block:last-child { padding-bottom: 16px; }
+/* ── The page ────────────────────────────────────────────────────────────── */
+[data-theme^="kept"] .v2-set-page-intro { margin: -6px 2px 18px; font-size: 14px; line-height: 1.5; color: var(--bn-ink3); }
 
-/* ── Toggles → loggd green ───────────────────────────────────────────────── */
-[data-theme^="kept"] .v2-settings-toggle input:checked + .v2-settings-toggle-track {
-  background: var(--wb-action-complete);
+/* ── Groups: caption above, rows in one card ─────────────────────────────── */
+[data-theme^="kept"] .v2-set-group + .v2-set-group { margin-top: 22px; }
+[data-theme^="kept"] .v2-set-group-caption {
+  margin: 0 4px 9px;
+  font: 600 13px/1.2 var(--v2-font-body);
+  letter-spacing: -0.005em;
+  text-transform: none;
+  color: var(--bn-ink3);
 }
-
-/* ── Segmented controls → green active (form value-picks, per the shared.css
- * convention: view tabs are slate, value segments are green). ──────────── */
-[data-theme^="kept"] .v2-settings-segment-btn-active {
-  background: var(--wb-action-complete);
-  color: var(--wb-on-action);
-}
-
-/* ── Inputs / buttons → navy surfaces ────────────────────────────────────── */
-[data-theme^="kept"] .v2-form-input,
-[data-theme^="kept"] .v2-settings-compact-input {
-  background: var(--wb-card-2);
-  border-color: var(--wb-hairline);
-}
-[data-theme^="kept"] .v2-settings-btn {
-  background: var(--wb-card-2);
-  border-color: var(--wb-hairline);
-}
-
-/* ── Notifications: the "fire" treatment ─────────────────────────────────── */
-/* Cards sit inside a block-card, so use the elevated surface for contrast and
- * lay the three channels out as clean toggle tiles. */
-[data-theme^="kept"] .v2-notif-cards {
-  display: flex;
-  flex-direction: column;
-  gap: 10px;
-}
-[data-theme^="kept"] .v2-notif-card {
-  background: var(--wb-card-2);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 14px;
-  padding: 14px;
-}
-[data-theme^="kept"] .v2-notif-card-label {
-  font-weight: 700;
-  color: var(--wb-text);
-}
-[data-theme^="kept"] .v2-notif-card-channel {
-  background: var(--wb-card-3);
-  border: 1px solid var(--wb-hairline);
-  border-radius: 11px;
-  padding: 10px 4px;
-}
-[data-theme^="kept"] .v2-notif-card-channel:hover { background: var(--wb-card); }
-[data-theme^="kept"] .v2-notif-card-freq-input {
-  background: var(--wb-card-3);
-  border-color: var(--wb-hairline);
-}
-
-/* ════════════════════════════════════════════════════════════════════════
- * Bring Settings the rest of the way into the loop-editor card aesthetic
- * (2026-06-13): inset inputs (match the edit modals), ember active states,
- * and a proper card surface for the Logs tab (it had no Kept treatment — its
- * active filter was an inverted near-black pill that clashed with the warm
- * palette). Gated to kept.
- * ════════════════════════════════════════════════════════════════════════ */
-
-/* Inputs → INSET on the page bg, identical to the edit modals (was --wb-card-2,
- * which made settings fields read differently from the loop/task editors). */
-[data-theme^="kept"] .v2-form-input,
-[data-theme^="kept"] .v2-settings-compact-input {
-  background: var(--bm-bg);
-  border-color: var(--bm-hairline);
-}
-
-/* Settings buttons → raised card-2 chips (consistent with the editor chips). */
-[data-theme^="kept"] .v2-settings-btn {
-  background: var(--bm-card-2);
-  border-color: var(--bm-hairline);
-  color: var(--bm-text);
-}
-[data-theme^="kept"] .v2-settings-btn:hover { background: color-mix(in srgb, var(--bm-text) 6%, var(--bm-card-2)); }
-
-/* Logs tab — make it feel intentional, not a raw debug dump. */
-[data-theme^="kept"] .v2-settings-filter {
-  background: var(--bm-card-2);
-  border-color: var(--bm-hairline);
-  color: var(--bm-text-meta);
-}
-/* Active filter was background:var(--v2-text) (a near-black/white inverted
- * pill) — swap to the ember the rest of the theme uses. */
-[data-theme^="kept"] .v2-settings-filter-active,
-[data-theme^="kept"] .v2-settings-filter.v2-settings-filter-active {
-  background: var(--bm-ember);
-  border-color: var(--bm-ember);
-  color: var(--bm-on-ember);
-}
-[data-theme^="kept"] .v2-settings-logs-stream {
-  background: var(--bm-card);
-  border-color: var(--bm-hairline);
-  border-radius: 14px;
-}
-
-/* The General/appearance tab puts settings rows DIRECTLY in .v2-settings-form
- * (no .v2-settings-block wrapper like the other tabs), so it rendered flat —
- * not carded like the rest. Card those forms specifically (the :has guard
- * skips forms that wrap their own blocks, so we never double-card). */
-[data-theme^="kept"] .v2-settings-form:has(> .v2-settings-row) {
+[data-theme^="kept"] .v2-set-group-rows {
   background: var(--bm-card);
   border: 1px solid var(--bm-hairline);
-  border-radius: 16px;
+  border-radius: var(--bn-r-card);
   box-shadow: var(--bm-shadow);
   padding: 2px 16px;
-  margin-top: 6px;
 }
+[data-theme^="kept"] .v2-set-row { min-height: 56px; padding: 10px 0; border-bottom-color: var(--bn-line); color: var(--bm-text); }
+[data-theme^="kept"] .v2-set-row-label { font: 540 15.5px/1.3 var(--v2-font-body); letter-spacing: -0.012em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-set-row-desc { font-size: 13px; line-height: 1.45; color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-row-value { font-size: 14.5px; color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-row-chev { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-row-info-btn { width: 24px; height: 24px; background: transparent; color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-row-pressable:focus-visible,
+[data-theme^="kept"] .v2-set-row:focus-within { outline: 0; }
+[data-theme^="kept"] .v2-set-row-pressable:focus-visible { outline: 2px solid var(--bn-coral); outline-offset: 2px; border-radius: 10px; }
+[data-theme^="kept"] .v2-set-number-unit { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-impact { border-bottom-color: var(--bn-line); }
+[data-theme^="kept"] .v2-set-impact-fields label > span { text-transform: none; letter-spacing: 0; font: 570 12.5px/1 var(--v2-font-body); color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-set-dot-ok { background: var(--bn-teal); }
+[data-theme^="kept"] .v2-set-dot-warn { background: var(--bm-gold); }
+
+/* ── The older block pages (integrations, notifications, logs) ───────────── */
+[data-theme^="kept"] .v2-settings-block { margin-bottom: 12px; }
+[data-theme^="kept"] .v2-settings-block + .v2-settings-block { padding-top: 18px; }
+[data-theme^="kept"] .v2-settings-block:last-child { padding-bottom: 18px; }
+[data-theme^="kept"] .v2-settings-form:has(> .v2-settings-row) { padding: 14px 16px; margin-top: 6px; }
+[data-theme^="kept"] .v2-set-group-rows > :first-child:not(.v2-set-row) { margin-top: 14px; }
+[data-theme^="kept"] .v2-set-group-rows > :last-child:not(.v2-set-row) { margin-bottom: 14px; }
+[data-theme^="kept"] :is(.v2-settings-time-input, .v2-set-row input[type="time"]) { min-width: 132px; }
+[data-theme^="kept"] .v2-set-row input[type="date"] { min-width: 158px; }
+[data-theme^="kept"] .v2-settings-row { border-color: var(--bn-line); }
+[data-theme^="kept"] .v2-settings-row-label { font: 540 15.5px/1.3 var(--v2-font-body); letter-spacing: -0.012em; color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-settings-row-hint, .v2-integrations-hint, .v2-notif-card-hint, .v2-settings-logs-meta, .v2-settings-build) { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-settings-btn { min-height: 40px; padding: 0 15px; border-radius: 999px; font-size: 14px; }
+[data-theme^="kept"] .v2-settings-btn-block { min-height: 48px; border-radius: var(--bn-r-ctl); font-size: 15px; }
+[data-theme^="kept"] .v2-settings-segment-btn { padding: 10px 8px; }
+[data-theme^="kept"] :is(.v2-settings-inline-select, .v2-settings-time-input) { border-radius: 12px; }
+[data-theme^="kept"] .v2-settings-ci-textarea { border-radius: var(--bn-r-ctl); }
+[data-theme^="kept"] .v2-integrations-status-ok { color: var(--bn-teal-ink); }
+[data-theme^="kept"] :is(.v2-integrations-warn, .v2-integrations-error) {
+  background: color-mix(in srgb, var(--bm-gold) 12%, transparent);
+  border: 0;
+  border-radius: var(--bn-r-sm);
+  color: var(--bm-text);
+  padding: 10px 12px;
+}
+[data-theme^="kept"] .v2-integrations-error { background: color-mix(in srgb, var(--bm-danger) 10%, transparent); color: var(--bm-danger); }
+[data-theme^="kept"] .v2-integrations-env { background: var(--bn-fill); border: 0; border-radius: 8px; color: var(--bn-ink2); }
+[data-theme^="kept"] .v2-integrations-sub-settings { border-color: var(--bn-line); }
+
+/* Notification types: one card each, the three channels as tiles */
+[data-theme^="kept"] .v2-notif-cards { display: flex; flex-direction: column; gap: 10px; }
+[data-theme^="kept"] .v2-notif-card { padding: 16px; background: var(--bn-fill); border: 0; border-radius: 18px; box-shadow: none; }
+[data-theme^="kept"] .v2-notif-card-label { font: 620 15.5px/1.25 var(--v2-font-body); letter-spacing: -0.015em; color: var(--bm-text); }
+[data-theme^="kept"] .v2-notif-card-text { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-notif-card-channel { background: var(--bm-card); border: 0; border-radius: var(--bn-r-sm); padding: 11px 4px; }
+[data-theme^="kept"] .v2-notif-card-channel:hover { background: var(--bm-card); }
+[data-theme^="kept"] .v2-notif-card-channel-label { color: var(--bn-ink2); text-transform: none; letter-spacing: 0; }
+[data-theme^="kept"] .v2-notif-card-channel-disabled { opacity: .45; }
+[data-theme^="kept"] .v2-notif-card-freq-unit { color: var(--bn-ink3); }
+
+/* Server logs */
+[data-theme^="kept"] .v2-settings-logs-stream { padding: 6px 14px; }
+[data-theme^="kept"] .v2-settings-log-row { border-color: var(--bn-line); }
+[data-theme^="kept"] .v2-settings-log-time { color: var(--bn-ink3); }
+[data-theme^="kept"] .v2-settings-log-msg { color: var(--bm-text); }
+[data-theme^="kept"] .v2-settings-filter { padding: 7px 12px; font-size: 12.5px; }
+
+/* The danger zone */
+[data-theme^="kept"] .v2-set-danger {
+  margin-top: 24px;
+  padding: 18px 16px;
+  border: 0;
+  border-radius: var(--bn-r-card);
+  background: color-mix(in srgb, var(--bm-danger) 7%, var(--bm-card));
+}
+[data-theme^="kept"] .v2-set-danger-caption {
+  font: 620 15.5px/1.2 var(--v2-font-body);
+  letter-spacing: -0.015em;
+  text-transform: none;
+  color: var(--bm-danger);
+}
+[data-theme^="kept"] .v2-set-danger-note { font-size: 13.5px; color: var(--bn-ink2); }
+
+/* Calendar event rules: each rule is a tile, and the editor's dropdowns get
+ * room to show what they say. */
+[data-theme^="kept"] .v2-integrations-rule {
+  border: 0; background: var(--bn-fill); border-radius: 18px;
+  padding: 14px; margin: 8px 0; gap: 8px;
+}
+[data-theme^="kept"] .v2-integrations-rule :is(.v2-form-input, select.v2-form-input, textarea.v2-form-input) { background: var(--bm-card); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn { background: var(--bm-card); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn-primary { background: var(--bn-inv); color: var(--bn-inv-ink); }
+[data-theme^="kept"] .v2-integrations-rule .v2-settings-btn-danger { background: color-mix(in srgb, var(--bm-danger) 11%, var(--bm-card)); }
+[data-theme^="kept"] .v2-rule-group {
+  border: 1px dashed var(--bm-hairline-strong); border-radius: 16px;
+  padding: 10px; gap: 6px;
+}
+[data-theme^="kept"] .v2-rule-join { font: 600 12.5px/1 var(--v2-font-body); letter-spacing: 0; text-transform: none; color: var(--bn-ink3); padding: 6px 4px; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact { gap: 8px; padding: 0; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > select.v2-form-input { flex: 1 1 118px; width: auto; min-width: 0; text-align: left; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > input.v2-form-input:not(.v2-settings-compact-input) { flex: 1 1 100%; }
+[data-theme^="kept"] .v2-integrations-rule .v2-integrations-row-compact > input.v2-settings-compact-input { flex: 0 0 76px; }
+[data-theme^="kept"] .v2-integrations-sub-settings { border-left: 0; padding-left: 0; }

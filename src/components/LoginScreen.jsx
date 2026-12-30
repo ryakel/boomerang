@@ -1,4 +1,5 @@
 import { useState } from 'react'
+import Logo from './Logo'
 import { isNativeShell, requestConnectionSetup } from '../apiConfig'
 import './LoginScreen.css'
 
@@ -38,7 +39,7 @@ export default function LoginScreen({ onAuthenticated }) {
   return (
     <div className="login-screen">
       <form className="login-card" onSubmit={submit}>
-        <div className="login-mark">boomerang.</div>
+        <div className="login-mark"><Logo size={30} /><span className="brand-word">boomerang<i>.</i></span></div>
         <p className="login-sub">Sign in to continue</p>
         <input
           type="password"

@@ -44,13 +44,15 @@ The Kept Today screen answers three questions in one screen: what genuinely need
 - **To look over**: everything that slipped past its date, and anything you've been waiting on for a week, sits behind one quiet row. Not late, just undecided.
 - **Last night** and Gmail/Notion **suggestions** are single compact rows. No task ever shows in two places.
 
+**The home screen (2026-12-28).** The app opens on one card: the thing that most needs you, with the rest stacked behind it and a line that says how many there are. **Done** finishes it; **Not now** sets it aside on this phone until tomorrow without changing the task; a swipe right or left does the same. A project's card shows its ready step inside the whole plan. Under the card is what is moving without you, and **Everything** shows all of it by whose move it is. The line at the bottom opens **Go to** (Tasks, Loops, Lists, Notebook, Projects, Packages, Quokka, Flight log, Activity, Board, More, Settings) and the Throw sheet. Details: [The home screen](Home-Screen.md).
+
 **The board (2026-12-27).** The first tab is **Board** instead of Today. Each thing sits under whose move it is: **Your move**, **Ready for you to review**, **Waiting on someone else** and **Suggested**. A project shows its one next step with a **Plan** button for the rest. **Old Today screen** at the bottom brings Today back. See `wiki/Board.md`.
 
 The Day Arc, catches and loop trails left Today. Points and rally later left the whole app (2026-11-15). The classic Today screen is switched off for now. Design notes, the rules and what the data can't yet tell: `wiki/Today-Kept2.md`.
 
 ## Settings
 
-Reached from More → Settings. It opens on an **index of six categories, each showing what it's set to** — `General · Kept · Dark`, `Tasks · Due +7d · Stale 7d`, `Integrations · Notion · Trello · GCal`, `Notifications · Push · Pushover`. Tap one to go to its page; anything long enough to deserve it has its own sub-page underneath (Impact dates, Custom instructions, Devices, Server logs, the notification groups, and one page per integration).
+Reached from Go to → Settings. It opens on an **index of six categories, each showing what it's set to** — `General · System`, `Tasks · Due +7d · Stale 7d`, `Integrations · Notion · Trello · GCal`, `Notifications · Push · Pushover`. Tap one to go to its page; anything long enough to deserve it has its own sub-page underneath (Impact dates, Custom instructions, Devices, Server logs, the notification groups, and one page per integration). Each page has one header: its own name as the title, and one way back that goes up a level (the corner arrow on a phone; a small control above the title on desktop, where the corner closes).
 
 - **Nothing collapses.** Every value on a page is visible without tapping. Pages are kept short by navigation instead — this replaced a surface with seven different collapse implementations, all folded by default, where you had to open everything to learn anything.
 - **Descriptions fold behind a small ⓘ** next to the label, so an explanation is there when you want it and out of the way when you don't. Tapping ⓘ never changes the setting.
@@ -684,9 +686,10 @@ Navigation is split by theme family (`isKept` in `AppV2.jsx`) and by mobile vs. 
 - Click outside or Escape dismisses any open popover/sheet
 
 **Kept theme, mobile:**
-- Header: Boomerang wordmark + Quokka sparkle
-- 4-tab + center-Throw bottom nav: Today | Loops | ⌁ Throw (capture) | Tasks | More. Today leads with the Day Arc hero; Loops replaces Routines; More houses Settings/Analytics/Suggestions/Knowledge/Growth areas
-- Naming is metaphor-flavored where it fits ("Caught it.", "↩ returns Tue") and plain everywhere else (Loops = routines, Arcs = projects, Flight log = profile)
+- Top bar on every screen: the Boomerang wordmark (tap for Home), Quokka, and the bell.
+- One bottom line on every screen (BOOM-84): **Go to**, "Tell Boomerang anything" and the coral **Throw** button. There is no tab bar and no More screen. Go to holds Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board and Settings.
+- One look everywhere: a neutral canvas, white cards, the Geist typeface, black primary buttons, grey secondary ones, and coral as the single accent. Sheets float clear of the screen edges.
+- Naming is metaphor-flavored where it fits ("Caught it.", "↩ returns Tue") and plain everywhere else (Loops = routines, Projects, Flight log = the completion history)
 
 **Desktop (both themes, ≥769px):** bottom nav is hidden; navigation lives in a persistent sidebar (Kept) or side drawer + header icons (Standard).
 
@@ -705,7 +708,7 @@ Navigation is split by theme family (`isKept` in `AppV2.jsx`) and by mobile vs. 
 - **Sheet modals** — Settings, Routines, Analytics, and Edit Task use centered sheet-overlay modals with X close button
 - **Compact header** — "What now?" button in header instead of bottom bar
 
-**Kept theme — command center** (`src/kept/KeptDesktop.jsx`): a persistent sidebar (Today / Loops / Tasks / Arcs / Flight log / More) + a work surface + a Today rail, with **⌘K Throw** for fast capture from anywhere. Kanban survives as a **Board** view-mode option within Tasks rather than the default view. This is the newer, more actively developed of the two desktop layouts — see `wiki/Kept-Design-Language.md` for what's shipped vs. still in progress.
+**Desktop** (`src/kept/KeptDesktop.jsx`): opens on the home screen, as the phone does (BOOM-85). A persistent sidebar lists the same places as the phone's Go to, with the same names and icons (Home, Tasks, Loops, Lists, Notebook, Projects, Packages, Reminders, Flight log, Activity, Board), then Quokka, Notifications and Settings at its foot. Tasks and Loops keep a right-hand rail of what is due, and **⌘K Throw** captures from anywhere. The board and the older Today screen are one click away. Kanban survives as a **Board** view-mode option within Tasks rather than the default view. This is the newer, more actively developed of the two desktop layouts — see `wiki/Kept-Design-Language.md` for what's shipped vs. still in progress.
 
 ## Cross-Client Sync
 

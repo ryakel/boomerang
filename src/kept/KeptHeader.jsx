@@ -1,38 +1,35 @@
-import { Bell, Sparkles, TrendingUp } from 'lucide-react'
+import { Bell, Sparkles } from 'lucide-react'
 import Logo from '../components/Logo'
 import { useSyncBounce } from '../hooks/useSyncBounce'
 import './shell.css'
+import './now/now.css'
 
 const WORDMARK_LETTERS = 'boomerang.'.split('')
 
-// Kept top bar: mark + bouncing `boomerang.` wordmark (the save-wave from the
-// standard header — letters bounce while syncing, flash green on save, the
-// gold period rides the wave) · Quokka (one tap from every screen — it is NOT
-// a nav tab in Kept) · bell · avatar (spec §6).
-export default function KeptHeader({ onQuokka, onBell, onAvatar, unread = 0, syncStatus = 'synced', queueLength = 0 }) {
+// The top bar on every screen but home, which draws its own inside the page so
+// it scrolls with the brief. Same pieces in the same places (BOOM-84): the mark
+// and the bouncing wordmark (letters bounce while syncing, the coral period
+// rides the wave), Quokka one tap from anywhere, and the bell. The brand is the
+// way home. The flight log moved to Go to with the rest of the places.
+export default function KeptHeader({ onHome, onQuokka, onBell, unread = 0, syncStatus = 'synced', queueLength = 0 }) {
   const syncVisualState = useSyncBounce(syncStatus, queueLength)
   return (
     <header className="bm-header">
-      <div className="bm-header-brand">
-        <Logo size={24} />
+      <button className="bn-brand bn-brand-btn" onClick={onHome} aria-label="Home">
+        <Logo size={26} />
         <span className="v2-header-wordmark bm-header-mark" data-sync-state={syncVisualState}>
           {WORDMARK_LETTERS.map((ch, i) => (
             <span key={i} className="v2-header-wordmark-letter" style={{ '--letter-index': i }}>{ch}</span>
           ))}
         </span>
-      </div>
-      <div className="bm-header-actions">
-        <button className="bm-header-btn bm-header-quokka" onClick={onQuokka} aria-label="Quokka">
-          <Sparkles size={17} strokeWidth={2} />
-        </button>
-        <button className="bm-header-btn" onClick={onBell} aria-label="Notifications">
-          <Bell size={17} strokeWidth={2} />
-          {unread > 0 && <span className="bm-header-dot" aria-hidden="true" />}
-        </button>
-        <button className="bm-header-btn bm-header-avatar" onClick={onAvatar} aria-label="Flight log">
-          <TrendingUp size={15} strokeWidth={2.5} />
-        </button>
-      </div>
+      </button>
+      <button className="bn-pill is-quokka" onClick={onQuokka}>
+        <Sparkles size={15} strokeWidth={2.1} /> Quokka
+      </button>
+      <button className="bn-pill is-round" onClick={onBell} aria-label="Notifications">
+        <Bell size={16} strokeWidth={2} />
+        {unread > 0 && <span className="bn-dot" aria-hidden="true" />}
+      </button>
     </header>
   )
 }

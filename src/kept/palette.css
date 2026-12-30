@@ -1,8 +1,8 @@
 /* ════════════════════════════════════════════════════════════════════════
  * Kept — the Boomerang design language (wiki/Kept-Design-Language.md).
- * Warm-neutral canvases (Smoke dark / Linen light), ONE ember hero accent
- * (the brand orange) with gold as the warm feather companion, six
- * "feather" identity colors. Like Wallaby, the kept-* themes
+ * Since BOOM-84 these tokens carry the new look app-wide: a cool neutral
+ * canvas, white cards, near-black ink, the brand coral as the one hot
+ * accent, amber as its quiet companion, and six "feather" identity colors. Like Wallaby, the kept-* themes
  * OVERRIDE the shared --v2-* tokens so every token-consuming component
  * re-skins; Kept-specific structural tokens are namespaced --bm-*.
  *
@@ -14,46 +14,61 @@
  * Defined for EVERY theme so Kept components always resolve their tokens
  * even if reached from a non-Kept theme. Nightgum values are the defaults. */
 :root[data-ui="v2"] {
-  --bm-bg: #16140F;
-  --bm-card: #1F1C16;
-  --bm-card-2: #29251E;
-  --bm-hairline: rgba(243, 238, 229, 0.09);
-  --bm-hairline-strong: rgba(243, 238, 229, 0.17);
-  --bm-text: #F3EEE5;
-  --bm-text-meta: rgba(243, 238, 229, 0.56);
-  --bm-text-faint: rgba(243, 238, 229, 0.34);
-  --bm-ember: #F26640;
-  --bm-gold: #E8B04B;          /* warm companion: active tabs, ochre feather */
-  --bm-ember-soft: rgba(242, 102, 64, 0.14);
-  --bm-gold-soft: rgba(232, 176, 75, 0.14);
-  --bm-on-ember: #2A1206;
-  --bm-danger: #E0455C;     /* crimson — never collides with the ember hero */
-  --bm-f-ochre: #E8B04B;
-  --bm-f-clay: #D96C4A;
-  --bm-f-eucalypt: #62B98B;
-  --bm-f-billabong: #6FA6C9;
-  --bm-f-ironbark: #9D87D6;
-  --bm-f-heath: #C77C9E;
-  --bm-f-flame: #E5734F;    /* confrontation — hotter than clay, never collides */
-  --bm-trail-empty: rgba(243, 238, 229, 0.10);
-  --bm-scrim: rgba(8, 6, 3, 0.6);
-  --bm-shadow: 0 1px 2px rgba(0, 0, 0, 0.45), 0 10px 28px rgba(0, 0, 0, 0.30);
-  --bm-shadow-pop: 0 8px 22px rgba(0, 0, 0, 0.45);
-  --bm-shadow-press: 0 1px 2px rgba(0, 0, 0, 0.25);
+  --bm-bg: #0A0A0B;
+  --bm-card: #151517;
+  --bm-card-2: #202023;
+  --bm-hairline: rgba(255, 255, 255, 0.09);
+  --bm-hairline-strong: rgba(255, 255, 255, 0.17);
+  --bm-text: #F4F4F2;
+  --bm-text-meta: rgba(244, 244, 242, 0.64);
+  --bm-text-faint: rgba(244, 244, 242, 0.42);
+  --bm-ember: #F55A2E;         /* the brand coral, a touch lighter on black */
+  --bm-gold: #F2B44C;          /* amber: the second warm note (held, away, resting) */
+  --bm-ember-soft: rgba(240, 78, 35, 0.2);
+  --bm-gold-soft: rgba(242, 180, 76, 0.16);
+  --bm-on-ember: #FFFFFF;
+  --bm-danger: #FF6B81;
+  --bm-f-ochre: #F2B44C;
+  --bm-f-clay: #FF8762;
+  --bm-f-eucalypt: #2CC6A6;
+  --bm-f-billabong: #4C93FF;
+  --bm-f-ironbark: #8F78FF;
+  --bm-f-heath: #F272A6;
+  --bm-f-flame: #FF6B57;
+  --bm-trail-empty: rgba(255, 255, 255, 0.10);
+  --bm-scrim: rgba(0, 0, 0, 0.62);
+  --bm-shadow: inset 0 1px 0 rgba(255, 255, 255, 0.05), 0 24px 50px -24px #000;
+  --bm-shadow-pop: inset 0 1px 0 rgba(255, 255, 255, 0.06), 0 30px 70px -20px #000;
+  --bm-shadow-press: 0 1px 2px rgba(0, 0, 0, 0.4);
+
+  /* The new look's own tokens (BOOM-82, app-wide since BOOM-84). `--bm-*`
+   * above carries it to every older rule; these are what new rules use. */
+  --bn-bg: var(--bm-bg); --bn-card: var(--bm-card); --bn-ink: var(--bm-text); --bn-ink2: #A9A9A3; --bn-ink3: #72726C;
+  --bn-line: var(--bm-hairline); --bn-fill: rgba(255, 255, 255, .06); --bn-fill2: rgba(255, 255, 255, .11);
+  --bn-shadow: var(--bm-shadow);
+  --bn-glass: rgba(26, 26, 28, .9); --bn-inv: #F4F4F2; --bn-inv-ink: #121212;
+  --bn-coral: #F04E23; --bn-coral-ink: #FF8762; --bn-coral-tint: rgba(240, 78, 35, .2);
+  --bn-violet: #8F78FF; --bn-violet-ink: #B3A3FF; --bn-violet-tint: rgba(143, 120, 255, .18);
+  --bn-blue: #4C93FF; --bn-blue-ink: #8AB8FF; --bn-blue-tint: rgba(76, 147, 255, .17);
+  --bn-teal: #2CC6A6; --bn-teal-ink: #6FE0C7; --bn-teal-tint: rgba(44, 198, 166, .16);
+  --bn-b1: #F04E23; --bn-b2: #C2410C; --bn-b3: #B8336A; --bn-c1: #0AA587; --bn-c2: #1F74F2; --bn-c3: #3F8F4E; --bn-bloom: .4;
+  --bn-ease: cubic-bezier(.22, 1, .36, 1); --bn-spring: cubic-bezier(.34, 1.56, .64, 1);
+  /* One set of corners and control heights for the whole app. */
+  --bn-r-card: 24px; --bn-r-ctl: 16px; --bn-r-sm: 12px; --bn-r-sheet: 30px; --bn-h-ctl: 48px;
 }
 
 /* ── Kept dark — "Nightgum" ────────────────────────────────────────────── */
 :root[data-ui="v2"][data-theme="kept-dark"] {
   --v2-font-display: 'Fraunces', Georgia, serif;
 
-  --v2-bg: #16140F;
-  --v2-surface: #1F1C16;
-  --v2-text: #F3EEE5;
-  --v2-text-rgb: 243, 238, 229;
-  --v2-text-meta: rgba(243, 238, 229, 0.56);
-  --v2-text-faint: rgba(243, 238, 229, 0.34);
-  --v2-hairline: rgba(243, 238, 229, 0.09);
-  --v2-accent: #F26640;
+  --v2-bg: #0A0A0B;
+  --v2-surface: #151517;
+  --v2-text: #F4F4F2;
+  --v2-text-rgb: 244, 244, 242;
+  --v2-text-meta: rgba(244, 244, 242, 0.64);
+  --v2-text-faint: rgba(244, 244, 242, 0.42);
+  --v2-hairline: rgba(255, 255, 255, 0.09);
+  --v2-accent: #F55A2E;
 
   --energy-desk: var(--bm-f-billabong);
   --energy-people: var(--bm-f-ironbark);
@@ -98,43 +113,51 @@
 
 /* ── Kept light — "Linen" ──────────────────────────────────────────────── */
 :root[data-ui="v2"][data-theme="kept-light"] {
+  --bn-ink2: #55554F; --bn-ink3: #8E8E87;
+  --bn-fill: rgba(18, 18, 14, .05); --bn-fill2: rgba(18, 18, 14, .09);
+  --bn-glass: rgba(255, 255, 255, .9); --bn-inv: #121212; --bn-inv-ink: #fff;
+  --bn-coral-ink: #C23A12; --bn-coral-tint: rgba(240, 78, 35, .12);
+  --bn-violet: #6B4DFF; --bn-violet-ink: #4F33D6; --bn-violet-tint: rgba(107, 77, 255, .11);
+  --bn-blue: #1F74F2; --bn-blue-ink: #1257C4; --bn-blue-tint: rgba(31, 116, 242, .11);
+  --bn-teal: #0AA587; --bn-teal-ink: #087A64; --bn-teal-tint: rgba(10, 165, 135, .12);
+  --bn-b1: #FFB199; --bn-b2: #FFD7A8; --bn-b3: #FFC2D4; --bn-c1: #A9E8D6; --bn-c2: #B9DCFF; --bn-c3: #D9F3C0; --bn-bloom: .85;
   --v2-font-display: 'Fraunces', Georgia, serif;
 
-  --v2-bg: #F8F4ED;
+  --v2-bg: #F3F3F0;
   --v2-surface: #FFFFFF;
-  --v2-text: #26201A;
-  --v2-text-rgb: 38, 32, 26;
-  --v2-text-meta: rgba(38, 32, 26, 0.58);
-  --v2-text-faint: rgba(38, 32, 26, 0.34);
-  --v2-hairline: rgba(38, 32, 26, 0.10);
-  --v2-accent: #D9512B;
+  --v2-text: #121212;
+  --v2-text-rgb: 18, 18, 18;
+  --v2-text-meta: rgba(18, 18, 14, 0.64);
+  --v2-text-faint: rgba(18, 18, 14, 0.44);
+  --v2-hairline: rgba(18, 18, 14, 0.08);
+  --v2-accent: #F04E23;
 
-  --bm-bg: #F8F4ED;
+  --bm-bg: #F3F3F0;
   --bm-card: #FFFFFF;
-  --bm-card-2: #EFE9DE;
-  --bm-hairline: rgba(38, 32, 26, 0.10);
-  --bm-hairline-strong: rgba(38, 32, 26, 0.20);
-  --bm-text: #26201A;
-  --bm-text-meta: rgba(38, 32, 26, 0.58);
-  --bm-text-faint: rgba(38, 32, 26, 0.34);
-  --bm-ember: #D9512B;
-  --bm-gold: #B8841C;
-  --bm-ember-soft: rgba(217, 81, 43, 0.12);
-  --bm-gold-soft: rgba(184, 132, 28, 0.13);
-  --bm-on-ember: #FFF6EF;
-  --bm-danger: #C7384E;
-  --bm-f-ochre: #B8841C;
-  --bm-f-clay: #C24E2D;
-  --bm-f-eucalypt: #3D9A6B;
-  --bm-f-billabong: #41799C;
-  --bm-f-ironbark: #7E61C7;
-  --bm-f-heath: #B25579;
-  --bm-f-flame: #C0392B;    /* confrontation — deeper than clay, never collides */
-  --bm-trail-empty: rgba(38, 32, 26, 0.11);
-  --bm-scrim: rgba(38, 32, 26, 0.35);
-  --bm-shadow: 0 1px 2px rgba(38, 32, 26, 0.06), 0 10px 28px rgba(38, 32, 26, 0.10);
-  --bm-shadow-pop: 0 8px 22px rgba(38, 32, 26, 0.18);
-  --bm-shadow-press: 0 1px 2px rgba(38, 32, 26, 0.10);
+  --bm-card-2: #ECECE8;
+  --bm-hairline: rgba(18, 18, 14, 0.08);
+  --bm-hairline-strong: rgba(18, 18, 14, 0.16);
+  --bm-text: #121212;
+  --bm-text-meta: rgba(18, 18, 14, 0.64);
+  --bm-text-faint: rgba(18, 18, 14, 0.44);
+  --bm-ember: #F04E23;
+  --bm-gold: #B26A00;
+  --bm-ember-soft: rgba(240, 78, 35, 0.12);
+  --bm-gold-soft: rgba(178, 106, 0, 0.12);
+  --bm-on-ember: #FFFFFF;
+  --bm-danger: #D92D4B;
+  --bm-f-ochre: #C98A00;
+  --bm-f-clay: #E0603A;
+  --bm-f-eucalypt: #0AA587;
+  --bm-f-billabong: #1F74F2;
+  --bm-f-ironbark: #6B4DFF;
+  --bm-f-heath: #D6457F;
+  --bm-f-flame: #E03A2A;    /* confrontation — deeper than clay, never collides */
+  --bm-trail-empty: rgba(18, 18, 14, 0.09);
+  --bm-scrim: rgba(18, 18, 14, 0.38);
+  --bm-shadow: 0 1px 1px rgba(18, 18, 14, 0.03), 0 18px 40px -22px rgba(18, 18, 14, 0.28);
+  --bm-shadow-pop: 0 2px 4px rgba(18, 18, 14, 0.04), 0 30px 70px -24px rgba(18, 18, 14, 0.4);
+  --bm-shadow-press: 0 1px 2px rgba(18, 18, 14, 0.08);
 
   --energy-desk: var(--bm-f-billabong);
   --energy-people: var(--bm-f-ironbark);
