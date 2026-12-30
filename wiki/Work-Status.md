@@ -16,6 +16,8 @@
 
 **In production since v2.72.0:** the home screen, the new look, the desktop change and the header fix.
 
+**Checklists ask "did you remember?" (BOOM-89, 2026-12-30):** the owner's first look at production found the home screen walking a daily checklist step by step. On the home screen a checklist is now one question with a one-tap answer, and an earlier day's list does not come back. On `dev` only; production needs its own approval. No loop was changed. **Open, the owner's to decide:** whether an unanswered list closes itself at the end of its day, and whether the same change reaches the board, the loop's page, the widget and the watch.
+
 **Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence.
 
 ## New direction: one front door (2026-12-27)

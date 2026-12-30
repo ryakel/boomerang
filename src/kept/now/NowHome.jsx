@@ -13,7 +13,7 @@ import { buildNow, nowHeadline, recordThrown, thrownToday } from '../../nowModel
 import { useSyncBounce } from '../../hooks/useSyncBounce'
 import Logo from '../../components/Logo'
 import CarrierLogo from '../../components/CarrierLogo'
-import { LASTNIGHT_KEY, useNotNow, clock, minutesLabel, useCalendarEvents, useNow, readJSON } from '../today2Hooks'
+import { useNotNow, clock, minutesLabel, useCalendarEvents, useNow, readJSON } from '../today2Hooks'
 import SheetPortal from '../SheetPortal'
 import TodayAlarm from '../TodayAlarm'
 import WeekPlan from '../WeekPlan'
@@ -72,9 +72,14 @@ function describe(c, go) {
       chips: [c.overdueDays > 0 ? `From ${c.overdueDays === 1 ? 'yesterday' : `${c.overdueDays} days ago`}` : 'Due today'],
       left: notNow, right: done(t), open: () => go.open(t),
     }
+    // A checklist is a question, not a run of steps (BOOM-89): here is what
+    // is still open, did you remember? One tap answers all of it. No count of
+    // how many are left, and nothing sends him off to work through a list.
     case 'checklist': return {
-      title: c.checklist.routine.title, chips: [`${c.checklist.open.length} left of ${c.checklist.total}`, c.checklist.note],
-      ticks: c.checklist.open, left: notNow, right: { label: 'Open the list', run: () => go.openLoop(c.checklist.routine) },
+      tag: 'Did you remember?', stamp: 'All done',
+      title: c.checklist.routine.title, chips: [c.checklist.note],
+      ticks: c.checklist.open, left: notNow,
+      right: { label: 'Yes, all of it', run: () => go.finish(c, () => go.completeAll(c.checklist.open)) },
       open: () => go.openLoop(c.checklist.routine),
     }
     case 'project': return {
@@ -177,10 +182,10 @@ function Card({ card, pos, leaving, go }) {
       style={{ zIndex: leaving ? 20 : 10 - pos }} aria-hidden={!front}
       onPointerDown={down} onPointerMove={move} onPointerUp={up} onPointerCancel={up}
       onTouchMove={e => { if (drag.current?.on) e.stopPropagation() }}>
-      <span className="bn-stamp" aria-hidden="true">{d.right.label}</span>
+      <span className="bn-stamp" aria-hidden="true">{d.stamp || d.right.label}</span>
       <span className="bn-stamp is-left" aria-hidden="true">Tomorrow</span>
       <div className="bn-tag">
-        <i aria-hidden="true" /> {LANE[card.lane]}
+        <i aria-hidden="true" /> {d.tag || LANE[card.lane]}
         <button className="bn-open" onClick={d.open} tabIndex={front ? 0 : -1}>{d.openLabel || 'Open'} <ArrowUpRight size={14} strokeWidth={2.2} /></button>
       </div>
       <h2>{d.title}</h2>
@@ -206,7 +211,7 @@ function Card({ card, pos, leaving, go }) {
           </ol>
         )}
         {d.ticks && (
-          <ul className="bn-ticks">
+          <ul className={`bn-ticks${d.ticks.length > 4 ? ' is-many' : ''}`}>
             {d.ticks.map(t => (
               <li key={t.id} className={ticked.has(t.id) ? 'is-ticked' : ''}>
                 <button className="bn-tick" onClick={() => tick(t)} aria-label={`Catch it: ${t.title}`} tabIndex={front ? 0 : -1} />
@@ -232,7 +237,7 @@ function Card({ card, pos, leaving, go }) {
 
 export default function NowHome({
   tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
-  onCompleteTask, onOpenTask, onEditLoop, onGmailKeep, onGmailDismiss, onReconcileYesterday, onReconcileKeep, onUpdateTask,
+  onCompleteTask, onCompleteMany, onOpenTask, onEditLoop, onGmailKeep, onGmailDismiss, onUpdateTask,
   pinnedNotes = [], onOpenNotes, onShowTasks, onOpenPackages, onOpenQuokka, onOpenNotifications,
   onShowBoard, onMood, syncStatus = 'synced', queueLength = 0, unread = 0,
 }) {
@@ -243,9 +248,6 @@ export default function NowHome({
   const syncState = useSyncBounce(syncStatus, queueLength)
 
   const [notNow, dismissNotNow] = useNotNow(todayKey)
-  const [lastNightHiddenOn, setLastNightHiddenOn] = useState(() => {
-    try { return localStorage.getItem(LASTNIGHT_KEY) } catch { return null }
-  })
   const [thrownState, setThrownState] = useState(() => readJSON(THROWN_KEY))
   // Written from the latest state, not the render that scheduled it: a card
   // is set aside at the end of its flight.
@@ -257,7 +259,7 @@ export default function NowHome({
   const thrown = useMemo(() => thrownToday(thrownState, todayKey), [thrownState, todayKey])
 
   const [view, setView] = useState('now')       // 'now' | 'all'
-  const [sheet, setSheet] = useState(null)      // 'slipped' | 'lastNight'
+  const [sheet, setSheet] = useState(null)      // 'slipped'
   const [gone, setGone] = useState(() => new Set())   // acted on; hidden until the list catches up
   const [leaving, setLeaving] = useState({})    // id → how, while a card flies off
   const [undo, setUndo] = useState(null)        // the last card set aside
@@ -270,10 +272,13 @@ export default function NowHome({
     rankCtx: buildImpactCtx({ labels, weatherByDate }),
     isCrisis: t => isCrisisTask(t, settings),
     notNow,
-    lastNightHidden: lastNightHiddenOn === todayKey,
+    // This screen has no "Last night" catch-up (BOOM-89), so nothing is held
+    // back for one: a plain loop left from yesterday is still a card, and a
+    // checklist from yesterday is dropped by nowModel.
+    lastNightHidden: true,
   // settings is read fresh each render on purpose (Settings saves don't notify).
   // eslint-disable-next-line react-hooks/exhaustive-deps
-  }), [tasks, routines, now, events, labels, weatherByDate, notNow, lastNightHiddenOn, todayKey])
+  }), [tasks, routines, now, events, labels, weatherByDate, notNow, todayKey])
   const board = useMemo(() => buildBoard({ today: m, tasks, packages }), [m, tasks, packages])
   const home = useMemo(() => buildNow({ board, today: m, tasks, thrown }), [board, m, tasks, thrown])
 
@@ -327,6 +332,7 @@ export default function NowHome({
     open: (t) => onOpenTask?.(t),
     openLoop: (r) => onEditLoop?.(r),
     complete: (t) => onCompleteTask?.(t),
+    completeAll: (list) => onCompleteMany?.(list.map(t => t.id)),
     keep: (t) => onGmailKeep?.(t),
     dismiss: (t) => onGmailDismiss?.(t),
     notNext: (id, key) => dismissNotNow(id, key),
@@ -346,7 +352,6 @@ export default function NowHome({
     saveThrown(prev => ({ date: todayKey, ids: id ? [...thrownToday(prev, todayKey)].filter(x => x !== id) : [] }))
     setUndo(null)
   }
-  const hideLastNight = () => { safeSetItem(LASTNIGHT_KEY, todayKey); setLastNightHiddenOn(todayKey); setSheet(null) }
 
   const stack = deck.slice(0, 3)
   const flying = home.deck.filter(c => leaving[c.id])
@@ -383,6 +388,9 @@ export default function NowHome({
     </button>
   )
 
+  // What a checklist still has open, by name. Never a count of what is left.
+  const namesOf = (open) => open.slice(0, 2).map(t => t.title).join(', ') + (open.length > 2 ? ` and ${open.length - 2} more` : '')
+
   const railTile = (r) => {
     switch (r.kind) {
       case 'waiting': return tile('w', 'waiting', 'Waiting on others', things(r.count), r.longest != null ? `longest ${days(r.longest)}` : null, () => setView('all'), r)
@@ -391,8 +399,7 @@ export default function NowHome({
         const title = f.event ? f.event.title : f.kind === 'checklist' ? f.routine.title : f.task.title
         return tile('k', 'quiet', 'Coming up', title, r.count > 1 ? `and ${r.count - 1} more dated` : (f.allDay ? 'All day' : clock(f.at)), () => setView('all'), r)
       }
-      case 'checklist': return tile(r.id, 'quiet', 'Checklist', r.checklist.routine.title, `${r.checklist.open.length} left of ${r.checklist.total}`, () => onEditLoop?.(r.checklist.routine), r)
-      case 'lastNight': return tile('ln', 'quiet', 'Last night', `${r.count} to sort`, 'Did it yesterday, or still open?', () => setSheet('lastNight'), r)
+      case 'checklist': return tile(r.id, 'quiet', 'Did you remember?', r.checklist.routine.title, namesOf(r.checklist.open), () => onEditLoop?.(r.checklist.routine), r)
       case 'packages': return tile('p', 'idea', 'On the way', `${r.count} ${r.count === 1 ? 'package' : 'packages'}`,
         carriers.length > 0 ? carriers.map(c => <CarrierLogo key={c} carrier={c} size={18} />) : 'Tracking', () => onOpenPackages?.(), r)
       case 'overflow': return tile('o', 'yours', 'Also yours', `${r.count} more`, 'In Tasks', () => onShowTasks?.(), r)
@@ -408,12 +415,12 @@ export default function NowHome({
     const meta = c.thrown ? 'Set aside until tomorrow'
       : c.kind === 'task' ? reasonLabel(c.reason)
         : c.kind === 'loop' ? (c.routine.cadence || 'Loop')
-          : c.kind === 'checklist' ? `${c.checklist.open.length} left of ${c.checklist.total}`
+          : c.kind === 'checklist' ? namesOf(c.checklist.open)
             : c.kind === 'project' ? (c.step ? c.project.title : 'No step ready')
               : c.kind === 'proposal' ? 'Keep or dismiss'
                 : c.kind === 'waiting' ? `Waiting ${days(c.days)}`
                   : c.kind === 'next' ? (c.next.reasons[0] || 'Worth doing next') : 'Not late, just undecided'
-    const kicker = c.kind === 'project' ? 'Project' : c.kind === 'loop' ? 'Loop' : c.kind === 'checklist' ? 'Checklist' : c.kind === 'proposal' ? 'Found' : c.kind === 'waiting' ? 'Waiting' : c.kind === 'next' ? 'Next' : c.kind === 'slipped' ? 'To look over' : 'Task'
+    const kicker = c.kind === 'project' ? 'Project' : c.kind === 'loop' ? 'Loop' : c.kind === 'checklist' ? 'Did you remember?' : c.kind === 'proposal' ? 'Found' : c.kind === 'waiting' ? 'Waiting' : c.kind === 'next' ? 'Next' : c.kind === 'slipped' ? 'To look over' : 'Task'
     return tile(c.id, c.lane, kicker, title, meta, open, c)
   }
 
@@ -492,10 +499,10 @@ export default function NowHome({
               <div className="bn-rail">{g.items.map(dated)}</div>
             </section>
           ))}
-          {home.rail.some(r => ['checklist', 'lastNight', 'packages'].includes(r.kind)) && (
+          {home.rail.some(r => ['checklist', 'packages'].includes(r.kind)) && (
             <section className="bn-l-quiet" data-shelf="quiet">
               <div className="bn-shelf-h"><i aria-hidden="true" /> Running quietly</div>
-              <div className="bn-rail">{home.rail.filter(r => ['checklist', 'lastNight', 'packages'].includes(r.kind)).map(railTile)}</div>
+              <div className="bn-rail">{home.rail.filter(r => ['checklist', 'packages'].includes(r.kind)).map(railTile)}</div>
             </section>
           )}
 
@@ -526,29 +533,6 @@ export default function NowHome({
                   </button>
                 </div>
               ))}
-            </div>
-          </div>
-        </SheetPortal>
-      )}
-
-      {sheet === 'lastNight' && board.quiet.lastNight.length > 0 && (
-        <SheetPortal>
-          <div className="bn-scrim" onClick={() => setSheet(null)}>
-            <div className="bn-sheet" onClick={e => e.stopPropagation()} role="dialog" aria-label="Last night">
-              <div className="bn-grab" />
-              <h3>Last night</h3>
-              <p className="bn-sheet-sub">Did these get done yesterday, or are they still open?</p>
-              {board.quiet.lastNight.map(({ task: t, kind }) => (
-                <div key={t.id} className="bn-srow">
-                  <button className="bn-srow-body" onClick={() => { setSheet(null); onOpenTask?.(t) }}>
-                    <b>{t.title}</b>
-                    <small>{kind === 'ticked' ? 'ticked this morning' : 'still open'}</small>
-                  </button>
-                  <button className="bn-mini is-pri" onClick={() => onReconcileYesterday?.(t)}><Check size={13} strokeWidth={2.6} /> Yesterday</button>
-                  <button className="bn-mini" onClick={() => onReconcileKeep?.(t)}>{kind === 'ticked' ? 'Today' : 'Still open'}</button>
-                </div>
-              ))}
-              <div className="bn-links"><button className="bn-link" onClick={hideLastNight}>Not now</button></div>
             </div>
           </div>
         </SheetPortal>

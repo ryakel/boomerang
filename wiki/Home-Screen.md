@@ -10,7 +10,7 @@ It came from a redesign conversation. A restyle of the board was turned down by 
 |---|---|
 | The line at the top | The date, then one sentence: how many things need you. "Nothing needs you." when none do. |
 | The deck | One card in front, up to two more showing behind it. Each card is one thing that needs you. |
-| Moving without you | A row of tiles: what is waiting on others, what is dated this week, checklists, last night, packages, anything set aside. |
+| Moving without you | A row of tiles: what is waiting on others, what is dated this week, a checklist from earlier today that went unanswered, packages, anything set aside. |
 | Everything | One tap from the row above. All of it, as shelves by whose move it is, then the week's priorities. |
 | The line at the bottom | A button that opens every place the tabs used to reach, and the way to throw something in. |
 
@@ -33,7 +33,7 @@ A thing is in the deck once.
 |---|---|---|---|
 | Task | Why it is here, how long it takes, its first step, its note, how long it has been on the list | Not now | Done |
 | Loop | That it comes round, and whether it is from an earlier day | Not now | Done |
-| Checklist | Its open items, each with its own tick | Not now | Open the list |
+| Checklist | "Did you remember?", then what is still open, each with its own tick. No count of what is left | Not now | Yes, all of it |
 | Project | The ready step as the title, then the whole plan with that step marked | Not now | Done (finishes the step) |
 | Found for you | Where it was found | Dismiss | Keep |
 | Long wait | How long it has been out | Keep waiting | Done |
@@ -41,6 +41,17 @@ A thing is in the deck once.
 | Slipped pile | The first few titles | Not now | Look them over |
 
 **Open** on each card goes to the thing itself. Swiping a card right does what its right button does. Swiping left is Not now.
+
+## A checklist is a question
+
+The owner, on seeing a daily checklist drawn as "2 left of 5" with "Open the list": "I thought we weren't keeping step by step task flows and instead doing something more aligned with a list of 'did you remember'" (BOOM-89, 2026-12-30). On this screen a checklist is now a question, not a run of steps.
+
+- The card is tagged **Did you remember?** and lists what is still open, in the order the loop lists it. Five or more sit in two columns so the whole list is in view.
+- **Yes, all of it** answers the list in one tap and the card leaves. One item can still be ticked on its own. **Open** goes to the loop.
+- **A list is asked about on its own day and not again.** Yesterday's list is not a card, not a tile and not in Everything, and this screen has no "Last night" catch-up. A list from earlier today that went unanswered is one quiet tile under *Moving without you*.
+- Nothing is closed underneath. Items that were never answered are still open tasks, and the loop's own page, the board and the older Today screen still show them. Whether an unanswered list should close itself at the end of its day is a change to how loops work, and is the owner's to decide.
+
+One tap never loops the one-item completion. That handler decides whether an item was the last of its cycle from the task list of the current render, so in a loop every item sees its siblings still open and the day is never credited. `src/completeMany.js` plans the whole tap: which items to finish, which loop cycles that clears (once each), and which linked cards to move.
 
 ## Not now
 

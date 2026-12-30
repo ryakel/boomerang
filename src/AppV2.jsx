@@ -68,6 +68,7 @@ import { useGCalSync } from './hooks/useGCalSync'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { inferSize, trelloUpdateCard, serverSkipAdvanceTask, gmailApprove, gmailDismiss, mergeTasks as apiMergeTasks, addTombstones, remoteLinksOf } from './api'
 import { loadLabels, loadSettings, saveSettings, saveLabels, sortTasks, computeDailyStats, logActivity, localYMD, uuid, LABEL_COLORS, isCrisisTask } from './store'
+import { planCompleteMany } from './completeMany'
 import { canCreditYesterday, creditYesterday, completeAsYesterday } from './creditYesterday'
 import { TERMINAL_STATUSES } from './loopSpawnStatus'
 import { localDateTimeValue, nextHalfHour } from './dates'
@@ -818,6 +819,15 @@ export default function AppV2() {
       const nextTask = candidates[0] || null
       setToast({ ...task, completed_at: new Date().toISOString(), nextTask })
     }
+  }, [tasks, routines, completeTask, completeRoutine, pushStatusToTrello])
+
+  // A checklist answered in one tap on the home screen ("Yes, all of it").
+  // Never loop handleComplete for this: see src/completeMany.js.
+  const handleCompleteMany = useCallback((ids) => {
+    const plan = planCompleteMany(ids, tasks, routines)
+    for (const id of plan.taskIds) completeTask(id)
+    for (const rid of plan.routineIds) completeRoutine(rid)
+    for (const t of plan.trello) pushStatusToTrello(t, 'done')
   }, [tasks, routines, completeTask, completeRoutine, pushStatusToTrello])
 
   const handleEdit = useCallback((task) => setEditTarget(task), [])
@@ -1723,6 +1733,7 @@ export default function AppV2() {
           onCycleImpact={handleCycleImpact}
           onRefresh={refetchFromServer}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
+          onCompleteMany={handleCompleteMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }
@@ -1793,6 +1804,7 @@ export default function AppV2() {
           dailyStats={dailyStats}
           onCycleImpact={handleCycleImpact}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
+          onCompleteMany={handleCompleteMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }

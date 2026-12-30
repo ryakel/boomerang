@@ -7,6 +7,7 @@ import assert from 'node:assert/strict'
 import { buildTodayModel, WAITING_CHECKIN_DAYS } from '../src/todayModel.js'
 import { buildBoard } from '../src/boardModel.js'
 import { buildNow, nowHeadline, playOf, recordThrown, thrownToday } from '../src/nowModel.js'
+import { planCompleteMany } from '../src/completeMany.js'
 
 // Tue Nov 10 2026, local time.
 const at = (h, m = 0, d = 10) => new Date(2026, 10, d, h, m)
@@ -15,8 +16,9 @@ const TODAY = '2026-11-10'
 
 let n = 0
 const task = (o = {}) => ({ id: `t${++n}`, title: `Task ${n}`, status: 'not_started', created_at: iso(8, 0, 1), last_touched: iso(8, 0, 1), ...o })
-const home = ({ tasks = [], routines = [], packages = [], thrown, now = at(9, 0) } = {}) => {
-  const today = buildTodayModel({ tasks, routines, settings: {}, now })
+// lastNightHidden: true is what the screen itself passes (NowHome.jsx).
+const home = ({ tasks = [], routines = [], packages = [], thrown, now = at(9, 0), lastNightHidden = true } = {}) => {
+  const today = buildTodayModel({ tasks, routines, settings: {}, now, lastNightHidden })
   const board = buildBoard({ today, tasks, packages })
   return buildNow({ board, today, tasks, thrown })
 }
@@ -130,4 +132,75 @@ test('packages and dated things ride the rail, never the deck', () => {
   assert.equal(h.deck.length, 0)
   assert.deepEqual(h.rail.map(r => [r.kind, r.count]), [['week', 1], ['packages', 1]])
   assert.equal(h.groups.flatMap(g => g.items).length, 1)
+})
+
+// ── A checklist is asked about, not walked through (BOOM-89) ───────────────
+const MORNING = { id: 'rm', title: 'Morning', members: ['a', 'b', 'c'], trigger_time: '07:00', cadence: 'daily' }
+const member = (o = {}) => task({ routine_id: 'rm', due_date: TODAY, ...o })
+// A member caught lately keeps the list from reading as abandoned.
+const caught = (o = {}) => member({ status: 'done', completed_at: iso(7, 30), ...o })
+
+test('a checklist in its window is one card carrying what is still open', () => {
+  const tasks = [member({ title: 'Bins' }), member({ title: 'Plants' }), caught({ title: 'Cat' })]
+  const h = home({ tasks, routines: [MORNING], now: at(8, 0) })
+  const card = h.deck.find(c => c.kind === 'checklist')
+  assert.ok(card, 'the list is a card')
+  assert.deepEqual(card.checklist.open.map(t => t.title), ['Bins', 'Plants'])
+  assert.equal(h.deck.filter(c => c.kind === 'checklist').length, 1)
+})
+
+test('an unanswered list from earlier today is a quiet tile, not a card', () => {
+  const tasks = [member({ title: 'Bins' }), caught({ title: 'Cat' })]
+  const h = home({ tasks, routines: [MORNING], now: at(15, 0) })
+  assert.equal(h.deck.some(c => c.kind === 'checklist'), false)
+  assert.equal(h.rail.filter(r => r.kind === 'checklist').length, 1)
+})
+
+test("yesterday's list does not come back the next morning", () => {
+  const tasks = [
+    member({ title: 'Bins', due_date: '2026-11-09' }), member({ title: 'Plants', due_date: '2026-11-09' }),
+    caught({ title: 'Cat', due_date: '2026-11-09', completed_at: iso(7, 30, 9) }),
+  ]
+  for (const lastNightHidden of [true, false]) {
+    const h = home({ tasks, routines: [MORNING], now: at(8, 0), lastNightHidden })
+    assert.equal(h.deck.some(c => c.kind === 'checklist'), false, 'not a card')
+    assert.equal(h.rail.some(r => r.kind === 'checklist'), false, 'not a tile')
+    assert.equal(h.rail.some(r => r.kind === 'lastNight'), false, 'and no catch-up for last night')
+    assert.equal(h.shelves.some(s => s.items.some(i => i.kind === 'checklist')), false, 'nor in Everything')
+  }
+})
+
+test('answering a whole list in one tap credits that day once', () => {
+  const tasks = [member({ id: 'a' }), member({ id: 'b' }), caught({ id: 'c' })]
+  const plan = planCompleteMany(['a', 'b'], tasks, [MORNING])
+  assert.deepEqual(plan.taskIds, ['a', 'b'])
+  assert.deepEqual(plan.routineIds, ['rm'])
+})
+
+test('answering part of a list finishes those items and credits nothing', () => {
+  const tasks = [member({ id: 'a' }), member({ id: 'b' }), member({ id: 'c' })]
+  const plan = planCompleteMany(['a', 'b'], tasks, [MORNING])
+  assert.deepEqual(plan.taskIds, ['a', 'b'])
+  assert.deepEqual(plan.routineIds, [])
+})
+
+test('one tap never finishes something twice, and tells Trello what moved', () => {
+  const tasks = [caught({ id: 'a' }), member({ id: 'b', trello_card_id: 'card' }), task({ id: 'x' })]
+  const plan = planCompleteMany(['a', 'b', 'gone'], tasks, [MORNING])
+  assert.deepEqual(plan.taskIds, ['b'])
+  assert.deepEqual(plan.routineIds, ['rm'])
+  assert.deepEqual(plan.trello.map(t => t.id), ['b'])
+})
+
+test('a plain loop answered with others is credited once per cycle', () => {
+  const tasks = [task({ id: 'p', routine_id: 'r1', due_date: TODAY }), task({ id: 'q', routine_id: 'r1', due_date: TODAY })]
+  const plan = planCompleteMany(['p', 'q'], tasks, [{ id: 'r1', title: 'Meds', cadence: 'daily' }])
+  assert.deepEqual(plan.routineIds, ['r1'])
+})
+
+test('a checklist reads in the order its loop lists it', () => {
+  const loop = { ...MORNING, members: [{ title: 'Bins' }, { title: 'Plants' }, { title: 'Cat' }] }
+  const tasks = [member({ title: 'Cat' }), member({ title: 'Plants' }), member({ title: 'Bins' }), caught({ title: 'Other' })]
+  const h = home({ tasks, routines: [loop], now: at(8, 0) })
+  assert.deepEqual(h.deck.find(c => c.kind === 'checklist').checklist.open.map(t => t.title), ['Bins', 'Plants', 'Cat'])
 })
