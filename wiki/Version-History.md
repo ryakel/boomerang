@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- docs(wiki): record the v2.73.0 production release [XS]
+  - BOOM-91. Release #1128 is live and verified on v2.73.0; relink #1129 keeps `dev..main` at 0. BOOM-89 stays open for the owner's read on a phone and his two open decisions.
+
 - fix(home): a list answered in one tap can be undone [S]
   - BOOM-89. "Yes, all of it" finishes a whole checklist in one tap, and a right swipe does the same, with nothing to take it back: a single item's Done has an Undo, the whole list had none. Found while answering the owner's question about what the button does.
   - Under the deck: "<list>: all done · Undo". Undo reverses exactly what that tap did, from the plan the tap returned: the same items reopen, the day's credit comes off if the tap wrote it, and the question is in front again. The line goes when another card is acted on, and at the end of the day.
