@@ -157,7 +157,7 @@
 /* Round icon buttons. */
 [data-theme^="kept"] :is(
   .v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn,
-  .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close,
+  .v2-adviser-chat-icon-btn, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close,
   .v2-smart-search-clear, .v2-form-date-clear, .v2-routine-time-clear, .v2-edit-connection-unlink,
   .v2-set-row-info-btn
 ) {
@@ -167,8 +167,8 @@
   color: var(--bn-ink2);
   transition: transform .25s var(--bn-spring), background .2s, color .2s;
 }
-[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close):active { transform: scale(.9); }
-[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-back, .v2-set-nav-back):hover { background: var(--bn-fill2); color: var(--bm-text); }
+[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-nav-back, .v2-reconcile-close, .v2-ttt-close):active { transform: scale(.9); }
+[data-theme^="kept"] :is(.v2-lists-icon-btn, .v2-notes-icon-btn, .v2-labels-icon-btn, .v2-growth-icon-btn, .wb-icon-btn, .v2-adviser-chat-icon-btn, .v2-set-nav-back):hover { background: var(--bn-fill2); color: var(--bm-text); }
 [data-theme^="kept"] :is(.v2-notes-icon-btn-danger, .v2-labels-icon-btn-danger, .v2-growth-icon-btn-danger, .v2-adviser-chat-icon-btn-danger):hover,
 [data-theme^="kept"] .v2-labels-icon-btn-confirm { background: color-mix(in srgb, var(--bm-danger) 12%, transparent); color: var(--bm-danger); }
 [data-theme^="kept"] .wb-icon-btn.is-active { background: var(--bn-inv); color: var(--bn-inv-ink); }
@@ -868,3 +868,12 @@
 [data-theme^="kept"] :is(.v2-edit-subs-label, .v2-edit-blockers-label, .v2-settings-subhead, .v2-md-import-group, .v2-lists-group-name, .v2-whatnow-stretch-label) {
   font-size: 13px; font-weight: 600; color: var(--bn-ink2);
 }
+
+/* The way up one level, beside the title where the corner control closes. */
+[data-theme^="kept"] .v2-modal-up {
+  height: 32px; margin: -6px 0 8px -4px; padding: 0 13px 0 8px; gap: 3px;
+  background: var(--bn-fill); color: var(--bn-ink2);
+  font: 570 13px/1 var(--v2-font-body); letter-spacing: -0.01em;
+}
+[data-theme^="kept"] .v2-modal-up:hover { background: var(--bn-fill2); color: var(--bn-ink); }
+[data-theme^="kept"] .v2-modal-up:active { transform: scale(.96); }

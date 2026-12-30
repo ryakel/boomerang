@@ -54,7 +54,7 @@ export default function SystemMenu({
     {
       key: 'analytics',
       icon: BarChart3,
-      label: 'Analytics',
+      label: 'Flight log',
       terminalCmd: '> stats',
       onClick: onOpenAnalytics,
       tint: 'analytics',
