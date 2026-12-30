@@ -31,10 +31,11 @@ test('the desktop sidebar is built from that list and opens on the home screen',
 })
 
 test('no page a person reads is titled Arcs or Analytics', () => {
-  for (const p of ['src/AppV2.jsx', 'src/components/AnalyticsModal.jsx', 'src/kept/TodayKept2.jsx', 'src/kept/TodayView.jsx', 'src/kept/KeptDesktop.jsx', 'src/kept/MainBoard.jsx']) {
+  for (const p of ['src/AppV2.jsx', 'src/components/AnalyticsModal.jsx', 'src/components/Header.jsx', 'src/components/SystemMenu.jsx', 'src/kept/TodayKept2.jsx', 'src/kept/TodayView.jsx', 'src/kept/KeptDesktop.jsx', 'src/kept/MainBoard.jsx']) {
     const src = code(read(p))
     assert.ok(!/(title|label)=["{']+\s*(Arcs|Analytics)\b/.test(src), `${p} still titles something Arcs or Analytics`)
     assert.ok(!/['"]Arcs['"]/.test(src), `${p} still writes "Arcs"`)
+    assert.ok(!/label: 'Analytics'|>Open Analytics</.test(src), `${p} still names the Flight log "Analytics"`)
   }
   assert.match(read('src/components/AnalyticsModal.jsx'), /title="Flight log"/)
 })

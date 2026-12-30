@@ -26,37 +26,6 @@
   to   { opacity: 1; transform: none; }
 }
 
-.v2-set-page-head {
-  display: flex;
-  flex-direction: column;
-  gap: 6px;
-  margin-bottom: 20px;
-}
-.v2-set-back {
-  display: inline-flex;
-  align-items: center;
-  gap: 2px;
-  align-self: flex-start;
-  /* 44px target without 44px of visible chrome: the padding is pulled back
-   * out with a negative margin so the control still optically aligns with
-   * the rows below it. */
-  min-height: 44px;
-  padding: 0 8px 0 4px;
-  margin: -10px 0 0 -6px;
-  border: 0;
-  background: transparent;
-  color: var(--v2-text-meta);
-  font: 400 14px/1.3 var(--v2-font-body);
-  cursor: pointer;
-}
-.v2-set-back:hover { color: var(--v2-text); }
-.v2-set-page-title {
-  margin: 0;
-  font: 700 22px/1.15 var(--v2-font-display);
-  color: var(--v2-text);
-  letter-spacing: -0.01em;
-}
-
 /* ── groups ─────────────────────────────────────────────────────────── */
 
 .v2-set-group + .v2-set-group { margin-top: 28px; }

@@ -172,7 +172,7 @@ function ChatRow({ chat: c, active, onSwitch, onDelete, onStar, onUnstar, onArch
 
 function ChatList({
   chats, archived, activeId,
-  onSwitch, onDelete, onStar, onUnstar, onArchive, onUnarchive, onNew, onBack,
+  onSwitch, onDelete, onStar, onUnstar, onArchive, onUnarchive, onNew,
 }) {
   // Search: titles match instantly; on a 2+ char query the full message
   // bodies are fetched once (lazily, cached) so content matches too — the
@@ -216,7 +216,6 @@ function ChatList({
   return (
     <div className="v2-adviser-history">
       <div className="v2-adviser-history-bar">
-        <button className="v2-adviser-history-btn" onClick={onBack} aria-label="Back to chat">← Back</button>
         <input
           type="search"
           className="v2-form-input v2-adviser-history-search"
@@ -402,7 +401,15 @@ export default function AdviserModal({ open, adviser, onClose, onAfterCommit, on
   }
 
   return (
-    <ModalShell open={open} onClose={onClose} title="Quokka" width="wide" flexBody>
+    <ModalShell
+      open={open}
+      onClose={onClose}
+      title={showHistory ? 'Chats' : 'Quokka'}
+      onBack={showHistory ? () => setShowHistory(false) : undefined}
+      backLabel="Quokka"
+      width="wide"
+      flexBody
+    >
       {!showHistory && <div className="v2-adviser-toolbar">
         {/* In Wallaby, these sit at the top of the page as icon buttons matching
          * the Tasks header (search-style chip). Elsewhere they're labeled pills. */}
@@ -440,7 +447,6 @@ export default function AdviserModal({ open, adviser, onClose, onAfterCommit, on
           onArchive={archiveChat}
           onUnarchive={unarchiveChat}
           onNew={handleNewChat}
-          onBack={() => setShowHistory(false)}
         />
       ) : (
         <>

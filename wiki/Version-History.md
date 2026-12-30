@@ -4,6 +4,15 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-30
+
+- fix(ui): one header per screen in Settings, Lists and Quokka [S]
+  - BOOM-86. The owner sent a photo of Settings → Tasks: a back arrow, the title "Settings", a second back pill reading "Settings", then the page's real name. Every Settings sub-page did this, on desktop too. It was in the photos taken for BOOM-84 and BOOM-85 and was not flagged.
+  - `ModalShell` now takes the current page's `title` and an `onBack`. On a phone the corner arrow goes up one level and closes only from the top. Where the corner control closes (desktop, the old theme), one small control above the title goes up a level.
+  - `SettingsPage` draws no title and no back control. An open list is titled with its name instead of "Lists" plus a second arrow; Quokka's chat history is titled "Chats" instead of "Quokka" plus a Back pill.
+  - The old theme's menu still said "Analytics" in two places; it says Flight log.
+  - `scripts/oneHeader.test.mjs` pins it. Every Settings page photographed on the phone in light and dark, the open list and chat history in light, and the walk in and out two levels checked on phone, desktop and the old theme.
+
 ## 2026-12-29
 
 - feat(desktop): desktop opens on the home screen and uses the phone's names; old theme behind a switch [M]

@@ -3508,7 +3508,9 @@ export default function SettingsModal({
     <ModalShell
       open={open}
       onClose={onClose}
-      title="Settings"
+      title={page === 'index' ? 'Settings' : (PAGE_TITLES[page] || page)}
+      onBack={page === 'index' ? undefined : () => setPage(page.includes('/') ? page.split('/')[0] : 'index')}
+      backLabel={page.includes('/') ? page.split('/')[0] : 'Settings'}
       width="wide"
       headerSlot={<AutosaveIndicator saved={justSaved} />}
     >
@@ -3527,11 +3529,7 @@ export default function SettingsModal({
           </SettingsGroup>
         </SettingsPage>
       ) : (
-      <SettingsPage
-        title={PAGE_TITLES[page] || page}
-        backLabel={page.includes('/') ? page.split('/')[0] : 'Settings'}
-        onBack={() => setPage(page.includes('/') ? page.split('/')[0] : 'index')}
-      >
+      <SettingsPage>
       <div className="v2-settings-content">
 
         {page === 'General' && (

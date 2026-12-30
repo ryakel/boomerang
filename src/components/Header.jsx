@@ -62,7 +62,7 @@ export default function Header({
               onClick={() => { setPopoverOpen(false); onOpenAnalytics?.() }}
             >
               {miniRingsData && miniRingsData.length > 0 && <MiniRings rings={miniRingsData} />}
-              <span>Open Analytics</span>
+              <span>Open Flight log</span>
             </button>
           )}
           {(todayCount > 0 || hasDone) && (

@@ -150,3 +150,20 @@
   from { transform: translateX(100%); opacity: 0.7; }
   to   { transform: translateX(0); opacity: 1; }
 }
+
+/* The way up one level, where the corner control closes (BOOM-86). */
+.v2-modal-up {
+  display: inline-flex;
+  align-items: center;
+  gap: 2px;
+  min-height: 32px;
+  margin: -8px 0 6px -6px;
+  padding: 0 10px 0 4px;
+  border: 0;
+  border-radius: var(--v2-radius-pill);
+  background: transparent;
+  color: var(--v2-text-meta);
+  font: 500 13.5px/1 var(--v2-font-body);
+  cursor: pointer;
+}
+.v2-modal-up:hover { color: var(--v2-text); background: var(--v2-hairline); }

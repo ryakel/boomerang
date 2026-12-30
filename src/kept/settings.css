@@ -2,18 +2,7 @@
  * switches and segmented controls come from look.css; this file lays the
  * pages out: a group of rows is one white card, with its caption above it. */
 
-/* ── The page head ───────────────────────────────────────────────────────── */
-[data-theme^="kept"] .v2-set-page-head { gap: 10px; margin-bottom: 18px; }
-[data-theme^="kept"] .v2-set-back {
-  width: auto; height: 36px; min-height: 36px;
-  margin: 0;
-  padding: 0 14px 0 9px;
-  gap: 3px;
-  border-radius: 999px;
-  font: 570 13.5px/1 var(--v2-font-body);
-  letter-spacing: -0.01em;
-}
-[data-theme^="kept"] .v2-set-page-title { font: 650 24px/1.15 var(--v2-font-display); letter-spacing: -0.03em; color: var(--bm-text); }
+/* ── The page ────────────────────────────────────────────────────────────── */
 [data-theme^="kept"] .v2-set-page-intro { margin: -6px 2px 18px; font-size: 14px; line-height: 1.5; color: var(--bn-ink3); }
 
 /* ── Groups: caption above, rows in one card ─────────────────────────────── */

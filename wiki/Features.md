@@ -52,7 +52,7 @@ The Day Arc, catches and loop trails left Today. Points and rally later left the
 
 ## Settings
 
-Reached from More → Settings. It opens on an **index of six categories, each showing what it's set to** — `General · Kept · Dark`, `Tasks · Due +7d · Stale 7d`, `Integrations · Notion · Trello · GCal`, `Notifications · Push · Pushover`. Tap one to go to its page; anything long enough to deserve it has its own sub-page underneath (Impact dates, Custom instructions, Devices, Server logs, the notification groups, and one page per integration).
+Reached from Go to → Settings. It opens on an **index of six categories, each showing what it's set to** — `General · System`, `Tasks · Due +7d · Stale 7d`, `Integrations · Notion · Trello · GCal`, `Notifications · Push · Pushover`. Tap one to go to its page; anything long enough to deserve it has its own sub-page underneath (Impact dates, Custom instructions, Devices, Server logs, the notification groups, and one page per integration). Each page has one header: its own name as the title, and one way back that goes up a level (the corner arrow on a phone; a small control above the title on desktop, where the corner closes).
 
 - **Nothing collapses.** Every value on a page is visible without tapping. Pages are kept short by navigation instead — this replaced a surface with seven different collapse implementations, all folded by default, where you had to open everything to learn anything.
 - **Descriptions fold behind a small ⓘ** next to the label, so an explanation is there when you want it and out of the way when you don't. Tapping ⓘ never changes the setting.
