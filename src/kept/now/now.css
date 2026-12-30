@@ -117,6 +117,13 @@
 .bn-ticks li { display: flex; align-items: center; gap: 11px; padding: 6px 0; font-size: 15.5px; letter-spacing: -.01em; }
 .bn-tick { width: 24px; height: 24px; border-radius: 50%; border: 2px solid color-mix(in srgb, var(--bn-coral) 55%, transparent) !important; flex: none; transition: transform .35s var(--bn-spring), background .15s; }
 .bn-tick:active { transform: scale(.82); }
+/* A longer list sits in two columns so all of it is in view before "Yes, all
+   of it" answers it. Past that it scrolls, and the fade says there is more. */
+.bn-ticks.is-many { display: grid; grid-template-columns: 1fr 1fr; column-gap: 12px; }
+.bn-ticks.is-many li { align-items: flex-start; gap: 8px; padding: 5px 0; font-size: 14px; line-height: 1.25; }
+.bn-ticks.is-many .bn-tick { width: 20px; height: 20px; margin-top: -1px; }
+.bn-card[data-kind="checklist"] .bn-body { -webkit-mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); mask-image: linear-gradient(to bottom, #000 calc(100% - 18px), transparent); }
+.bn-card[data-kind="checklist"] .bn-ticks { padding-bottom: 16px; }
 .bn-acts { display: flex; gap: 8px; flex: none; margin-top: 12px; }
 .bn-btn { flex: 1; height: 52px; border-radius: 18px; font-weight: 600; font-size: 15.5px; letter-spacing: -.015em; background: var(--bn-fill) !important; transition: transform .25s var(--bn-spring); }
 .bn-btn.is-pri { background: var(--bn-inv) !important; color: var(--bn-inv-ink) !important; box-shadow: 0 10px 20px -12px rgba(0, 0, 0, .55), inset 0 1px 0 rgba(255, 255, 255, .14); }

@@ -26,7 +26,7 @@ const HOME_KEY = 'boom_home_screen'   // 'now' | 'board', per phone
 export default function KeptShell({
   tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
   dailyStats = {},
-  onCompleteTask, onOpenTask, onToggleHabit, onRescheduleTask, onDeleteTask,
+  onCompleteTask, onCompleteMany, onUndoMany, onOpenTask, onToggleHabit, onRescheduleTask, onDeleteTask,
   onLogSession, onGmailKeep, onGmailDismiss, onReconcileYesterday, onReconcileKeep, onWhatNow, onToggleItem, onUnsnooze, onUpdateTask,
   onCycleImpact, onStatusChange, onRestoreStatus,
   onThrow, onThrowNote, onOpenFullAdd, onScanSchedule, onEditLoop, onAddLoop, onSpawnNow, onSkipCycle, onMarkLoopDay, onUnmarkLoopDay, onSkipLoopDay, onPushLoopOut, onSetLoopAutopilot, onToggleLoopPause, onDeleteLoop, onTurnOffLoopReminder, onSetKeepToday, onUpdateLoop,
@@ -89,7 +89,7 @@ export default function KeptShell({
     surface = (
       <NowHome
         tasks={tasks} routines={routines} labels={labels} weatherByDate={weatherByDate} packages={packages}
-        onCompleteTask={onCompleteTask} onOpenTask={onOpenTask} onEditLoop={onEditLoop}
+        onCompleteTask={onCompleteTask} onCompleteMany={onCompleteMany} onUndoMany={onUndoMany} onOpenTask={onOpenTask} onEditLoop={onEditLoop}
         onGmailKeep={onGmailKeep} onGmailDismiss={onGmailDismiss}
         onReconcileYesterday={onReconcileYesterday} onReconcileKeep={onReconcileKeep}
         pinnedNotes={pinnedNotes} onOpenNotes={onOpenNotes}

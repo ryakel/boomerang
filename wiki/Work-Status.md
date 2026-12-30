@@ -12,6 +12,12 @@
 
 **Desktop matches the phone (BOOM-85, 2026-12-29):** the owner: "Use phone branding for desktop. Put old theme behind a settings toggle." Desktop opens on the home screen, its sidebar is the phone's list of places, and the Projects and Flight log pages carry those names everywhere. The older theme is a switch in Settings → General, off unless turned on. On `dev`. **Not verified:** on an iPhone.
 
+**One header per screen (BOOM-86, 2026-12-30):** the owner sent a photo of Settings stacking two back controls and two titles. Settings, Lists and Quokka now have one of each.
+
+**In production since v2.72.0:** the home screen, the new look, the desktop change and the header fix.
+
+**Checklists ask "did you remember?" (BOOM-89, 2026-12-30):** the owner's first look at production found the home screen walking a daily checklist step by step. On the home screen a checklist is now one question with a one-tap answer, and an earlier day's list does not come back. On `dev` only; production needs its own approval. No loop was changed. **Open, the owner's to decide:** whether an unanswered list closes itself at the end of its day, and whether the same change reaches the board, the loop's page, the widget and the watch.
+
 **Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence.
 
 ## New direction: one front door (2026-12-27)
@@ -25,6 +31,12 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 **Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
 
 **Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
+
+## Production release v2.72.0 (2026-12-30)
+
+The owner said "Run it to prod" to release #1123. It ships the new home screen (BOOM-82, BOOM-83), the new look on every surface (BOOM-84), desktop opening on the home screen with the phone's names and the older theme behind a switch (BOOM-85), one header per screen in Settings, Lists and Quokka (BOOM-86) and a cleared dependency advisory (BOOM-87). Interface only: no server, database or iOS change. It built, deployed and verified on the first run (run 52664850921); relink #1124 keeps `dev..main` at 0.
+
+**Not yet checked on a phone:** the home screen and the new look against the owner's real data. BOOM-82 to BOOM-86 stay open for his read on them.
 
 ## Production release v2.71.0 (2026-12-27)
 

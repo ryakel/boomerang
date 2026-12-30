@@ -68,6 +68,7 @@ import { useGCalSync } from './hooks/useGCalSync'
 import { useKeyboardShortcuts } from './hooks/useKeyboardShortcuts'
 import { inferSize, trelloUpdateCard, serverSkipAdvanceTask, gmailApprove, gmailDismiss, mergeTasks as apiMergeTasks, addTombstones, remoteLinksOf } from './api'
 import { loadLabels, loadSettings, saveSettings, saveLabels, sortTasks, computeDailyStats, logActivity, localYMD, uuid, LABEL_COLORS, isCrisisTask } from './store'
+import { planCompleteMany } from './completeMany'
 import { canCreditYesterday, creditYesterday, completeAsYesterday } from './creditYesterday'
 import { TERMINAL_STATUSES } from './loopSpawnStatus'
 import { localDateTimeValue, nextHalfHour } from './dates'
@@ -819,6 +820,26 @@ export default function AppV2() {
       setToast({ ...task, completed_at: new Date().toISOString(), nextTask })
     }
   }, [tasks, routines, completeTask, completeRoutine, pushStatusToTrello])
+
+  // A checklist answered in one tap on the home screen ("Yes, all of it").
+  // Never loop handleComplete for this: see src/completeMany.js.
+  const handleCompleteMany = useCallback((ids) => {
+    const plan = planCompleteMany(ids, tasks, routines)
+    for (const id of plan.taskIds) completeTask(id)
+    for (const rid of plan.routineIds) completeRoutine(rid)
+    for (const t of plan.trello) pushStatusToTrello(t, 'done')
+    return plan
+  }, [tasks, routines, completeTask, completeRoutine, pushStatusToTrello])
+
+  // Undo for that tap: put back exactly what it finished, and take off the
+  // day's credit if it wrote one. It takes the plan the tap returned, so
+  // nothing the tap did not touch is reopened.
+  const handleUndoMany = useCallback((plan) => {
+    if (!plan) return
+    for (const id of plan.taskIds) uncompleteTask(id)
+    for (const rid of plan.routineIds) uncompleteRoutine(rid, localYMD())
+    for (const t of plan.trello) pushStatusToTrello(t, 'not_started')
+  }, [uncompleteTask, uncompleteRoutine, pushStatusToTrello])
 
   const handleEdit = useCallback((task) => setEditTarget(task), [])
 
@@ -1723,6 +1744,8 @@ export default function AppV2() {
           onCycleImpact={handleCycleImpact}
           onRefresh={refetchFromServer}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
+          onCompleteMany={handleCompleteMany}
+          onUndoMany={handleUndoMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }
@@ -1793,6 +1816,8 @@ export default function AppV2() {
           dailyStats={dailyStats}
           onCycleImpact={handleCycleImpact}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
+          onCompleteMany={handleCompleteMany}
+          onUndoMany={handleUndoMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }

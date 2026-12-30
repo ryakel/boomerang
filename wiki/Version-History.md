@@ -6,6 +6,26 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- fix(home): a list answered in one tap can be undone [S]
+  - BOOM-89. "Yes, all of it" finishes a whole checklist in one tap, and a right swipe does the same, with nothing to take it back: a single item's Done has an Undo, the whole list had none. Found while answering the owner's question about what the button does.
+  - Under the deck: "<list>: all done · Undo". Undo reverses exactly what that tap did, from the plan the tap returned: the same items reopen, the day's credit comes off if the tap wrote it, and the question is in front again. The line goes when another card is acted on, and at the end of the day.
+  - Checked: 831 tests; the home browser suite now answers a list, undoes it and answers it again. In the built app against a local sample server, a swipe took a list from 2 of 5 done to 5 of 5 with one credit, and Undo put it back to 2 of 5 with none.
+
+- chore(deps): move minimatch past a new moderate advisory [XS]
+  - BOOM-90. The audit before the BOOM-89 pull request reported GHSA-p9q2-3w37-w9wr on minimatch 11.0.0 to 11.0.24. It reaches the repo only through the linter and the build's file globbing, never the app or the server.
+  - `npm audit fix`: lock file only, minimatch 11.0.13 to 11.0.31 with brace-expansion and its glob helper. Audit reports nothing; lint, tests and the build run.
+
+- feat(home): a checklist asks "did you remember?" instead of walking through steps [M]
+  - BOOM-89. The owner sent a photo of the home screen in production showing a daily checklist as a card reading "2 left of 5" with "Open the list", and said: "I thought we weren't keeping step by step task flows and instead doing something more aligned with a list of 'did you remember'". The direction recorded on 2026-12-27 agrees with him; what happens to the existing daily checklists was left undecided, and the new home screen drew them the old way.
+  - On the home screen a checklist's card is now tagged **Did you remember?**, lists what is still open in the order the loop lists it, and has no count of what is left. **Yes, all of it** answers the whole list in one tap; a single item can still be ticked on its own. Five or more open items sit in two columns so all of it is in view before it is answered.
+  - A list is asked about on its own day and not again: an earlier day's list is not a card, not a tile and not in Everything, and the "Last night" catch-up tile and sheet are gone from this screen. A list from earlier today that went unanswered is one quiet tile.
+  - One tap must not loop the one-item handler: that handler decides "was this the last item of the cycle?" from the task list of the current render, so every item would see its siblings still open and the day would never be credited. `src/completeMany.js` (pure) plans the whole tap; `handleCompleteMany` in `AppV2.jsx` runs it.
+  - Not changed: no loop, checklist, schedule or alarm. The loop's own page, the board, the older Today screen, the widget and the watch behave as before. Items never answered are still open tasks underneath; closing those on their own is a change to how loops work and waits for the owner.
+  - Checked: 831 tests (8 new: the question card, an unanswered list from earlier today, yesterday's list staying away, list order, and four on the one-tap plan); the home browser suite (5) now answers a list in one tap, and the board suite (3); lint clean. In the built app against a local sample server: phone light and dark, a 375 by 667 phone, desktop; one item ticked then the rest answered in one tap finished 5 of 5 and credited that day once; yesterday's copy of a list was absent from the cards, the tiles and Everything. Not checked on an iPhone or against the owner's data.
+
+- docs(wiki): record the v2.72.0 production release [XS]
+  - BOOM-88. Release #1123 is live and verified on v2.72.0; relink #1124 keeps `dev..main` at 0. BOOM-82 to BOOM-86 stay open for the owner's read on a phone.
+
 - chore(deps): move tar past a new moderate advisory [XS]
   - BOOM-87. The audit before the BOOM-86 pull request reported GHSA-4fq2-59rh-c7cw on tar 8.0.0 to 8.1.8. tar reaches the repo only through the Capacitor command-line tool, never the app or the server.
   - `npm audit fix`: lock file only, tar 8.1.8 to 8.2.3. Audit reports nothing; `npx cap --version` still runs; tests pass.

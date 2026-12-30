@@ -51,6 +51,14 @@ export function playOf(project, step, tasks = []) {
   return { steps, index: step ? done.length + 1 : null, total: steps.length }
 }
 
+// A checklist reads in the order its loop lists it, whatever order the tasks
+// arrived in.
+const inOrder = (c) => {
+  const at = new Map((c.routine.members || []).map((m, i) => [m.title, i]))
+  const place = (t) => at.get(t.title) ?? Number.MAX_SAFE_INTEGER
+  return { ...c, open: [...c.open].sort((a, b) => place(a) - place(b)) }
+}
+
 const sourceOf = (t) => (t.gmail_message_id ? 'email' : t.notion_page_id ? 'notion' : 'import')
 
 export function buildNow({ board, today, tasks = [], thrown = new Set() } = {}) {
@@ -60,7 +68,7 @@ export function buildNow({ board, today, tasks = [], thrown = new Set() } = {}) 
   for (const r of board.yours) {
     if (r.kind === 'task') cards.push({ id: r.id, lane: 'yours', kind: 'task', task: r.task, reason: r.reason, minutes: SIZE_MINUTES[r.task.size] ?? null })
     else if (r.kind === 'loop') cards.push({ id: r.id, lane: 'yours', kind: 'loop', task: r.task, routine: r.routine, overdueDays: r.overdueDays })
-    else if (r.kind === 'checklist') cards.push({ id: r.id, lane: 'yours', kind: 'checklist', checklist: r.checklist })
+    else if (r.kind === 'checklist') cards.push({ id: r.id, lane: 'yours', kind: 'checklist', checklist: inOrder(r.checklist) })
     else cards.push({ id: r.id, lane: 'yours', kind: 'project', project: r.project, step: r.step, stepAbove: r.stepAbove, play: playOf(r.project, r.step, tasks) })
   }
   for (const r of [...board.ready, ...board.readyRest]) cards.push({ id: r.id, lane: 'review', kind: 'proposal', task: r.task, source: sourceOf(r.task) })
@@ -84,8 +92,15 @@ export function buildNow({ board, today, tasks = [], thrown = new Set() } = {}) 
   const groups = [board.coming, board.tomorrow, board.upcoming].filter(g => g && g.items.length > 0)
   const dated = groups.flatMap(g => g.items)
   if (dated.length > 0) rail.push({ kind: 'week', count: dated.length, first: dated[0] })
-  for (const c of board.quiet.checklists) rail.push({ kind: 'checklist', id: `${c.routine.id}|${c.due}`, checklist: c })
-  if (board.quiet.lastNight.length > 0) rail.push({ kind: 'lastNight', count: board.quiet.lastNight.length })
+  // A checklist is asked about on its own day and not again (BOOM-89). One
+  // from earlier today that went unanswered is a quiet tile; one from an
+  // earlier day is not on this screen at all, and neither is the "Last night"
+  // catch-up. The owner: walking in and ticking off yesterday every morning
+  // is the thing to stop. Nothing is closed or changed underneath; the board
+  // and the loop's own page still show them.
+  for (const c of board.quiet.checklists) {
+    if (c.due === today.todayKey) rail.push({ kind: 'checklist', id: `${c.routine.id}|${c.due}`, checklist: inOrder(c) })
+  }
   if (board.quiet.packages > 0) rail.push({ kind: 'packages', count: board.quiet.packages })
   if (board.yoursOverflow > 0) rail.push({ kind: 'overflow', count: board.yoursOverflow })
   if (thrownCards.length > 0) rail.push({ kind: 'thrown', count: thrownCards.length })
