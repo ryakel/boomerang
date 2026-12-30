@@ -792,13 +792,14 @@ Connects to Gmail via OAuth and uses AI to automatically extract tasks and packa
 | `POST /api/gmail/dismiss/:id` | Dismiss (delete) a pending Gmail-imported item |
 
 **Scanning Logic** (`gmailSync.js`):
+0. **Shipping notices first (BOOM-94).** `scanShipmentNotices()` searches the tabs the main scan skips (`shipmentNoticeQuery`: Updates, Promotions, Forums, Social, narrowed by shipping words) and looks only for tracking numbers: no AI, no tasks. It is its own function called ahead of the main scan, so the main scan's early returns cannot switch it off. A retailer's "your order shipped" lands in Updates, which is why its tracking number was never seen before.
 1. Queries inbox (excluding promotions/social/updates/forums) for recent emails
 2. Filters out already-processed messages via `gmail_processed` table
 3. Fetches full message content, extracts plain text (HTML stripped)
 4. **Phase 0 — obvious-junk pre-filter (free, no AI).** `isObviousJunk(subject, from)` short-circuits MFA / OTP / verification-code / sign-in-attempt / password-reset / "verify your email" / suspicious-activity / auto-reply / bounce subjects, plus common transactional sender shapes (`noreply@accounts.*`, `security-alerts@*`, `verify@*`). Match → mark `skipped` immediately. Saves AI tokens AND avoids the digit-regex misfiring on auth codes.
-5. **Phase 1 — tracking-number regex extraction (free, instant)** on survivors. Hits become pending packages.
+5. **Phase 1 — tracking-number extraction (free, instant)** on survivors (`server/trackingNumbers.js`, pure). Each hit carries `sure`: the email reads like a shipping notice AND the number passes its carrier's check digit (USPS, UPS, international post), has Amazon's prefix, or has its carrier named within 80 characters before it (FedEx, DHL, whose numbers are bare digits). A sure number is added outright (`gmail_pending: 0`); an unsure one waits in review. A later email naming a package already tracked is skipped; it used to send an accepted package back to review.
 6. **Phase 2 — AI classifier** on the rest. Batched 10 at a time to Claude with a strict "default to skip" prompt: explicit ALWAYS-SKIP list (verification codes, password resets, sign-in alerts, receipts, marketing, social notifications, etc.) and a short ONLY-CREATE list (appointments with dates, bills due, documents to sign, returns, RSVPs, real human asks, government deadlines, medical follow-ups). Temperature pinned to 0 for deterministic, conservative output. Every result includes a required `reason` field — logged on every `[Gmail]` line so the user has visibility into classifications when tuning.
-7. Creates tasks/packages with `gmail_pending: 1` flag for user review.
+7. Creates tasks, and packages the AI found or the rules were unsure of, with `gmail_pending: 1` for review.
 8. Broadcasts SSE update so all clients see new items immediately.
 
 **Pending Review Flow:**
