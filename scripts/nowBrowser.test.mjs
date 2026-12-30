@@ -26,6 +26,7 @@ const html = `<html data-ui="v2" data-theme="kept-light"><head><link rel="icon" 
     return h(KeptShell, {
       tasks, routines: window.__routines, packages: window.__packages,
       onCompleteTask: t => update(t.id, { status: 'done', completed_at: new Date().toISOString() }),
+      onCompleteMany: ids => ids.forEach(id => update(id, { status: 'done', completed_at: new Date().toISOString() })),
       onOpenTask: t => window.__opened.push(t.id),
       onEditLoop: r => window.__opened.push(r.id),
       onGmailKeep: t => update(t.id, { gmail_pending: false }),
@@ -56,6 +57,7 @@ const seed = () => {
     { ...base, id: 's2', title: 'Mask the trim', parent_id: 'p1', child_visibility: 'active' },
     { ...base, id: 'o1', title: 'Return the library books', due_date: '2026-11-19' },
     { ...base, id: 'm1', title: 'Take the bins out', routine_id: 'rm', due_date: '2026-11-27', created_at: '2026-11-27T13:00:00Z' },
+    { ...base, id: 'm3', title: 'Water the plants', routine_id: 'rm', due_date: '2026-11-27', created_at: '2026-11-27T13:00:00Z' },
     { ...base, id: 'm2', title: 'Feed the cat', routine_id: 'rm', due_date: '2026-11-27', created_at: '2026-11-27T13:00:00Z', status: 'done', completed_at: ago(0.1) },
   ]
 }
@@ -152,10 +154,19 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
     await frontIs(page, 'Morning')
     await becomes(page, 'd2', 'done')
 
-    // A checklist is ticked in place, and leaves when its last item is done.
-    assert.match(await front(page).innerText(), /1 left of 2/)
-    assert.doesNotMatch(await front(page).innerText(), /Feed the cat/)
-    await front(page).getByRole('button', { name: 'Catch it: Take the bins out' }).click()
+    // A checklist is a question, not a run of steps (BOOM-89): what is still
+    // open, by name, with no count of how many are left. One item can be
+    // ticked on its own, and one tap answers the rest.
+    const asked = await front(page).innerText()
+    assert.match(asked, /Did you remember\?/)
+    assert.match(asked, /Take the bins out/)
+    assert.match(asked, /Water the plants/)
+    assert.doesNotMatch(asked, /left of/)
+    assert.doesNotMatch(asked, /Open the list/)
+    assert.doesNotMatch(asked, /Feed the cat/)
+    await front(page).getByRole('button', { name: 'Yes, all of it' }).click()
+    await becomes(page, 'm1', 'done')
+    await becomes(page, 'm3', 'done')
     await frontIs(page, 'Buy paint and tape')
 
     // A project shows its ready step inside the whole plan.

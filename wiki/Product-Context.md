@@ -61,6 +61,8 @@ gets smaller, never louder. Private notes stay walled off from all of this.
 **Open.** What the assistant costs to run in the background; a cap and quiet
 hours for its messages; the exact line on what it may do unasked. The owner's
 daily checklists stay as they are in production until he says otherwise.
+The home screen now asks about one as a single "did you remember?" question
+(BOOM-89); the checklists themselves are unchanged.
 
 ## Purpose and success
 

@@ -6,6 +6,14 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- feat(home): a checklist asks "did you remember?" instead of walking through steps [M]
+  - BOOM-89. The owner sent a photo of the home screen in production showing a daily checklist as a card reading "2 left of 5" with "Open the list", and said: "I thought we weren't keeping step by step task flows and instead doing something more aligned with a list of 'did you remember'". The direction recorded on 2026-12-27 agrees with him; what happens to the existing daily checklists was left undecided, and the new home screen drew them the old way.
+  - On the home screen a checklist's card is now tagged **Did you remember?**, lists what is still open in the order the loop lists it, and has no count of what is left. **Yes, all of it** answers the whole list in one tap; a single item can still be ticked on its own. Five or more open items sit in two columns so all of it is in view before it is answered.
+  - A list is asked about on its own day and not again: an earlier day's list is not a card, not a tile and not in Everything, and the "Last night" catch-up tile and sheet are gone from this screen. A list from earlier today that went unanswered is one quiet tile.
+  - One tap must not loop the one-item handler: that handler decides "was this the last item of the cycle?" from the task list of the current render, so every item would see its siblings still open and the day would never be credited. `src/completeMany.js` (pure) plans the whole tap; `handleCompleteMany` in `AppV2.jsx` runs it.
+  - Not changed: no loop, checklist, schedule or alarm. The loop's own page, the board, the older Today screen, the widget and the watch behave as before. Items never answered are still open tasks underneath; closing those on their own is a change to how loops work and waits for the owner.
+  - Checked: 831 tests (8 new: the question card, an unanswered list from earlier today, yesterday's list staying away, list order, and four on the one-tap plan); the home browser suite (5) now answers a list in one tap, and the board suite (3); lint clean. In the built app against a local sample server: phone light and dark, a 375 by 667 phone, desktop; one item ticked then the rest answered in one tap finished 5 of 5 and credited that day once; yesterday's copy of a list was absent from the cards, the tiles and Everything. Not checked on an iPhone or against the owner's data.
+
 - docs(wiki): record the v2.72.0 production release [XS]
   - BOOM-88. Release #1123 is live and verified on v2.72.0; relink #1124 keeps `dev..main` at 0. BOOM-82 to BOOM-86 stay open for the owner's read on a phone.
 
