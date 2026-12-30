@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- docs(wiki): record the v2.73.1 production release [XS]
+  - BOOM-93. Release #1132 is live and verified on v2.73.1; relink #1133 keeps `dev..main` at 0. It carries the BOOM-92 fix for taps that came back undone. The Dev deploy of the same change failed twice at its delivery step (a connection timeout to the dev release endpoint), so the Dev app did not get it from that run; production's delivery passed. BOOM-92 stays open for the owner's read on a phone.
+
 - fix(sync): a tap survives a server copy that arrives right behind it [M]
   - BOOM-92. The owner, on production: he answered a checklist, the card left, and then it came back without him touching anything. Reproduced in the built app three ways, all of them a server copy being applied over a change this device had not sent:
     - **The instant after the tap.** The rule "never apply a server list while anything is unsent" could only see a change the app had already noticed, and it notices in an effect, after the render. A copy landing between the tap and that effect was applied, the tap was wiped and nothing was ever sent. Opening the app starts a read; tapping straight away is how to hit it. A list answered in one tap sat at 1 of 4 on the server and its card was back five seconds later.
