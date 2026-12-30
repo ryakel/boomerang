@@ -3,6 +3,7 @@ import { loadRoutines, saveRoutines, createRoutine, isRoutineDue, getNextDueDate
 import { suggestRoutineDueDate } from '../api'
 import { stampLoopDay, unstampLoopDay } from '../kept/cycles'
 import { sameJson } from '../utils/sameJson'
+import { keepUnsent } from '../syncOrder'
 import { TERMINAL_STATUSES, acceptsDeferral } from '../loopSpawnStatus'
 
 // Compute an ISO snooze instant for a due-day ('YYYY-MM-DD') + trigger time
@@ -424,7 +425,7 @@ export function useRoutines() {
     }))
   }, [])
 
-  const hydrateRoutines = useCallback((data) => {
+  const hydrateRoutines = useCallback((data, base) => {
     if (!Array.isArray(data)) return
     // Self-heal exact-duplicate completed_history stamps (artifacts of the
     // re-stamp bug that inflated lifetime counts). Identical timestamps are
@@ -440,7 +441,12 @@ export function useRoutines() {
     // `routines`), and that effect runs `spawnDueTasks` — so every SSE echo
     // from another device used to re-enter the one code path in the app that
     // manufactures tasks. Nothing about a no-op hydrate should cost that.
-    setRoutines(prev => (sameJson(prev, healed) ? prev : healed))
+    // A loop changed here and not sent yet survives the server's copy, the
+    // same way a task does (keepUnsent, BOOM-92).
+    setRoutines(prev => {
+      const { list } = keepUnsent(base, prev, healed)
+      return sameJson(prev, list) ? prev : list
+    })
   }, [])
 
   return {

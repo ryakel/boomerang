@@ -4,7 +4,7 @@ import { saveTasks, saveRoutines, saveSettings, saveLabels, loadSettings, uuid, 
 import { serverCreateTask, serverUpdateTask, serverDeleteTask,
   serverCreateRoutine, serverUpdateRoutine, serverDeleteRoutine, setDataVersion } from '../api'
 import { isNativeShell } from '../apiConfig'
-import { prepareQueue, compactQueue, isTerminalFailure, QUEUE_MAX } from '../mutationQueue'
+import { prepareQueue, compactQueue, isTerminalFailure, QUEUE_MAX, overlayParked, replayDelayMs, dropSuperseded } from '../mutationQueue'
 import { runPushOps, holdBaseline, keyId } from '../pushOps'
 import { createPushLine, readWhenSent } from '../syncOrder'
 
@@ -173,9 +173,26 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     setQueueLength(next.length)
   }, [])
 
+  // A parked write is tried again on its own (BOOM-92). It used to wait for
+  // the connection to drop and return, so one failed request on a healthy
+  // line stayed parked while the next server copy undid it on screen.
+  const replayTimer = useRef(null)
+  const replayTries = useRef(0)
+  const replayNowRef = useRef(null)
+  const scheduleReplay = useCallback(() => {
+    if (replayTimer.current) return
+    replayTimer.current = setTimeout(() => {
+      replayTimer.current = null
+      replayTries.current++
+      replayNowRef.current?.()
+    }, replayDelayMs(replayTries.current))
+  }, [])
+  useEffect(() => () => { if (replayTimer.current) clearTimeout(replayTimer.current) }, [])
+
   const enqueue = useCallback((ops) => {
     setQueueLength(enqueueMutations(ops))
-  }, [])
+    scheduleReplay()
+  }, [scheduleReplay])
 
   // Operator escape hatch for a queue that is stuck or simply unwanted. Wired
   // to the pending-sync banner in the activity log — from inside the app a
@@ -335,6 +352,12 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
         prevTasks.current = holdBaseline(prev, currentTasks, heldTasks)
         prevRoutines.current = holdBaseline(prevR, currentRoutines, heldRoutines)
 
+        // A parked copy of a record is spent once a newer write for it lands.
+        if (r.applied.length) {
+          const parked = loadQueue()
+          const left = dropSuperseded(parked, r.applied)
+          if (left !== parked) commitQueue(left)
+        }
         if (r.queued.length) enqueue(r.queued)
 
         if (r.lastError) {
@@ -374,7 +397,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
         savedTimer.current = setTimeout(() => setSyncStatus(null), 2000)
         flushLogs()
       })
-  }, [clientId, pushBulkState, enqueue, noteVersion])
+  }, [clientId, pushBulkState, enqueue, noteVersion, commitQueue])
 
   const pushNow = useCallback(() => pushLine.current.run(
     () => pushChanges(latestState.current.tasks, latestState.current.routines),
@@ -393,7 +416,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
   // persisted after every step. The queue can only shrink.
   const replayQueue = useCallback(async () => {
     const raw = loadQueue()
-    if (raw.length === 0) return
+    if (raw.length === 0) { replayTries.current = 0; return }
 
     const { ops, expired, folded, overflowed } = prepareQueue(raw)
     if (expired || folded || overflowed) {
@@ -479,14 +502,21 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     if (heldBy) {
       remoteLog(`replay: held at ${remaining.length} op(s) — ${heldBy.message}`)
       setSyncStatus('offline')
+      scheduleReplay()
     } else {
+      replayTries.current = 0
       remoteLog(`replay: done, ${replayed} replayed, ${dropped} dropped`)
       setSyncStatus('saved')
       if (savedTimer.current) clearTimeout(savedTimer.current)
       savedTimer.current = setTimeout(() => setSyncStatus(null), 2000)
     }
     flushLogs()
-  }, [clientId, commitQueue, noteVersion])
+  }, [clientId, commitQueue, noteVersion, scheduleReplay])
+
+  // Replays take their turn on the same line as pushes: one writer at a time,
+  // and a server copy is never applied while one is still going out.
+  const replayNow = useCallback(() => pushLine.current.run(() => replayQueue()), [replayQueue])
+  useEffect(() => { replayNowRef.current = replayNow }, [replayNow])
 
   // Fetch server data and hydrate local state
   const runHydrate = useCallback((reason) => {
@@ -498,7 +528,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     // back" bug. We push first, then fetch the merged result.
     // The same holds for a change made WHILE the read is in flight, and for a
     // push still going out: readWhenSent goes round again rather than apply.
-    const send = () => {
+    const flush = () => {
       if (debounceTimer.current) {
         clearTimeout(debounceTimer.current)
         debounceTimer.current = null
@@ -509,6 +539,13 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
       }
       return pushLine.current.settled()
     }
+    // Parked writes go out before the read, so the copy that comes back
+    // already holds them (BOOM-92).
+    const send = () => Promise.resolve(flush()).then(() => {
+      if (loadQueue().length === 0) return
+      remoteLog(`${reason}: sending parked changes before hydrate`)
+      return replayNow()
+    })
     const read = () => {
       remoteLog(`${reason}: fetching /api/data`)
       return fetch('/api/data').then(res => {
@@ -539,8 +576,22 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
           }
           noteVersion(incoming)
           remoteLog(`${reason}: got v${serverVersion.current}, tasks=${taskSummary(data.tasks)}`)
+          // Anything STILL parked goes back on top of the server's copy, for
+          // the screen and the baseline alike: the queue is the record of that
+          // change, and the copy without it would undo it in front of the user.
+          const parked = prepareQueue(loadQueue()).ops
+          if (parked.length > 0) {
+            const over = overlayParked(data.tasks || [], data.routines || [], parked)
+            if (over.laid > 0) {
+              remoteLog(`${reason}: kept ${over.laid} parked change(s) on top of the server's copy`)
+              data = { ...data, tasks: over.tasks, routines: over.routines }
+            }
+            scheduleReplay()
+          }
           skipPushUntil.current = Date.now() + 2000
-          onHydrate(data)
+          // The baseline goes with it: a record that differs from the baseline
+          // on this device is a change not sent yet, and stays (keepUnsent).
+          onHydrate(data, { tasks: prevTasks.current, routines: prevRoutines.current })
           // The Today widget may now write: this is the server's data (BOOM-61).
           noteServerFresh()
           if (data.tasks) saveTasks(data.tasks)
@@ -580,7 +631,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     }).catch(err => {
       remoteLog(`${reason}: fetch failed: ${err.message}`)
     })
-  }, [onHydrate, pushBulkState, pushNow, noteVersion])
+  }, [onHydrate, pushBulkState, pushNow, noteVersion, replayNow, scheduleReplay])
 
   // Public entry point — serializes runHydrate (see inFlight above). A hydrate
   // requested while one is running does NOT start a second fetch; it reserves
@@ -639,7 +690,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
           }
 
           fetchAndHydrate('initial').then(() => {
-            return replayQueue()
+            return replayNow()
           }).catch(err => {
             remoteLog(`replay: aborted unexpectedly: ${err.message}`)
           }).finally(() => {
@@ -675,7 +726,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
       if (es) es.close()
       if (reconnectTimer) clearTimeout(reconnectTimer)
     }
-  }, [clientId, fetchAndHydrate, fireVersionMismatch, replayQueue, noteVersion])
+  }, [clientId, fetchAndHydrate, fireVersionMismatch, replayNow, noteVersion])
 
   // Re-sync when app becomes visible
   useEffect(() => {
@@ -694,7 +745,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     const handleOnline = () => {
       remoteLog('network: back online, replaying queue')
       setSyncStatus(null)
-      replayQueue().catch(err => remoteLog(`replay: aborted unexpectedly: ${err.message}`))
+      replayNow().catch(err => remoteLog(`replay: aborted unexpectedly: ${err.message}`))
     }
     const handleOffline = () => {
       remoteLog('network: went offline')
@@ -708,7 +759,7 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
       window.removeEventListener('online', handleOnline)
       window.removeEventListener('offline', handleOffline)
     }
-  }, [replayQueue])
+  }, [replayNow])
 
   // Debounced per-record push whenever tasks or routines change
   useEffect(() => {
