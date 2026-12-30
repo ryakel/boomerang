@@ -200,3 +200,75 @@ export function prepareQueue(ops, { now = Date.now(), ttlMs = QUEUE_TTL_MS, max 
     overflowed: compacted.length - capped.length,
   }
 }
+
+/**
+ * A server copy with this device's parked writes laid back on top (BOOM-92).
+ *
+ * A write that failed in transit is parked here, and the push baseline has
+ * already advanced for it: the queue is the record of that pending change.
+ * Applying a fresh server copy as it stands would therefore undo the change on
+ * screen while the write is still owed: "I said yes and it came back". So
+ * whatever is still parked when a copy arrives goes back on top of it, and the
+ * caller uses the result for the screen AND the baseline.
+ *
+ * `ops` must already be prepared (expired dropped, folded to one per record).
+ * Create and update both carry the whole record. An update for a record the
+ * server no longer has is skipped: it was deleted elsewhere, and the replay
+ * will be refused and dropped. Returns the SAME list when nothing applies, so
+ * an untouched hydrate keeps its reference.
+ */
+export function overlayParked(tasks, routines, ops) {
+  const lay = (list, scope) => {
+    const mine = (Array.isArray(ops) ? ops : []).filter(op => opKind(op)?.scope === scope)
+    if (mine.length === 0) return { list, laid: 0 }
+    let out = list
+    let laid = 0
+    for (const op of mine) {
+      const { verb } = opKind(op)
+      const id = verb === 'create' ? op?.data?.id : op?.id
+      if (!id) continue
+      const at = out.findIndex(r => r.id === id)
+      if (verb === 'delete') {
+        if (at === -1) continue
+        out = out.filter(r => r.id !== id)
+      } else if (at !== -1) {
+        if (!op.data) continue
+        out = out.map(r => (r.id === id ? op.data : r))
+      } else if (verb === 'create' && op.data) {
+        out = [...out, op.data]
+      } else {
+        continue
+      }
+      laid++
+    }
+    return { list: out, laid }
+  }
+  const t = lay(Array.isArray(tasks) ? tasks : [], 'task')
+  const r = lay(Array.isArray(routines) ? routines : [], 'routine')
+  return { tasks: t.list, routines: r.list, laid: t.laid + r.laid }
+}
+
+/**
+ * How long to wait before trying parked writes again. A parked write used to
+ * wait for the connection to drop and come back; one failed request on a
+ * healthy connection stayed parked until then. Quick at first, because that
+ * is the common case, then slower so a real outage is not hammered.
+ */
+export const REPLAY_DELAYS_MS = [3000, 10000, 30000, 60000]
+export function replayDelayMs(tries) {
+  const n = Number.isFinite(tries) && tries > 0 ? Math.floor(tries) : 0
+  return REPLAY_DELAYS_MS[Math.min(n, REPLAY_DELAYS_MS.length - 1)]
+}
+
+/**
+ * A parked write is spent once a NEWER write for the same record has landed.
+ * Left in place, the retry would put the older copy back over it. `keys` are
+ * the `"<scope>:<id>"` keys the push reported as landed.
+ */
+export function dropSuperseded(ops, keys) {
+  const list = Array.isArray(ops) ? ops : []
+  const landed = new Set(keys || [])
+  if (landed.size === 0) return list
+  const next = list.filter(op => !landed.has(opRecordKey(op)))
+  return next.length === list.length ? list : next
+}
