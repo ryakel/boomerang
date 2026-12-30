@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- docs(wiki): record the v2.74.0 production release [XS]
+  - BOOM-95. Release #1136 is live and verified on v2.74.0; relink #1137 keeps `dev..main` at 0. It carries BOOM-94: shipping emails become packages without asking. Whether the owner's example email was picked up is not verified from here; BOOM-94 stays open for that.
+
 - feat(packages): a shipping email's tracking number is added without asking [M]
   - BOOM-94. The owner pointed at a retailer's shipping email from that morning: it "has a tracking number. Pull it in and add it". Boomerang never saw it. The email scan reads only the primary inbox tab, and Gmail files shipping notices under Updates. And when the scan did find a number, the package waited in review for a Keep tap.
   - Shipping notices now get their own pass over the tabs the main scan skips, looking only for tracking numbers: no AI and no tasks. It runs ahead of the main scan, so "nothing new in the primary tab" cannot switch it off.
