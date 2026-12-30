@@ -79,7 +79,7 @@ function describe(c, go) {
       tag: 'Did you remember?', stamp: 'All done',
       title: c.checklist.routine.title, chips: [c.checklist.note],
       ticks: c.checklist.open, left: notNow,
-      right: { label: 'Yes, all of it', run: () => go.finish(c, () => go.completeAll(c.checklist.open)) },
+      right: { label: 'Yes, all of it', run: () => go.finish(c, () => go.completeAll(c)) },
       open: () => go.openLoop(c.checklist.routine),
     }
     case 'project': return {
@@ -237,7 +237,7 @@ function Card({ card, pos, leaving, go }) {
 
 export default function NowHome({
   tasks = [], routines = [], labels = [], weatherByDate = null, packages = [],
-  onCompleteTask, onCompleteMany, onOpenTask, onEditLoop, onGmailKeep, onGmailDismiss, onUpdateTask,
+  onCompleteTask, onCompleteMany, onUndoMany, onOpenTask, onEditLoop, onGmailKeep, onGmailDismiss, onUpdateTask,
   pinnedNotes = [], onOpenNotes, onShowTasks, onOpenPackages, onOpenQuokka, onOpenNotifications,
   onShowBoard, onMood, syncStatus = 'synced', queueLength = 0, unread = 0,
 }) {
@@ -263,6 +263,7 @@ export default function NowHome({
   const [gone, setGone] = useState(() => new Set())   // acted on; hidden until the list catches up
   const [leaving, setLeaving] = useState({})    // id → how, while a card flies off
   const [undo, setUndo] = useState(null)        // the last card set aside
+  const [answered, setAnswered] = useState(null) // the last list answered in one tap
 
   const events = useMemo(() => (rawEvents ? normalizeEvents(rawEvents, tasks) : null), [rawEvents, tasks])
   // The same call the board, Today and Tasks make, so all of them agree on
@@ -332,7 +333,12 @@ export default function NowHome({
     open: (t) => onOpenTask?.(t),
     openLoop: (r) => onEditLoop?.(r),
     complete: (t) => onCompleteTask?.(t),
-    completeAll: (list) => onCompleteMany?.(list.map(t => t.id)),
+    // One tap or one swipe finishes a whole list, so it can be taken back:
+    // the plan the tap returns is kept, and Undo reverses exactly that.
+    completeAll: (c) => {
+      const plan = onCompleteMany?.(c.checklist.open.map(t => t.id))
+      setAnswered(plan ? { key: cardKey(c), title: c.checklist.routine.title, plan, day: todayKey } : null)
+    },
     keep: (t) => onGmailKeep?.(t),
     dismiss: (t) => onGmailDismiss?.(t),
     notNext: (id, key) => dismissNotNow(id, key),
@@ -342,11 +348,17 @@ export default function NowHome({
       setGone(s => new Set(s).add(key))
       setTimeout(() => setGone(s => { const n = new Set(s); n.delete(key); return n }), 5000)
       setUndo(null)
+      setAnswered(null)
       act()
     }),
     // Not now: the card is set aside on this phone until tomorrow. The task is
     // never touched; it stays due and stays in Everything.
-    throwIt: (c) => fly(c, 'thrown', () => { saveThrown(prev => recordThrown(prev, todayKey, c.id)); setUndo(c.id) }),
+    throwIt: (c) => fly(c, 'thrown', () => { saveThrown(prev => recordThrown(prev, todayKey, c.id)); setUndo(c.id); setAnswered(null) }),
+  }
+  const undoAnswer = () => {
+    onUndoMany?.(answered.plan)
+    setGone(s => { const n = new Set(s); n.delete(answered.key); return n })
+    setAnswered(null)
   }
   const bringBack = (id) => {
     saveThrown(prev => ({ date: todayKey, ids: id ? [...thrownToday(prev, todayKey)].filter(x => x !== id) : [] }))
@@ -470,6 +482,7 @@ export default function NowHome({
           <div className="bn-hint">
             <span>{deck.length > 1 ? `${deck.length - 1} behind this one` : deck.length === 1 ? 'Swipe right when it’s done, left for tomorrow' : ''}</span>
             {undo && thrown.has(undo) && <button onClick={() => bringBack(undo)}>Set aside until tomorrow · <b>Undo</b></button>}
+            {answered && answered.day === todayKey && <button onClick={undoAnswer}>{answered.title}: all done · <b>Undo</b></button>}
           </div>
 
           <div className="bn-shelf-h bn-l-quiet">

@@ -47,7 +47,7 @@ A thing is in the deck once.
 The owner, on seeing a daily checklist drawn as "2 left of 5" with "Open the list": "I thought we weren't keeping step by step task flows and instead doing something more aligned with a list of 'did you remember'" (BOOM-89, 2026-12-30). On this screen a checklist is now a question, not a run of steps.
 
 - The card is tagged **Did you remember?** and lists what is still open, in the order the loop lists it. Five or more sit in two columns so the whole list is in view.
-- **Yes, all of it** answers the list in one tap and the card leaves. One item can still be ticked on its own. **Open** goes to the loop.
+- **Yes, all of it** answers the list in one tap and the card leaves. A right swipe does the same, so it can be taken back: **Undo** under the deck reopens exactly the items that tap finished and takes the day's credit off again. One item can still be ticked on its own. **Open** goes to the loop.
 - **A list is asked about on its own day and not again.** Yesterday's list is not a card, not a tile and not in Everything, and this screen has no "Last night" catch-up. A list from earlier today that went unanswered is one quiet tile under *Moving without you*.
 - Nothing is closed underneath. Items that were never answered are still open tasks, and the loop's own page, the board and the older Today screen still show them. Whether an unanswered list should close itself at the end of its day is a change to how loops work, and is the owner's to decide.
 
