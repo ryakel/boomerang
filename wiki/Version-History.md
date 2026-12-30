@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- docs(wiki): record the v2.72.0 production release [XS]
+  - BOOM-88. Release #1123 is live and verified on v2.72.0; relink #1124 keeps `dev..main` at 0. BOOM-82 to BOOM-86 stay open for the owner's read on a phone.
+
 - chore(deps): move tar past a new moderate advisory [XS]
   - BOOM-87. The audit before the BOOM-86 pull request reported GHSA-4fq2-59rh-c7cw on tar 8.0.0 to 8.1.8. tar reaches the repo only through the Capacitor command-line tool, never the app or the server.
   - `npm audit fix`: lock file only, tar 8.1.8 to 8.2.3. Audit reports nothing; `npx cap --version` still runs; tests pass.
