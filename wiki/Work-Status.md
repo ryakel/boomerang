@@ -34,6 +34,8 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **A tap that came back (BOOM-92, 2026-12-30):** the owner answered a checklist in production and the card returned. Three ways a server copy could overwrite an unsent change were reproduced and closed (see Version History). In production since v2.73.1. Which of the three hit his phone is not proven.
 
+**Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. On `dev`; production needs his approval. Not verified against his mailbox.
+
 ## Production release v2.73.1 (2026-12-30)
 
 The owner said "Run it to prod" to release #1132, after being told what the fix covers and that the Dev deploy had failed at its delivery step. It ships one change: a tap is no longer overwritten by a server copy that arrives right behind it, and a write that failed in transit is retried on its own (BOOM-92). Interface only: no server, database or iOS change.

@@ -1,12 +1,10 @@
 // Gmail Sync — fetches emails, uses AI to extract tasks and tracking numbers
 import { getData, setData, isGmailProcessed, markGmailProcessed, upsertTask, upsertPackage, getAllPackages, bumpVersion } from './db.js'
 import { aiComplete } from './aiGateway.js'
-
-// Strip USPS 420+ZIP routing prefix — store only the clean tracking number
-function normalizeTrackingNumber(num) {
-  const match = num.match(/^420\d{5,9}(9[2345]\d{20,26})$/)
-  return match ? match[1] : num
-}
+import {
+  normalizeTrackingNumber, extractTrackingNumbers, guessPackageLabel,
+  shipmentNoticeQuery, shipmentNoticeVerdict,
+} from './trackingNumbers.js'
 
 const GMAIL_TOKENS_KEY = 'gmail_tokens'
 const GMAIL_BASE = 'https://www.googleapis.com/gmail/v1/users/me'
@@ -365,7 +363,9 @@ function createTaskFromGmail(item, messageId) {
   return id
 }
 
-function createPackageFromGmail(item, messageId) {
+// `pending` false adds the package outright: a tracking number we are sure of
+// is not a question (BOOM-94). An unsure one still waits in review.
+function createPackageFromGmail(item, messageId, { pending = true } = {}) {
   const now = new Date().toISOString()
   const id = `pkg-${Date.now()}-${Math.random().toString(36).slice(2, 8)}`
 
@@ -389,76 +389,60 @@ function createPackageFromGmail(item, messageId) {
     created_at: now,
     updated_at: now,
     gmail_message_id: messageId,
-    gmail_pending: 1,
+    gmail_pending: pending ? 1 : 0,
   }
 
   upsertPackage(pkg)
   return id
 }
 
-// --- Regex-based tracking number extraction (no AI needed) ---
+// --- Shipping notices in the tabs the main scan skips (BOOM-94) ---
+//
+// Gmail files "your order shipped" under Updates, and the main scan leaves
+// that tab out, so a retailer's tracking number was never seen. This pass
+// reads only those notices and looks only for tracking numbers: no AI, no
+// tasks. It is its own function, called ahead of the main scan, so the main
+// scan's early returns (nothing new in the primary tab) cannot switch it off.
+async function scanShipmentNotices(accessToken, daysBack) {
+  const list = await listMessages(accessToken, shipmentNoticeQuery(daysBack), 50)
+  const fresh = list.filter(m => !isGmailProcessed(m.id))
+  if (fresh.length === 0) return 0
 
-const TRACKING_PATTERNS = [
-  // USPS — with optional 420+ZIP prefix
-  { carrier: 'usps', regex: /\b(420\d{5,9})?(9[2345]\d{20,26})\b/g },
-  { carrier: 'usps', regex: /\b([A-Z]{2}\d{9}US)\b/g },
-  // UPS
-  { carrier: 'ups', regex: /\b(1Z[A-Z0-9]{16})\b/gi },
-  // FedEx — 12, 15, 20, or 22 digits (require shipping context to avoid false positives)
-  { carrier: 'fedex', regex: /\b(\d{12})\b/g, requiresContext: true },
-  { carrier: 'fedex', regex: /\b(\d{15})\b/g, requiresContext: true },
-  { carrier: 'fedex', regex: /\b(\d{20})\b/g },
-  { carrier: 'fedex', regex: /\b(\d{22})\b/g },
-  // Amazon
-  { carrier: 'amazon', regex: /\b(TBA\d{12,})\b/gi },
-  // DHL
-  { carrier: 'dhl', regex: /\b([A-Z]{3}\d{7,})\b/g, requiresContext: true },
-]
-
-const SHIPPING_KEYWORDS = /(?:shipped|tracking|shipment|on its way|on the way|out for delivery|in transit|carrier|delivered|track your|track package|order.*shipped)/i
-
-function extractTrackingNumbers(subject, body) {
-  const text = subject + ' ' + body
-  const hasShippingContext = SHIPPING_KEYWORDS.test(text)
-  const found = []
-  const seen = new Set()
-
-  for (const { carrier, regex, requiresContext } of TRACKING_PATTERNS) {
-    if (requiresContext && !hasShippingContext) continue
-    // Reset regex state
-    const re = new RegExp(regex.source, regex.flags)
-    let match
-    while ((match = re.exec(text)) !== null) {
-      // Use the last captured group (the actual tracking number)
-      const num = match[match.length - 1] || match[0]
-      const cleaned = normalizeTrackingNumber(num.trim())
-      if (!seen.has(cleaned)) {
-        seen.add(cleaned)
-        found.push({ tracking_number: cleaned, carrier })
+  const known = new Set(getAllPackages().map(p => p.tracking_number.toLowerCase()))
+  let created = 0
+  for (let i = 0; i < fresh.length; i += 10) {
+    const fetched = await Promise.all(fresh.slice(i, i + 10).map(m =>
+      getMessage(accessToken, m.id).catch(err => {
+        console.error(`[Gmail] Failed to fetch message ${m.id}:`, err.message)
+        return null
+      })))
+    for (const msg of fetched) {
+      if (!msg) continue
+      const email = extractEmailContent(msg)
+      let made = false
+      if (!isObviousJunk(email.subject, email.from).junk) {
+        const label = guessPackageLabel(email.subject, email.from)
+        for (const tn of extractTrackingNumbers(email.subject, email.body)) {
+          const key = tn.tracking_number.toLowerCase()
+          if (known.has(key)) continue
+          const verdict = shipmentNoticeVerdict(tn, email.subject)
+          if (verdict === 'ignore') continue
+          createPackageFromGmail(
+            { package: { tracking_number: tn.tracking_number, carrier: tn.carrier, label } },
+            email.messageId,
+            { pending: verdict !== 'add' },
+          )
+          known.add(key)
+          created++
+          made = true
+          console.log(`[Gmail] Shipping notice: ${verdict === 'add' ? 'added' : 'held for review'} a ${tn.carrier} package from "${label}"`)
+        }
       }
+      markGmailProcessed(email.messageId, email.threadId, email.subject, email.from, made ? 'package' : 'skipped', null)
     }
   }
-
-  return found
-}
-
-function guessPackageLabel(subject, from) {
-  // Try to extract a useful label from the subject/sender
-  const fromName = from.replace(/<[^>]+>/, '').replace(/"/g, '').trim()
-  // Remove common shipping prefixes from subject
-  const cleanSubject = subject
-    .replace(/^(re|fwd|fw):\s*/i, '')
-    .replace(/your (order|shipment|package)\s*(#?\w+\s*)?/i, '')
-    .replace(/has (shipped|been shipped)/i, '')
-    .replace(/is on (its|the) way/i, '')
-    .replace(/tracking (number|info|update)/i, '')
-    .replace(/shipment (from|notification|update|confirmation)/i, '')
-    .trim()
-
-  if (cleanSubject && cleanSubject.length > 3 && cleanSubject.length < 80) {
-    return cleanSubject
-  }
-  return fromName || 'Package'
+  if (created > 0 && broadcastFn) broadcastFn(bumpVersion(), null)
+  return created
 }
 
 // --- Main sync function ---
@@ -471,6 +455,15 @@ export async function syncGmail(daysBack = 7) {
 
   console.log(`[Gmail] Starting sync (last ${daysBack} days)...`)
 
+  // Shipping notices first, and on their own: a failure here must not stop
+  // the main scan, and the main scan's early returns must not stop this.
+  let shipmentPackages = 0
+  try {
+    shipmentPackages = await scanShipmentNotices(accessToken, daysBack)
+  } catch (err) {
+    console.error('[Gmail] Shipping notice scan failed:', err.message)
+  }
+
   try {
     // Build query: inbox only, recent, skip categories
     const query = `in:inbox newer_than:${daysBack}d -category:promotions -category:social -category:updates -category:forums`
@@ -478,14 +471,16 @@ export async function syncGmail(daysBack = 7) {
 
     if (messageList.length === 0) {
       console.log('[Gmail] No new messages found')
-      return { tasks: 0, packages: 0, skipped: 0, total: 0 }
+      if (shipmentPackages) setData('gmail_last_sync', new Date().toISOString())
+      return { tasks: 0, packages: shipmentPackages, skipped: 0, total: 0 }
     }
 
     // Filter out already-processed messages
     const unprocessed = messageList.filter(m => !isGmailProcessed(m.id))
     if (unprocessed.length === 0) {
       console.log('[Gmail] All messages already processed')
-      return { tasks: 0, packages: 0, skipped: 0, total: 0 }
+      if (shipmentPackages) setData('gmail_last_sync', new Date().toISOString())
+      return { tasks: 0, packages: shipmentPackages, skipped: 0, total: 0 }
     }
 
     console.log(`[Gmail] ${unprocessed.length} unprocessed message(s) to analyze`)
@@ -545,24 +540,18 @@ export async function syncGmail(daysBack = 7) {
         const label = guessPackageLabel(email.subject, email.from)
         let createdAny = false
         for (const tn of trackingNumbers) {
-          // Skip duplicates — but fix pending flag on existing gmail-sourced packages
+          // Already tracked: nothing to do. (This used to send an accepted
+          // package BACK to review whenever a later email named it.)
           if (existingTrackingNums.has(tn.tracking_number.toLowerCase())) {
-            const existing = existingPackages.find(p => p.tracking_number.toLowerCase() === tn.tracking_number.toLowerCase())
-            if (existing && existing.gmail_message_id && !existing.gmail_pending) {
-              // Package was created by a broken earlier version — fix pending flag
-              upsertPackage({ ...existing, gmail_pending: 1 })
-              console.log(`[Gmail] Regex: fixed pending flag on existing package ${tn.tracking_number}`)
-            } else {
-              console.log(`[Gmail] Regex: skipping duplicate tracking ${tn.tracking_number}`)
-            }
+            console.log(`[Gmail] Regex: skipping duplicate tracking ${tn.tracking_number}`)
             continue
           }
           const item = { package: { tracking_number: tn.tracking_number, carrier: tn.carrier, label } }
-          createPackageFromGmail(item, email.messageId)
+          createPackageFromGmail(item, email.messageId, { pending: !tn.sure })
           existingTrackingNums.add(tn.tracking_number.toLowerCase())
           packagesCreated++
           createdAny = true
-          console.log(`[Gmail] Regex: found tracking ${tn.tracking_number} (${tn.carrier}) in "${email.subject}"`)
+          console.log(`[Gmail] Regex: ${tn.sure ? 'added' : 'held for review'} tracking ${tn.tracking_number} (${tn.carrier}) in "${email.subject}"`)
         }
         markGmailProcessed(email.messageId, email.threadId, email.subject, email.from, createdAny ? 'package' : 'skipped', null)
       } else {
@@ -643,7 +632,7 @@ export async function syncGmail(daysBack = 7) {
       broadcastFn(newVersion, null)
     }
 
-    const summary = { tasks: tasksCreated, packages: packagesCreated, skipped, prefiltered, total: emails.length }
+    const summary = { tasks: tasksCreated, packages: packagesCreated + shipmentPackages, skipped, prefiltered, total: emails.length }
     console.log(`[Gmail] Sync complete:`, summary)
 
     // Update last sync timestamp

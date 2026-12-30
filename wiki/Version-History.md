@@ -6,6 +6,13 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- feat(packages): a shipping email's tracking number is added without asking [M]
+  - BOOM-94. The owner pointed at a retailer's shipping email from that morning: it "has a tracking number. Pull it in and add it". Boomerang never saw it. The email scan reads only the primary inbox tab, and Gmail files shipping notices under Updates. And when the scan did find a number, the package waited in review for a Keep tap.
+  - Shipping notices now get their own pass over the tabs the main scan skips, looking only for tracking numbers: no AI and no tasks. It runs ahead of the main scan, so "nothing new in the primary tab" cannot switch it off.
+  - A number the rules are sure of is added straight to Packages. Sure means the email reads like a shipping notice and the number passes its carrier's own check digit (USPS, UPS, international post), carries Amazon's prefix, or has FedEx or DHL named right beside it. A number they are not sure of still waits in review; a long number in a mail that is not a shipping notice makes nothing.
+  - The package is named after the shop that sent the email instead of a trimmed subject. A later email about a package already tracked is skipped; it used to send an accepted package back to review.
+  - Checked: 859 tests (12 new). One drives the real scan on a real database with a stand-in for Gmail, in the shape that failed: an empty primary tab and one shipping notice under Updates. The real email's wording and number were run through the rules by hand and come out as an add. Not checked against the owner's mailbox: whether Boomerang is connected to the mailbox that received it is not known from here.
+
 - docs(wiki): record the v2.73.1 production release [XS]
   - BOOM-93. Release #1132 is live and verified on v2.73.1; relink #1133 keeps `dev..main` at 0. It carries the BOOM-92 fix for taps that came back undone. The Dev deploy of the same change failed twice at its delivery step (a connection timeout to the dev release endpoint), so the Dev app did not get it from that run; production's delivery passed. BOOM-92 stays open for the owner's read on a phone.
 
