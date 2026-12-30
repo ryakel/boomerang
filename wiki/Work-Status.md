@@ -16,7 +16,7 @@
 
 **In production since v2.72.0:** the home screen, the new look, the desktop change and the header fix.
 
-**Checklists ask "did you remember?" (BOOM-89, 2026-12-30):** the owner's first look at production found the home screen walking a daily checklist step by step. On the home screen a checklist is now one question with a one-tap answer, and an earlier day's list does not come back. On `dev` only; production needs its own approval. No loop was changed. **Open, the owner's to decide:** whether an unanswered list closes itself at the end of its day, and whether the same change reaches the board, the loop's page, the widget and the watch.
+**Checklists ask "did you remember?" (BOOM-89, 2026-12-30):** the owner's first look at production found the home screen walking a daily checklist step by step. On the home screen a checklist is now one question with a one-tap answer, and an earlier day's list does not come back. In production since v2.73.0. No loop was changed. **Open, the owner's to decide:** whether an unanswered list closes itself at the end of its day, and whether the same change reaches the board, the loop's page, the widget and the watch.
 
 **Not built yet:** a page per thing with its own conversation, the bottom line understanding a sentence.
 
@@ -31,6 +31,12 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 **Not approved yet:** the assistant working in the background, its messages, the new loops, the real reminder lists, and the other feeds. Each gets its own ticket and a conversation first.
 
 **Parked work this likely replaces:** the one-tap catch-up card (BOOM-75).
+
+## Production release v2.73.0 (2026-12-30)
+
+The owner said "Run it to prod" to release #1128, after asking what the new checklist card does. It ships the home screen's "Did you remember?" checklist card with its one-tap answer and Undo (BOOM-89) and a cleared build-tool advisory (BOOM-90). Interface only: no server, database or iOS change, and no loop, schedule or alarm was changed.
+
+**Verified:** the release check passed; the production run finished with the image delivered and the deploy verified on v2.73.0; relink #1129 keeps `dev..main` at 0. **Not verified:** on an iPhone or against the owner's own lists. **Still the owner's to decide:** whether an unanswered list closes itself at the end of its day, and whether the board, the loop's page, the widget and the watch change the same way. BOOM-89 stays open for his read.
 
 ## Production release v2.72.0 (2026-12-30)
 
