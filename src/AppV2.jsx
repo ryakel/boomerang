@@ -828,7 +828,18 @@ export default function AppV2() {
     for (const id of plan.taskIds) completeTask(id)
     for (const rid of plan.routineIds) completeRoutine(rid)
     for (const t of plan.trello) pushStatusToTrello(t, 'done')
+    return plan
   }, [tasks, routines, completeTask, completeRoutine, pushStatusToTrello])
+
+  // Undo for that tap: put back exactly what it finished, and take off the
+  // day's credit if it wrote one. It takes the plan the tap returned, so
+  // nothing the tap did not touch is reopened.
+  const handleUndoMany = useCallback((plan) => {
+    if (!plan) return
+    for (const id of plan.taskIds) uncompleteTask(id)
+    for (const rid of plan.routineIds) uncompleteRoutine(rid, localYMD())
+    for (const t of plan.trello) pushStatusToTrello(t, 'not_started')
+  }, [uncompleteTask, uncompleteRoutine, pushStatusToTrello])
 
   const handleEdit = useCallback((task) => setEditTarget(task), [])
 
@@ -1734,6 +1745,7 @@ export default function AppV2() {
           onRefresh={refetchFromServer}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
           onCompleteMany={handleCompleteMany}
+          onUndoMany={handleUndoMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }
@@ -1805,6 +1817,7 @@ export default function AppV2() {
           onCycleImpact={handleCycleImpact}
           onCompleteTask={(task) => task.status === 'done' ? handleUncomplete(task) : handleComplete(task.id)}
           onCompleteMany={handleCompleteMany}
+          onUndoMany={handleUndoMany}
           onGmailKeep={async (t) => {
             updateTask(t.id, { gmail_pending: false })
             try { await gmailApprove(t.id) } catch { /* refetch reverts */ }

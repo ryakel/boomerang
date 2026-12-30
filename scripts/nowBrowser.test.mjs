@@ -26,7 +26,8 @@ const html = `<html data-ui="v2" data-theme="kept-light"><head><link rel="icon" 
     return h(KeptShell, {
       tasks, routines: window.__routines, packages: window.__packages,
       onCompleteTask: t => update(t.id, { status: 'done', completed_at: new Date().toISOString() }),
-      onCompleteMany: ids => ids.forEach(id => update(id, { status: 'done', completed_at: new Date().toISOString() })),
+      onCompleteMany: ids => { ids.forEach(id => update(id, { status: 'done', completed_at: new Date().toISOString() })); return { taskIds: ids } },
+      onUndoMany: plan => plan.taskIds.forEach(id => update(id, { status: 'not_started', completed_at: null })),
       onOpenTask: t => window.__opened.push(t.id),
       onEditLoop: r => window.__opened.push(r.id),
       onGmailKeep: t => update(t.id, { gmail_pending: false }),
@@ -167,6 +168,16 @@ test('the home screen shows one thing at a time and keeps the whole play one tap
     await front(page).getByRole('button', { name: 'Yes, all of it' }).click()
     await becomes(page, 'm1', 'done')
     await becomes(page, 'm3', 'done')
+    await frontIs(page, 'Buy paint and tape')
+    // One tap finished a whole list, so one tap takes it back: the same
+    // items reopen and the question is in front again.
+    await page.getByRole('button', { name: /Morning: all done/ }).click()
+    await becomes(page, 'm1', 'not_started')
+    await becomes(page, 'm3', 'not_started')
+    await frontIs(page, 'Morning')
+    assert.equal(await status(page, 'm2'), 'done')
+    await front(page).getByRole('button', { name: 'Yes, all of it' }).click()
+    await becomes(page, 'm1', 'done')
     await frontIs(page, 'Buy paint and tape')
 
     // A project shows its ready step inside the whole plan.

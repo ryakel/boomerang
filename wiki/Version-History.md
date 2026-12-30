@@ -6,6 +6,11 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- fix(home): a list answered in one tap can be undone [S]
+  - BOOM-89. "Yes, all of it" finishes a whole checklist in one tap, and a right swipe does the same, with nothing to take it back: a single item's Done has an Undo, the whole list had none. Found while answering the owner's question about what the button does.
+  - Under the deck: "<list>: all done · Undo". Undo reverses exactly what that tap did, from the plan the tap returned: the same items reopen, the day's credit comes off if the tap wrote it, and the question is in front again. The line goes when another card is acted on, and at the end of the day.
+  - Checked: 831 tests; the home browser suite now answers a list, undoes it and answers it again. In the built app against a local sample server, a swipe took a list from 2 of 5 done to 5 of 5 with one credit, and Undo put it back to 2 of 5 with none.
+
 - chore(deps): move minimatch past a new moderate advisory [XS]
   - BOOM-90. The audit before the BOOM-89 pull request reported GHSA-p9q2-3w37-w9wr on minimatch 11.0.0 to 11.0.24. It reaches the repo only through the linter and the build's file globbing, never the app or the server.
   - `npm audit fix`: lock file only, minimatch 11.0.13 to 11.0.31 with brace-expansion and its glob helper. Audit reports nothing; lint, tests and the build run.
