@@ -339,11 +339,11 @@ export default function AppV2() {
   // The day the spawn pass last had server data for (see the pass below).
   // null = the server hasn't answered yet.
   const [spawnDay, setSpawnDay] = useState(null)
-  const hydrateFromServer = useCallback((data) => {
+  const hydrateFromServer = useCallback((data, base) => {
     serverHydratedRef.current = true
     setSpawnDay(localYMD())
-    if (data.tasks) hydrateTasks(data.tasks)
-    if (data.routines) hydrateRoutines(data.routines)
+    if (data.tasks) hydrateTasks(data.tasks, base?.tasks)
+    if (data.routines) hydrateRoutines(data.routines, base?.routines)
     // Notes live on their own endpoint (not in the bulk blob) — refresh them
     // on the same cadence so a note left on another device shows up.
     reloadNotes()

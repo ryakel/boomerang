@@ -6,6 +6,18 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- fix(sync): a tap survives a server copy that arrives right behind it [M]
+  - BOOM-92. The owner, on production: he answered a checklist, the card left, and then it came back without him touching anything. Reproduced in the built app three ways, all of them a server copy being applied over a change this device had not sent:
+    - **The instant after the tap.** The rule "never apply a server list while anything is unsent" could only see a change the app had already noticed, and it notices in an effect, after the render. A copy landing between the tap and that effect was applied, the tap was wiped and nothing was ever sent. Opening the app starts a read; tapping straight away is how to hit it. A list answered in one tap sat at 1 of 4 on the server and its card was back five seconds later.
+    - **A write that failed in transit.** It was parked for retry and the baseline moved on, so the next server copy undid it on screen.
+    - **Nothing retried a parked write** until the connection dropped and came back. One failed request on a healthy line stayed parked.
+  - The server's copy is now merged inside the state update against the baseline (`keepUnsent` in `src/syncOrder.js`): a task or loop that differs from the baseline on this device is a change not sent yet, and stays, and the next push sends it. Parked writes go out before each read, are retried on their own (3s, 10s, 30s, then every minute), and whatever is still parked is laid back on top of the copy that arrives (`overlayParked`). A parked copy is dropped once a newer write for the same record lands, so a retry cannot put the older one back.
+  - Not proven: which of the three happened on his phone. Its log from that minute has not been read.
+  - Checked: 847 tests (16 new). In the built app against a local sample server, with each failure injected: a copy landing in the instant after the tap (was 1 of 4 and the card back; now 4 of 4 and it stays gone), one write dropped with and without another device writing, every write failing for 12 seconds, and a reload in the middle of that. All ended with the list done on the server and the card gone. A rename from another device still arrived. Not checked on a phone.
+
+- docs(wiki): record the v2.73.0 production release [XS]
+  - BOOM-91. Release #1128 is live and verified on v2.73.0; relink #1129 keeps `dev..main` at 0. BOOM-89 stays open for the owner's read on a phone and his two open decisions.
+
 - fix(home): a list answered in one tap can be undone [S]
   - BOOM-89. "Yes, all of it" finishes a whole checklist in one tap, and a right swipe does the same, with nothing to take it back: a single item's Done has an Undo, the whole list had none. Found while answering the owner's question about what the button does.
   - Under the deck: "<list>: all done · Undo". Undo reverses exactly what that tap did, from the plan the tap returned: the same items reopen, the day's credit comes off if the tap wrote it, and the question is in front again. The line goes when another card is acted on, and at the end of the day.

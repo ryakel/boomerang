@@ -4,7 +4,9 @@ import {
   QUEUE_TTL_MS,
   opRecordKey, compactQueue, expireOps,
   failureStatus, isTerminalFailure, prepareQueue,
+  overlayParked, dropSuperseded, replayDelayMs, REPLAY_DELAYS_MS,
 } from '../src/mutationQueue.js'
+import { readFileSync } from 'node:fs'
 
 // The offline mutation queue held 124 ops on the user's desktop, the oldest a
 // week old, and could never drain: it contained a delete and four later updates
@@ -169,4 +171,72 @@ test('an empty or malformed queue is handled without throwing', () => {
   assert.deepEqual(compactQueue(null), [])
   assert.deepEqual(compactQueue(undefined), [])
   assert.deepEqual(prepareQueue(null, { now: NOW }).ops, [])
+})
+
+// BOOM-92. A write that failed in transit is parked, and the baseline has
+// already moved on for it. The next server copy then undid the change on
+// screen, and nothing tried the write again until the connection dropped and
+// came back.
+const row = (id, status = 'not_started') => ({ id, title: id, status })
+
+test('a parked tick is laid back on top of a server copy that lacks it', () => {
+  const server = [row('a'), row('b')]
+  const ops = [{ type: 'updateTask', id: 'b', data: row('b', 'done'), queued_at: 1 }]
+  const out = overlayParked(server, [], ops)
+  assert.equal(out.laid, 1)
+  assert.deepEqual(out.tasks.map(t => t.status), ['not_started', 'done'])
+  assert.equal(out.tasks[0], server[0], 'untouched rows keep their identity')
+})
+
+test('a parked create is added, a parked delete removed, and loops are handled the same way', () => {
+  const ops = [
+    { type: 'createTask', data: row('new') },
+    { type: 'deleteTask', id: 'a' },
+    { type: 'updateRoutine', id: 'r', data: { id: 'r', completed_history: ['x'] } },
+  ]
+  const out = overlayParked([row('a'), row('b')], [{ id: 'r', completed_history: [] }], ops)
+  assert.deepEqual(out.tasks.map(t => t.id), ['b', 'new'])
+  assert.deepEqual(out.routines[0].completed_history, ['x'])
+  assert.equal(out.laid, 3)
+})
+
+test('a parked update for a row the server no longer has is not resurrected', () => {
+  const server = [row('a')]
+  const out = overlayParked(server, [], [{ type: 'updateTask', id: 'gone', data: row('gone', 'done') }])
+  assert.equal(out.tasks, server)
+  assert.equal(out.laid, 0)
+})
+
+test('with nothing parked the lists come back untouched', () => {
+  const tasks = [row('a')]; const routines = [{ id: 'r' }]
+  const out = overlayParked(tasks, routines, [])
+  assert.equal(out.tasks, tasks); assert.equal(out.routines, routines); assert.equal(out.laid, 0)
+})
+
+test('a parked write is dropped once a newer write for the same record lands', () => {
+  const ops = [
+    { type: 'updateTask', id: 'a', data: row('a', 'done') },
+    { type: 'updateTask', id: 'b', data: row('b', 'done') },
+    { type: 'updateRoutine', id: 'a', data: { id: 'a' } },
+  ]
+  assert.deepEqual(dropSuperseded(ops, ['task:a']).map(opRecordKey), ['task:b', 'routine:a'])
+  assert.equal(dropSuperseded(ops, []), ops)
+  assert.equal(dropSuperseded(ops, ['task:zzz']), ops)
+})
+
+test('parked writes are retried on their own, quickly at first and never faster than 3 seconds', () => {
+  assert.equal(replayDelayMs(0), 3000)
+  assert.equal(replayDelayMs(1), 10000)
+  assert.equal(replayDelayMs(99), REPLAY_DELAYS_MS.at(-1))
+  assert.equal(replayDelayMs(undefined), 3000)
+  assert.ok(REPLAY_DELAYS_MS.every((d, i, a) => d >= 3000 && (i === 0 || d >= a[i - 1])))
+})
+
+test('the sync hook parks, retries and overlays the way these rules say', () => {
+  const src = readFileSync(new URL('../src/hooks/useServerSync.js', import.meta.url), 'utf8')
+  assert.match(src, /setQueueLength\(enqueueMutations\(ops\)\)\s+scheduleReplay\(\)/, 'parking a write schedules its retry')
+  assert.match(src, /sending parked changes before hydrate/, 'parked writes go out before a read')
+  assert.match(src, /overlayParked\(data\.tasks \|\| \[\], data\.routines \|\| \[\], parked\)/, 'and stay on top of the copy that comes back')
+  assert.match(src, /dropSuperseded\(parked, r\.applied\)/)
+  assert.equal(src.match(/replayQueue\(\)/g).length, 1, 'replays run only on the push line')
 })

@@ -9,6 +9,7 @@ import { logProjectSession as apiLogProjectSession,
 } from '../api'
 import { PROJECT_SESSION_CAP } from '../scoring'
 import { sameJson } from '../utils/sameJson'
+import { keepUnsent } from '../syncOrder'
 
 // Activity-log noise filter. updateTask is called from many paths
 // (user form saves, AI auto-sizing, sync writebacks, GCal id assignment,
@@ -242,17 +243,22 @@ export function useTasks() {
   // hydrateRoutines' twin, the routine spawn pass. With a desktop open and a
   // phone in hand that churn is constant, and each re-run is another chance
   // for two clients to race the same create (2026-08-31).
-  const hydrateTasks = useCallback((data) => {
+  // `base` is what the server was last known to hold. A task that differs
+  // from it here was changed here and not sent yet; it survives the server's
+  // copy (BOOM-92). Decided inside the update, where the latest list is.
+  const hydrateTasks = useCallback((data, base) => {
     if (Array.isArray(data)) {
       const done = data.filter(t => t.status === 'done').length
       const open = data.filter(t => t.status === 'open').length
       setTasks(prev => {
-        if (sameJson(prev, data)) {
+        const { list, kept } = keepUnsent(base, prev, data)
+        if (kept) remoteLog('hydrateTasks: kept', kept, 'unsent change(s) on top of the server copy')
+        if (sameJson(prev, list)) {
           remoteLog('hydrateTasks:', data.length, 'tasks — identical to local state, no write')
           return prev
         }
         remoteLog('hydrateTasks:', data.length, `tasks (${open} open, ${done} done)`)
-        return data
+        return list
       })
     }
   }, [])
