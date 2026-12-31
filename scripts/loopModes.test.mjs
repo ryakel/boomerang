@@ -70,7 +70,10 @@ test('marking a day done closes the cycle that day belongs to', () => {
   const open = task({ routine_id: r.id, due_date: day(-2) })
   assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(0), todayKey: day(0) }), open)
   assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(-2), todayKey: day(0) }), open, 'its own due day')
-  assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(-5), todayKey: day(0) }), null, 'an older day back-fills history only')
+  // A day before the task existed back-fills history only. (The fixture's
+  // task is made on Nov 1; from then on a mark covers it, src/loopCredit.js.)
+  assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(-20), todayKey: day(0) }), null, 'an older day back-fills history only')
+  assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(-5), todayKey: day(0) }), open, 'made by then, date moved later: done early')
   assert.equal(openInstanceForDay({ routine: r, tasks: [open], day: day(1), todayKey: day(0) }), null, 'never a future day')
   const undated = task({ routine_id: r.id })
   assert.equal(openInstanceForDay({ routine: r, tasks: [undated], day: day(-9), todayKey: day(0) }), undated)

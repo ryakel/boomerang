@@ -98,3 +98,7 @@ A neutral background, white cards, the Geist typeface, the app's real mark and w
 ## Checked
 
 `scripts/nowBrowser.test.mjs` runs it in a real browser inside the real phone shell with every stylesheet loaded: it opens on any server and with none, every card kind does what its buttons say, a swipe completes, Not now leaves the task untouched and undoes, Everything and Go to reach everything, the Throw sheet wears the new look and still throws, and nothing scrolls sideways. One check runs with motion on and watches a card frame by frame as it leaves. Not seen on an iPhone at the time of writing.
+
+## It agrees with the widget (BOOM-96)
+
+Whatever the widget counts as on Today is on this screen: as a card, on a shelf under Everything, or as one of the "Also yours" tasks past the first three. `scripts/loopCredit.test.mjs` builds many made-up days and fails if that stops being true. A loop task whose loop is already marked done for it is closed by the spawn pass (`src/loopCredit.js`), not hidden, so neither side lists it and the loop makes its next task when due.

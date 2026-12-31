@@ -67,7 +67,7 @@ export function buildNow({ board, today, tasks = [], thrown = new Set() } = {}) 
   const cards = []
   for (const r of board.yours) {
     if (r.kind === 'task') cards.push({ id: r.id, lane: 'yours', kind: 'task', task: r.task, reason: r.reason, minutes: SIZE_MINUTES[r.task.size] ?? null })
-    else if (r.kind === 'loop') cards.push({ id: r.id, lane: 'yours', kind: 'loop', task: r.task, routine: r.routine, overdueDays: r.overdueDays })
+    else if (r.kind === 'loop') cards.push({ id: r.id, lane: 'yours', kind: 'loop', task: r.task, routine: r.routine, overdueDays: r.overdueDays, held: r.held || null })
     else if (r.kind === 'checklist') cards.push({ id: r.id, lane: 'yours', kind: 'checklist', checklist: inOrder(r.checklist) })
     else cards.push({ id: r.id, lane: 'yours', kind: 'project', project: r.project, step: r.step, stepAbove: r.stepAbove, play: playOf(r.project, r.step, tasks) })
   }
