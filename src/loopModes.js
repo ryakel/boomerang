@@ -18,6 +18,8 @@
 // cycles get one quiet row, never a badge or banner; marking a day done on a
 // loop's page also closes that cycle's open task.
 
+import { creditFrom } from './loopCredit.js'
+
 export const AUTOPILOT = 'autopilot'
 const OPEN = ['not_started', 'doing', 'in_progress', 'waiting']
 
@@ -77,9 +79,9 @@ const byDue = (a, b) => (dueKey(a) || '').localeCompare(dueKey(b) || '')
  *
  * reminder / autopilot: the loop's one open instance IS the current cycle (an
  * autopilot loop has one only if it was left over from before the switch). A
- * mark on or after that instance's due day (or on an undated instance) means
- * the cycle's work is done; a mark on an older day back-fills history and
- * leaves the current task alone.
+ * mark on or after that instance's due day, or on or after the day it was made
+ * (or on an undated instance), means the cycle's work is done; a mark on an
+ * older day back-fills history and leaves the current task alone.
  *
  * checklist: every open item of the latest cycle due on or before that day
  * (a cycle is one due date), so the whole checklist closes with one stamp.
@@ -100,7 +102,11 @@ export function openInstancesForDay({ routine, tasks = [], day, todayKey }) {
   const t = open[0]
   if (!t) return []
   const due = dueKey(t)
-  return !due || due <= day ? [t] : []
+  // Also a mark on or after the day the task was made, when its date was
+  // moved later: Today already treats that task as done (src/loopCredit.js),
+  // and a task treated as done but left open is one nobody can reach (BOOM-96).
+  const from = creditFrom(t, routine, todayKey)
+  return !due || due <= day || (from && from <= day) ? [t] : []
 }
 
 // Back-compat single-task form (reminder loops).

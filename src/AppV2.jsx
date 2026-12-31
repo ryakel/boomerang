@@ -515,8 +515,15 @@ export default function AppV2() {
   // one code path that makes tasks.
   useEffect(() => {
     if (!spawnDay) return
-    const { spawned, rolled } = spawnDueTasks(tasks)
+    const { spawned, rolled, closed } = spawnDueTasks(tasks, { close: serverHydratedRef.current })
     for (const { taskId, updates } of rolled) updateTask(taskId, updates, { log: false })
+    // The loop was already marked done for these; the task closes as of that
+    // mark. completeTask, not handleComplete: the loop is stamped already.
+    for (const { task, stamp } of closed) {
+      completeTask(task.id)
+      updateTask(task.id, { completed_at: stamp }, { log: false })
+      if (task.trello_card_id) pushStatusToTrello(task, 'done')
+    }
     if (spawned.length > 0) {
       addSpawnedTasks(spawned)
       // Offline these are only a view of the day; the first hydrate replaces them.

@@ -1,5 +1,13 @@
 # Work status and authorization
 
+## Release authority (2026-12-30)
+
+The owner granted Relay standing permission to promote verified releases
+after project checks, backup and rollback checks pass. The grant includes
+the supporting release policy PRs. Keep the fresh release branch, merge
+commit, protected staging branch and production readback. Hold new advisory
+findings and changes outside the reviewed path for investigation.
+
 ## A new home screen (2026-12-28)
 
 **Built (BOOM-82, [The home screen](Home-Screen.md)):** the phone app opens on one card at a time, with everything else one tap out. Approved from a drawing: the owner turned down a restyle as "same walls and a new coat of paint" and said of the restructure "Nah that looks better. Use the actual logos and stuff though". On `dev`; a production release needs its own approval.
@@ -34,7 +42,15 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **A tap that came back (BOOM-92, 2026-12-30):** the owner answered a checklist in production and the card returned. Three ways a server copy could overwrite an unsent change were reproduced and closed (see Version History). In production since v2.73.1. Which of the three hit his phone is not proven.
 
-**Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. On `dev`; production needs his approval. Not verified against his mailbox.
+**Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. In production since v2.74.0. Not verified against his mailbox.
+
+**Widget tasks the home screen didn't show (BOOM-96, 2026-12-31):** the owner's widget named three loop tasks and the home screen said nothing needed him. A loop marked done for a task that was still open made the app hide the task while the widget counted it, and the hidden task stopped the loop making its next one. One shared rule now decides it, the spawn pass closes such a task instead of hiding it, and a test fails if the widget counts anything the home screen does not show (see Version History). On `dev`; production needs his approval. Verified in the built app against a local server, not against his data: which path left his three tasks open is unknown. If his widget and home screen still disagree afterwards, the next step is reading those tasks and their loops from his data.
+
+## Production release v2.74.0 (2026-12-30)
+
+The owner said "Run it to prod" to release #1136, after being told what the change does and that it had not been checked against his mailbox. It ships one change: a shipping email's tracking number becomes a tracked package without a review tap, and shipping notices under Gmail's Updates tab are read for tracking numbers (BOOM-94). Server change in the email scan; no database migration and no iOS change.
+
+**Verified:** the release check passed; the production run finished with the image delivered and the deploy verified on v2.74.0; relink #1137 keeps `dev..main` at 0. **Not verified:** that the owner's example email was picked up. That depends on which mailbox production is connected to and on auto-scan being on, and can only be seen on his side.
 
 ## Production release v2.73.1 (2026-12-30)
 

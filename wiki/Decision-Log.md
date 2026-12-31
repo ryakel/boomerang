@@ -1,5 +1,13 @@
 # Decision log
 
+## 2026-12-30 — Relay production releases
+
+The owner approved ongoing verified Relay promotions. The dev build checks
+npm audit against the existing moderate glob advisories and their dependent
+packages. A failing or incomplete audit blocks deployment. Up retains
+responsibility for the data rehearsal and rollback. Wiki-only changes do
+not trigger a production release.
+
 This log separates product decisions from implementation authority and evidence.
 An accepted direction can still be unimplemented. Merging a test or design PR
 does not approve every proposed next step. Current status: [Work Status](Work-Status.md).

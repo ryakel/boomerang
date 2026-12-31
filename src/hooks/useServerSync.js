@@ -282,15 +282,19 @@ export function useServerSync(tasks, routines, onHydrate, onVersionMismatch) {
     const prevMap = new Map(prev.map(t => [t.id, t]))
     const currMap = new Map((currentTasks || []).map(t => [t.id, t]))
 
-    // New or updated tasks
+    // Updated tasks, then new ones. An update goes out first because the
+    // server refuses a new loop task while the loop's old one is still open,
+    // and the update is what closes it (BOOM-96).
+    const creates = []
     for (const [id, task] of currMap) {
       const old = prevMap.get(id)
       if (!old) {
-        ops.push({ key: `task:${id}`, run: () => serverCreateTask(task, clientId), desc: { type: 'createTask', data: task } })
+        creates.push({ key: `task:${id}`, run: () => serverCreateTask(task, clientId), desc: { type: 'createTask', data: task } })
       } else if (JSON.stringify(old) !== JSON.stringify(task)) {
         ops.push({ key: `task:${id}`, run: () => serverUpdateTask(id, task, clientId), desc: { type: 'updateTask', id, data: task } })
       }
     }
+    ops.push(...creates)
     // Deleted tasks
     for (const id of prevMap.keys()) {
       if (!currMap.has(id)) {

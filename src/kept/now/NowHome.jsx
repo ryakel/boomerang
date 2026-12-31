@@ -69,7 +69,7 @@ function describe(c, go) {
     case 'loop': return {
       title: t.title,
       facts: [{ icon: Repeat2, text: c.routine.cadence ? `Comes round ${c.routine.cadence}` : 'One of your loops' }, ...facts(t, null)],
-      chips: [c.overdueDays > 0 ? `From ${c.overdueDays === 1 ? 'yesterday' : `${c.overdueDays} days ago`}` : 'Due today'],
+      chips: [c.overdueDays > 0 ? `From ${c.overdueDays === 1 ? 'yesterday' : `${c.overdueDays} days ago`}` : c.held ? reasonLabel({ key: c.held }) : 'Due today'],
       left: notNow, right: done(t), open: () => go.open(t),
     }
     // A checklist is a question, not a run of steps (BOOM-89): here is what

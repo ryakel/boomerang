@@ -49,8 +49,8 @@ this is a **conservative first pass**: only explicit signals count.
 | Waiting on someone | `status: waiting`. Never "needs you". After 7 days (`waiting_at`, falling back to `last_touched`) | The same sheet, as "waiting 9 days · maybe check in" |
 | Important, not now | high impact or high priority with no date | Not on the main path. Impact only breaks ties. |
 
-**Worth doing next** needs a reason about *time*: picked for today, or due in
-the next 3 days. Sooner beats more important; impact only breaks ties; "high
+**Worth doing next** needs a reason about *time*: due in the next 3 days. (A
+task picked for today is in Needs you now, dated or not, since BOOM-96.) Sooner beats more important; impact only breaks ties; "high
 impact" is never shown as a reason. Overdue, waiting, loop and attention tasks
 are not candidates. **Never in the evening.** No evidence → no card.
 
