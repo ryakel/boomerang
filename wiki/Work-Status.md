@@ -44,7 +44,13 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. In production since v2.74.0. Not verified against his mailbox.
 
-**Widget tasks the home screen didn't show (BOOM-96, 2026-12-31):** the owner's widget named three loop tasks and the home screen said nothing needed him. A loop marked done for a task that was still open made the app hide the task while the widget counted it, and the hidden task stopped the loop making its next one. One shared rule now decides it, the spawn pass closes such a task instead of hiding it, and a test fails if the widget counts anything the home screen does not show (see Version History). On `dev`; production needs his approval. Verified in the built app against a local server, not against his data: which path left his three tasks open is unknown. If his widget and home screen still disagree afterwards, the next step is reading those tasks and their loops from his data.
+**Widget tasks the home screen didn't show (BOOM-96, 2026-12-31):** the owner's widget named three loop tasks and the home screen said nothing needed him. A loop marked done for a task that was still open made the app hide the task while the widget counted it, and the hidden task stopped the loop making its next one. One shared rule now decides it, the spawn pass closes such a task instead of hiding it, and a test fails if the widget counts anything the home screen does not show (see Version History). In production since v2.74.1. Verified in the built app against a local server, not against his data: which path left his three tasks open is unknown. If his widget and home screen still disagree afterwards, the next step is reading those tasks and their loops from his data.
+
+## Production release v2.74.1 (2026-12-31)
+
+Release #1141 was promoted by Relay under its standing permission (Release authority, 2026-12-30), minutes after the fix merged to `dev`. The owner, asked separately whether to release it, also said "Yes". It carries the widget and home screen fix (BOOM-96) and the dev build's dependency advisory check. Web and server change; no database migration and no iOS change.
+
+**Verified:** the production run finished with the image delivered and the deploy verified on v2.74.1; relink #1142 keeps `dev..main` at 0. **Not verified:** that the owner's widget and home screen now agree on his phone. His data cannot be read from here, and which path left his three tasks open is unknown; BOOM-96 stays open for that.
 
 ## Production release v2.74.0 (2026-12-30)
 
