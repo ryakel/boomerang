@@ -6,6 +6,9 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-31
 
+- docs(wiki): record the v2.74.1 production release [XS]
+  - BOOM-97. Release #1141, promoted by Relay, is live and verified on v2.74.1; relink #1142 keeps `dev..main` at 0. It carries BOOM-96: the widget no longer lists tasks the home screen can't reach. Whether the owner's widget and home screen now agree is not verified from here; BOOM-96 stays open for that.
+
 - fix(loops): the widget no longer lists tasks the home screen can't reach [M]
   - BOOM-96. The owner, with two screenshots: "Bug I can't get to these tasks". The widget said "3 on Today" and named three loop tasks; the home screen, four minutes later, said "Nothing needs you".
   - The widget and the home screen answered "is this on Today?" with two sets of rules. When a loop had been marked done on or after the day its open task was made, the home screen, the board and Today hid that task as already done. The widget and the Tasks list still counted it. The loop page only closed the task when the day marked was on or after the task's due date, so a task whose date had been moved later stayed open after the mark. Open and hidden, it could not be reached anywhere in the app, and it held the loop's cycle open so the next task was never made.
