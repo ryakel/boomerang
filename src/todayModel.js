@@ -49,6 +49,7 @@
 import { impactRank } from './scoring.js'
 import { localYMD } from './dates.js'
 import { reconcileCandidates } from './creditYesterday.js'
+import { creditingStamp } from './loopCredit.js'
 
 // Same table as SIZE_TO_MINUTES in src/api.js (the GCal push).
 export const SIZE_MINUTES = { XS: 15, S: 30, M: 60, L: 120, XL: 240 }
@@ -229,21 +230,11 @@ export function buildTodayModel({
   const routineById = new Map(routines.map(r => [r.id, r]))
   const isStack = (r) => Array.isArray(r?.members) && r.members.length > 0
   const isRoutineTask = (t) => !!(t.routine_id && routineById.has(t.routine_id))
-  // A plain loop credited outside its task (Loops → tap a day / Mark done
-  // stamps the LOOP via stampLoopDay and leaves the task open) is done: Loops
-  // says so, and Today follows the loop's record, not the leftover row. The
-  // stamp has to be on or after the day this instance was created (back-filling
-  // an older gap doesn't count); an auto-roll instance is one task rolled
-  // forward daily, so for it only a stamp on its current due day counts.
-  const loopCredited = (t) => {
-    const r = t.routine_id ? routineById.get(t.routine_id) : null
-    if (!r || isStack(r) || !Array.isArray(r.completed_history) || r.completed_history.length === 0) return false
-    const created = t.created_at ? ymdOf(t.created_at) : null
-    const due = dueKey(t)
-    const from = r.auto_roll && due && due <= todayKey ? due : created
-    if (!from) return false
-    return r.completed_history.some(ts => Number.isFinite(ms(ts)) && ymdOf(ts) >= from)
-  }
+  // A plain loop already marked done for its open task: the loop's record is
+  // the truth, so the leftover row is not shown. The rule lives in
+  // src/loopCredit.js, shared with the widget, the Tasks list and the spawn
+  // pass, which closes the row (BOOM-96).
+  const loopCredited = (t) => creditingStamp(t, t.routine_id ? routineById.get(t.routine_id) : null, todayKey) != null
   const live = (t) => !t.parent_id && !t.gmail_pending && ACTIVE.includes(t.status) && !loopCredited(t)
 
   const evs = Array.isArray(events) ? events : []
@@ -283,7 +274,9 @@ export function buildTodayModel({
     else if (remindMs != null && remindMs <= nowMs && remindMs >= startOfToday) reason = { key: 'reminder', at: remindMs }
     else if (due === todayKey) reason = { key: 'due' }
     else if (keptOnToday(t, due, todayKey)) reason = { key: 'pinned' }
-    else if (t.committed_on === todayKey && !due) reason = { key: 'committed' }
+    // Picked for today (the watch, Siri), with or without a date of its own.
+    // The widget and the Tasks list count it either way, so this does too.
+    else if (t.committed_on === todayKey) reason = { key: 'committed' }
     else if (due === yesterdayKey && markedAsMattering(t)) reason = { key: 'recent' }
     if (reason) { attentionAll.push({ task: t, reason, rank: rank(t) }); continue }
 
@@ -352,9 +345,19 @@ export function buildTodayModel({
   // Plain loops spawn ordinary tasks; the ones due today (or carried over) show
   // here, completed through the normal task path. An open instance with no due
   // date (older rows; the spawn pass always dates new ones) is the current cycle.
+  // One with a later date is here too when it was kept on Today or picked for
+  // today: `held` says which, and it is not counted as late.
+  const heldLoop = (t) => (keptOnToday(t, dueKey(t), todayKey) ? 'pinned' : t.committed_on === todayKey ? 'committed' : null)
   const loopTasks = tasks.filter(t => live(t) && isRoutineTask(t) && !isStack(routineById.get(t.routine_id))
-    && !snoozedAt(t, nowMs) && (!dueKey(t) || dueKey(t) <= todayKey) && !lastNightIds.has(t.id))
-    .map(t => ({ task: t, routine: routineById.get(t.routine_id), overdueDays: dueKey(t) ? daysBetween(dueKey(t), todayKey) : 0 }))
+    && !snoozedAt(t, nowMs) && (!dueKey(t) || dueKey(t) <= todayKey || heldLoop(t)) && !lastNightIds.has(t.id))
+    .map(t => {
+      const later = !!dueKey(t) && dueKey(t) > todayKey
+      return {
+        task: t, routine: routineById.get(t.routine_id),
+        overdueDays: dueKey(t) && !later ? daysBetween(dueKey(t), todayKey) : 0,
+        held: later ? heldLoop(t) : null,
+      }
+    })
     .sort((a, b) => b.overdueDays - a.overdueDays || rank(b.task) - rank(a.task))
 
   // ── Worth doing next ────────────────────────────────────────────────────
@@ -436,7 +439,7 @@ export function buildTodayModel({
     tmr.push({ kind: 'event', at: e.allDay ? atClock(tomorrowKey, '00:00') : e.startMs, event: e, allDay: e.allDay })
   }
   for (const t of tasks) {
-    if (!live(t) || attentionIds.has(t.id) || t.id === next?.task.id) continue
+    if (!live(t) || shownIds.has(t.id) || t.id === next?.task.id) continue
     if (t.remind_at && ymdOf(t.remind_at) === tomorrowKey) tmr.push({ kind: 'reminder', at: ms(t.remind_at), task: t })
     else if (dueKey(t) === tomorrowKey && !(t.routine_id && isStack(routineById.get(t.routine_id)))) {
       tmr.push({ kind: 'due', at: atClock(tomorrowKey, '23:59'), task: t })

@@ -14,6 +14,7 @@
 // later → started → anytime → waiting.
 
 import { WAITING_CHECKIN_DAYS } from './todayModel.js'
+import { loopCredited } from './loopCredit.js'
 
 export const ACTIVE_STATUSES = ['not_started', 'doing', 'waiting', 'in_progress']
 export const STARTED_STATUSES = ['doing', 'in_progress']
@@ -63,6 +64,9 @@ export function groupUpcoming({ tasks = [], routines = [], now = new Date(), exc
     const routine = t.routine_id ? routineById.get(t.routine_id) : null
     // Stack members live in Today's checklist folder, as they always have here.
     if (isStack(routine)) continue
+    // A loop already marked done for this task: the loop's record is the
+    // truth, as on Today. The spawn pass closes the row (src/loopCredit.js).
+    if (routine && loopCredited(t, routine, todayKey)) continue
 
     const due = dueKey(t)
     if (isCrisis(t)) { g.critical.push({ task: t, due }); continue }

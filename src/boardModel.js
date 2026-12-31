@@ -41,7 +41,7 @@ export function buildBoard({ today, tasks = [], packages = [] } = {}) {
     for (const t of c.open) shown.add(t.id)
   }
   for (const l of today.loopTasks) {
-    if (once(l.task.id)) yours.push({ state: 'yours', kind: 'loop', id: l.task.id, task: l.task, routine: l.routine, overdueDays: l.overdueDays })
+    if (once(l.task.id)) yours.push({ state: 'yours', kind: 'loop', id: l.task.id, task: l.task, routine: l.routine, overdueDays: l.overdueDays, held: l.held || null })
   }
   // A project the owner has switched on shows its ONE next step, as a row
   // that links back to the whole plan. A project with no step ready says so:

@@ -4,6 +4,18 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ---
 
+## 2026-12-31
+
+- fix(loops): the widget no longer lists tasks the home screen can't reach [M]
+  - BOOM-96. The owner, with two screenshots: "Bug I can't get to these tasks". The widget said "3 on Today" and named three loop tasks; the home screen, four minutes later, said "Nothing needs you".
+  - The widget and the home screen answered "is this on Today?" with two sets of rules. When a loop had been marked done on or after the day its open task was made, the home screen, the board and Today hid that task as already done. The widget and the Tasks list still counted it. The loop page only closed the task when the day marked was on or after the task's due date, so a task whose date had been moved later stayed open after the mark. Open and hidden, it could not be reached anywhere in the app, and it held the loop's cycle open so the next task was never made.
+  - The question now has one home, `src/loopCredit.js`, read by Today, the Tasks list (and so the widget), the loop page and the spawn pass. The loop page closes the task whenever the mark covers it. The spawn pass closes any such task it finds, as of the day the loop was marked, without stamping the loop again, and then makes the loop's next task if one is due. It closes only on a fresh copy from the server.
+  - Task updates are now sent before new tasks. The server refuses a new loop task while the loop's old one is still open, and the update is what closes it.
+  - Two smaller gaps the same comparison found are closed too: a loop task with a later date that is kept on Today or picked for today is now a card, and a task picked for today counts as needing you whether or not it has a date (the Today doc already said so; the code required no date).
+  - `scripts/loopCredit.test.mjs` (12 tests) includes one that builds 1,500 made-up days and fails if the widget counts a task the home screen does not show. Checked in the built app against a local server: before, the widget counted the task and the home screen showed nothing, indefinitely; after, the old task closes as of the mark, the loop's next task appears as a card, the server holds both, and the loop is credited once.
+  - Not verified against the owner's data, which cannot be read from here. Which path left his three tasks open is not known.
+  - `npm audit` reports only the two known moderate `glob` advisories the dev build check already allows (Decision Log, 2026-12-30). Nothing new.
+
 ## 2026-12-30
 
 - ci(release): check dependency advisories before staging deployments [S]

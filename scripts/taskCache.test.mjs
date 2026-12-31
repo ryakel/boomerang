@@ -66,7 +66,7 @@ test('a backup is read from the server, never from the device copy', () => {
 
 test('the spawn pass waits for the server and re-runs on a new day', () => {
   const src = read('src/AppV2.jsx')
-  assert.match(src, /if \(!spawnDay\) return\n\s+const \{ spawned, rolled \} = spawnDueTasks\(tasks\)/)
+  assert.match(src, /if \(!spawnDay\) return\n\s+const \{ spawned, rolled, closed \} = spawnDueTasks\(tasks, \{ close: serverHydratedRef\.current \}\)/)
   assert.match(src, /\}, \[routines, spawnDay\]\)/)
 })
 

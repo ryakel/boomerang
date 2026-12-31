@@ -1,3 +1,4 @@
+import { creditedLeftovers } from '../loopCredit'
 import { useState, useCallback, useEffect } from 'react'
 import { loadRoutines, saveRoutines, createRoutine, isRoutineDue, getNextDueDate, pushOutOneCycle, deferOneCycle, createTask, localYMD } from '../store'
 import { suggestRoutineDueDate } from '../api'
@@ -288,10 +289,18 @@ export function useRoutines() {
   // Use case for rolled: medication. You can't double up, so yesterday's stale
   // pill task should roll forward, not coexist with today's. Full spec in
   // wiki/Activity-Prompts.md.
-  const spawnDueTasks = useCallback((existingTasks) => {
+  const spawnDueTasks = useCallback((allTasks, { close = true } = {}) => {
     const spawned = []
     const rolled = []
     const today = localYMD()
+    // A task its loop is already marked done for is closed here, never left
+    // hidden (src/loopCredit.js, BOOM-96): hidden, it held the cycle open and
+    // the loop's next task was never made. Closed ones don't count as open
+    // below, so a loop that is due again spawns in this same pass. Only on
+    // server-fresh data (`close`): this writes.
+    const closed = close ? creditedLeftovers({ tasks: allTasks, routines, todayKey: today }) : []
+    const closedIds = new Set(closed.map(c => c.task.id))
+    const existingTasks = closedIds.size ? allTasks.filter(t => !closedIds.has(t.id)) : allTasks
 
     routines.forEach(routine => {
       if (!isRoutineDue(routine)) return
@@ -377,7 +386,7 @@ export function useRoutines() {
       task.remind_at = triggerRemindAt(dueYMD, routine.trigger_time, routine.remind)
       spawned.push(task)
     })
-    return { spawned, rolled }
+    return { spawned, rolled, closed }
   }, [routines])
 
   // Loop-reconcile review actions (per-day Mark done / Skip). Both key off a

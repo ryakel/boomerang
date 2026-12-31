@@ -44,6 +44,8 @@ The rethink is done and recorded: [Product Context](Product-Context.md) → "Dir
 
 **Shipping emails become packages without asking (BOOM-94, 2026-12-30):** the owner's example was a retailer's notice the scan never read, because Gmail files those under Updates. Shipping notices now get their own tracking-number pass and a number the rules are sure of is added with no review. In production since v2.74.0. Not verified against his mailbox.
 
+**Widget tasks the home screen didn't show (BOOM-96, 2026-12-31):** the owner's widget named three loop tasks and the home screen said nothing needed him. A loop marked done for a task that was still open made the app hide the task while the widget counted it, and the hidden task stopped the loop making its next one. One shared rule now decides it, the spawn pass closes such a task instead of hiding it, and a test fails if the widget counts anything the home screen does not show (see Version History). On `dev`; production needs his approval. Verified in the built app against a local server, not against his data: which path left his three tasks open is unknown. If his widget and home screen still disagree afterwards, the next step is reading those tasks and their loops from his data.
+
 ## Production release v2.74.0 (2026-12-30)
 
 The owner said "Run it to prod" to release #1136, after being told what the change does and that it had not been checked against his mailbox. It ships one change: a shipping email's tracking number becomes a tracked package without a review tap, and shipping notices under Gmail's Updates tab are read for tracking numbers (BOOM-94). Server change in the email scan; no database migration and no iOS change.

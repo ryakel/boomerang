@@ -480,16 +480,18 @@ test('yesterday\'s leftovers shown in Last night are not listed again as a check
 })
 
 // ── Worth doing next ─────────────────────────────────────────────────────
-test('next: needs a reason about time — due in the next few days, or picked for today', () => {
+test('next: needs a reason about time — due in the next few days', () => {
   const far = task({ due_date: '2026-11-25', impact: 3 })
   const important = task({ impact: 3, high_priority: true })      // important, undated: not a reason
   assert.equal(model({ tasks: [far, important] }).next, null)
   const soon = task({ due_date: '2026-11-12' })
   assert.equal(model({ tasks: [far, important, soon] }).next.task.id, soon.id)
+  // Picked for today is more than a suggestion: it needs you now, dated or
+  // not, as the widget and the Tasks list already count it (BOOM-96).
   const picked = task({ committed_on: TODAY, due_date: '2026-11-20' })
   const m = model({ tasks: [soon, picked] })
-  assert.equal(m.next.task.id, picked.id)
-  assert.deepEqual(m.next.reasons, ['you picked it for today'])
+  assert.deepEqual(m.attention.items.map(a => [a.task.id, a.reason.key]), [[picked.id, 'committed']])
+  assert.equal(m.next.task.id, soon.id)
 })
 
 test('next: sooner beats more important; impact only breaks ties', () => {
