@@ -6,6 +6,8 @@ Commit-level changelog for Boomerang, grouped by date. Sizes: `[XS]` trivial, `[
 
 ## 2026-12-30
 
+- ci(release): check dependency advisories before staging deployments [S]
+
 - docs(wiki): record the v2.74.0 production release [XS]
   - BOOM-95. Release #1136 is live and verified on v2.74.0; relink #1137 keeps `dev..main` at 0. It carries BOOM-94: shipping emails become packages without asking. Whether the owner's example email was picked up is not verified from here; BOOM-94 stays open for that.
 

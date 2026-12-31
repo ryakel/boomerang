@@ -1,5 +1,13 @@
 # Work status and authorization
 
+## Release authority (2026-12-30)
+
+The owner granted Relay standing permission to promote verified releases
+after project checks, backup and rollback checks pass. The grant includes
+the supporting release policy PRs. Keep the fresh release branch, merge
+commit, protected staging branch and production readback. Hold new advisory
+findings and changes outside the reviewed path for investigation.
+
 ## A new home screen (2026-12-28)
 
 **Built (BOOM-82, [The home screen](Home-Screen.md)):** the phone app opens on one card at a time, with everything else one tap out. Approved from a drawing: the owner turned down a restyle as "same walls and a new coat of paint" and said of the restructure "Nah that looks better. Use the actual logos and stuff though". On `dev`; a production release needs its own approval.
